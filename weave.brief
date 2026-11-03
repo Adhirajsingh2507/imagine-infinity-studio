@@ -1,0 +1,34 @@
+# Weave brief — Imagine Infinity Studio. Copy and specs: CLAUDE.md + content/site-copy.md.
+# Run from this repo:  weave run --brief weave.brief --assets ./design --name infinity
+style: aurora
+page: home / opening home-hero pillars selected-work difference home-cta
+page: services /services services-hero svc-marketing svc-website-crm svc-optimisation svc-ai services-cta
+page: work /work work-hero projects
+page: about /about about-hero philosophy founder
+page: contact /contact contact-hero enquiry
+# shared, used on every page (built first; pages import them)
+component: soundtrack section
+component: globe section
+component: nav nav
+component: footer footer
+component: opening section
+component: home-hero section
+component: pillars section
+component: selected-work section
+component: difference section
+component: home-cta section
+component: services-hero section
+component: svc-marketing section
+component: svc-website-crm section
+component: svc-optimisation section
+component: svc-ai section
+component: services-cta section
+component: work-hero section
+component: projects section
+component: about-hero section
+component: philosophy section
+component: founder section
+component: contact-hero section
+component: enquiry section
+asset: intro-video video intro.mp4 in:opening
+asset: logo logo Logo.jpeg in:nav budget:100kb

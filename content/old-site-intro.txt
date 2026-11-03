@@ -1,0 +1,210 @@
+<!-- Excerpts from the previous Imagine Infinity site (~/website/imagine/index.html), kept for porting the loader, enter gate, intro video and audio. Reference only; not served. -->
+<!-- CSS (lines 81-127) -->
+  /* ---------- LOADER ---------- */
+  #loader{position:fixed; inset:0; z-index:200; background:#000; display:flex; align-items:center; justify-content:center; transition:opacity 1s ease, visibility 1s ease}
+  #loader.done{opacity:0; visibility:hidden}
+  .loader-inner{width:min(560px,82vw); text-align:center}
+  .loader-word{font-size:clamp(24px,5vw,50px); font-weight:600; letter-spacing:-.03em}
+  .loader-bar{height:1px; background:#222; margin-top:16px; overflow:hidden}
+  .loader-bar span{display:block; height:100%; width:0; background:var(--gold)}
+  .loader-meta{display:flex; justify-content:space-between; margin-top:14px; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--oc-faint)}
+
+  /* ---------- STUDIO INTRO (video, plays after the loader) ---------- */
+  #intro{position:fixed; inset:0; z-index:150; background:#000; display:none; opacity:1; transition:opacity .9s ease, visibility .9s ease}
+  #intro.show{display:block}
+  #intro.done{opacity:0; visibility:hidden; pointer-events:none}
+  #introVid{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000}
+  /* faint vignette to match the black-hole grade; contain keeps the wordmark whole on every screen */
+  #introGrade{position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(135% 95% at 50% 46%,transparent 62%,rgba(0,0,0,.35) 92%,rgba(0,0,0,.78) 100%)}
+  #introSkip{position:absolute; z-index:2; right:calc(env(safe-area-inset-right,0px) + 20px); bottom:calc(env(safe-area-inset-bottom,0px) + 22px);
+    background:rgba(0,0,0,.32); color:var(--oc); border:1px solid #3a3b40; border-radius:100px; padding:11px 20px;
+    font:inherit; font-size:13px; letter-spacing:.02em; cursor:pointer; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    display:inline-flex; align-items:center; gap:8px; opacity:0; transition:opacity .5s ease, border-color .2s ease, color .2s ease}
+  #introSkip::after{content:"→"; transition:transform .2s ease}
+  #introSkip:hover{border-color:var(--gold); color:#fff}
+  #introSkip:hover::after{transform:translateX(3px)}
+  #introSkip:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+  #intro.ready #introSkip{opacity:1}
+
+  /* ---------- ENTER GATE (one tap unlocks audio: browsers block sound autoplay) ---------- */
+  #enter{position:fixed; inset:0; z-index:210; background:#000; display:none; opacity:1;
+    align-items:center; justify-content:center; transition:opacity .9s ease, visibility .9s ease}
+  #enter.show{display:flex}
+  #enter.done{opacity:0; visibility:hidden; pointer-events:none}
+  .enter-inner{width:min(560px,82vw); text-align:center}
+  .enter-sub{margin:14px 0 30px; color:var(--oc-dim); font-size:14px; letter-spacing:.02em}
+  .enter-btn{font:inherit; font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:#050506;
+    background:var(--gold); border:0; border-radius:100px; padding:15px 54px; cursor:pointer;
+    transition:transform .2s ease, box-shadow .3s ease}
+  .enter-btn:hover{transform:translateY(-1px); box-shadow:0 0 36px 2px rgba(216,189,138,.35)}
+  .enter-btn:focus-visible{outline:2px solid var(--gold); outline-offset:4px}
+  .enter-muted{display:block; margin:18px auto 0; background:none; border:0; color:var(--oc-faint);
+    font:inherit; font-size:12px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; transition:color .2s ease}
+  .enter-muted:hover{color:var(--oc-dim)}
+  @media (prefers-reduced-motion:no-preference){
+    #enter.show .enter-inner{animation:entin .8s cubic-bezier(.16,1,.3,1)}
+    @keyframes entin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    .enter-btn{animation:entpulse 2.8s ease-in-out infinite}
+    @keyframes entpulse{0%,100%{box-shadow:0 0 0 0 rgba(216,189,138,0)}50%{box-shadow:0 0 30px 2px rgba(216,189,138,.3)}}
+<!-- Markup (lines 490-515) -->
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-word silver">AN&nbsp;IDEA&nbsp;TAKES&nbsp;SHAPE</div>
+    <div class="loader-bar"><span id="loaderFill"></span></div>
+    <div class="loader-meta"><span>Imagine Infinity Studio</span><span>Entering orbit · <span id="loaderPct">0</span>%</span></div>
+  </div>
+</div>
+
+<!-- Studio intro (plays after the loader, ends on black straight into the site) -->
+<div id="intro" aria-hidden="true">
+  <video id="introVid" muted playsinline preload="auto" fetchpriority="low" tabindex="-1"><source src="intro.mp4" type="video/mp4"></video>
+  <div id="introGrade"></div>
+  <button id="introSkip" type="button">Skip intro</button>
+</div>
+
+<!-- Enter gate: the one tap that satisfies the browser autoplay rule and boots the audio -->
+<div id="enter" aria-hidden="true">
+  <div class="enter-inner">
+    <div class="loader-word silver">IMAGINE&nbsp;INFINITY</div>
+    <p class="enter-sub">An idea takes shape — best experienced with sound.</p>
+    <button id="enterBtn" type="button" class="enter-btn">Enter</button>
+    <button id="enterMuted" type="button" class="enter-muted">Enter without sound</button>
+  </div>
+</div>
+
+<!-- Intro logic (lines 1030-1078) -->
+
+  // loader → studio intro video → site
+  addEventListener("load", ()=>{
+    const loader=document.getElementById("loader"), fill=document.getElementById("loaderFill"), pct=document.getElementById("loaderPct");
+    const intro=document.getElementById("intro"), vid=document.getElementById("introVid"), skip=document.getElementById("introSkip");
+    const introOK = !reduce && intro && vid && vid.canPlayType && vid.canPlayType("video/mp4");
+    let dismissed=false, dTimer=0;
+
+    function endIntro(){
+      if(dismissed) return; dismissed=true; clearTimeout(dTimer); removeEventListener("keydown", onKey);
+      intro.classList.add("done"); document.body.style.overflow=""; scrollTo(0,0);
+      try{ if(window.__IIAudio) window.__IIAudio.introEnded(); }catch(e){}   // hand off intro track → looped ambient bed
+      setTimeout(()=>{ intro.classList.remove("show"); try{ vid.pause(); vid.removeAttribute("src"); vid.load(); }catch(e){} }, 950);
+    }
+    const onKey=e=>{ if(e.key==="Escape") endIntro(); };
+
+    function startIntro(){
+      if(!introOK){ loader.classList.add("done"); return; }   // reduced-motion / no mp4: straight to site
+      document.body.style.overflow="hidden";
+      intro.classList.add("show");
+      let began=false;
+      const go=()=>{ if(began) return; began=true;
+        loader.classList.add("done"); intro.classList.add("ready");
+        skip.addEventListener("click", endIntro, {once:true});
+        addEventListener("keydown", onKey);
+        vid.addEventListener("ended", endIntro, {once:true});
+        dTimer=setTimeout(endIntro, 16500);                  // safety: video is 15s, in case 'ended' misfires
+      };
+      vid.addEventListener("canplay", go, {once:true});
+      setTimeout(go, 2500);                                  // don't wait too long to buffer
+      try{ vid.currentTime=0; }catch(e){}
+      const pr=vid.play(); if(pr && pr.catch) pr.catch(()=>go());   // autoplay blocked → still reveal + advance
+    }
+
+    // ---- "Enter" gate: one tap satisfies the browser's autoplay rule and boots audio ----
+    const enter=document.getElementById("enter"); let entered=false;
+    function showEnter(){ loader.classList.add("done"); enter.classList.add("show"); enter.setAttribute("aria-hidden","false");
+      const b=document.getElementById("enterBtn"); if(b) b.focus(); }
+    function enterGo(withSound){
+      if(entered) return; entered=true;
+      enter.classList.add("done"); enter.setAttribute("aria-hidden","true");
+      setTimeout(()=>enter.classList.remove("show"), 900);
+      const deep=/^#\//.test(location.hash), pagesOpen=document.getElementById("pages").classList.contains("open");
+      const hasIntro = introOK && !deep && !pagesOpen;
+      try{ if(window.__IIAudio) window.__IIAudio.unlock(withSound, hasIntro); }catch(e){}   // unlock audio inside the tap gesture
+      if(hasIntro) startIntro();                                       // normal first visit → play the intro video
+      else { document.body.style.overflow=""; if(!deep && !pagesOpen) scrollTo(0,0); }   // reduced-motion / deep-link → straight in
+    }
+    document.getElementById("enterBtn").addEventListener("click", ()=>enterGo(true));
+<!-- Audio engine (lines 1348-1430) -->
+<!-- ============ AUDIO (intro track -> looped ambient bed, from audio/*.mp3) ============ -->
+<script>
+(function(){
+  "use strict";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const KEY = "ii_sound", POS = "ii_amb_pos";      // POS lets the standalone discipline pages resume the same bed
+  const btn = document.getElementById("soundBtn");
+  const INTRO_SRC = "audio/animation_video.mp3", AMB_SRC = "audio/Website.mp3";
+  const INTRO_VOL = 0.75, AMB_VOL = 0.55;          // the "calibration knobs" — tune to taste
+  let intro, amb, phase = "intro", muted = true, ready = false;
+  const fades = new WeakMap();
+
+  function stored(){ try{ return localStorage.getItem(KEY); }catch(e){ return null; } }
+  function remember(){ try{ localStorage.setItem(KEY, muted?"off":"on"); }catch(e){} }
+  function setBtn(){ if(!btn) return;
+    btn.classList.toggle("is-muted", muted);
+    btn.setAttribute("aria-pressed", String(!muted));
+    btn.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound"); }
+
+  // HTMLAudio has no param automation, so step the volume by hand (click-free crossfades)
+  function fadeTo(a, to, ms){
+    if(!a) return;
+    const prev = fades.get(a); if(prev) clearInterval(prev);
+    const from = a.volume, steps = Math.max(1, Math.round((ms||800)/40)); let i = 0;
+    const id = setInterval(()=>{ i++;
+      try{ a.volume = Math.max(0, Math.min(1, from + (to-from)*(i/steps))); }catch(e){}
+      if(i>=steps){ clearInterval(id); fades.delete(a); }
+    }, 40);
+    fades.set(a, id);
+  }
+  function wantVol(a){                              // target volume for this track in the current phase
+    if(a===intro) return phase==="intro" ? INTRO_VOL : 0;
+    return phase==="ambient" ? AMB_VOL : 0;
+  }
+  function apply(a, ms){ if(a) fadeTo(a, muted ? 0 : wantVol(a), ms); }
+  function applyAll(ms){ apply(intro, ms); apply(amb, ms); setBtn(); }
+
+  function startAmbient(){
+    if(phase==="ambient") return; phase = "ambient";
+    try{ const p=amb.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    apply(intro, 1400); apply(amb, 2200);
+    setTimeout(()=>{ try{ intro.pause(); }catch(e){} }, 1600);   // free the one-shot once it's silent
+  }
+
+  function unlock(withSound, hasIntro){
+    if(ready) return; ready = true;
+    intro = new Audio(INTRO_SRC); intro.preload = "auto"; intro.volume = 0;
+    amb   = new Audio(AMB_SRC);   amb.loop = true; amb.preload = "auto"; amb.volume = 0;
+    try{ const sp=parseFloat(localStorage.getItem(POS)); if(!isNaN(sp)) amb.currentTime=sp; }catch(e){}  // resume where a page left off
+    if(btn) btn.hidden = false;
+    const pref = stored();
+    if(withSound===false) muted = true;              // "Enter without sound"
+    else if(pref==="off")  muted = true;
+    else if(pref==="on")   muted = false;
+    else muted = reduce ? true : false;              // reduced-motion starts silent, opt-in via toggle
+    // satisfy the autoplay gesture NOW (this runs inside the Enter click): start both silent, ramp later
+    [intro, amb].forEach(a=>{ try{ const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} });
+    phase = "intro";
+    if(hasIntro) applyAll(300);                      // intro track audible, ambient waits
+    else startAmbient();                             // no video (reduced-motion / deep-link) → straight to the bed
+    setBtn();
+  }
+  function introEnded(){ if(!ready) return;          // called when the intro video ends / is skipped
+    if(stored()!=="on"){ muted = true; setBtn(); }   // default to silence once the animation is over; the toggle opts back in
+    startAmbient(); }
+
+  function toggle(){ if(!ready) return; muted = !muted; remember();
+    if(!muted){ [intro, amb].forEach(a=>{ try{ a.play&&a.play(); }catch(e){} }); }
+    applyAll(500); }
+
+  if(btn) btn.addEventListener("click", toggle);
+  document.addEventListener("visibilitychange", ()=>{ if(!ready) return;
+    if(document.hidden){ savePos(); try{intro.pause();}catch(e){} try{amb.pause();}catch(e){} }
+    else if(!muted){ if(phase==="intro"){ try{intro.play();}catch(e){} } try{amb.play();}catch(e){} } });
+
+  // persist the ambient position so the standalone discipline pages can resume the same loop
+  function savePos(){ try{ if(amb && !amb.paused) localStorage.setItem(POS, amb.currentTime.toFixed(1)); }catch(e){} }
+  setInterval(savePos, 500);
+  addEventListener("pagehide", savePos);
+
+  window.__IIAudio = { unlock, introEnded, toggle, isReady:()=>ready };
+})();
+</script>
