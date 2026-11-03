@@ -1,0 +1,156 @@
+/* About hero — aurora light behind a single quiet column of copy.
+   Blooms are static radial gradients (no filter: blur) that fade to fully transparent at their
+   own edges, so the element box is never visible and nothing reads as a shape. They drift on
+   transform/opacity only, slowly, and stop under prefers-reduced-motion. */
+
+.about-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: min(calc(100svh - 88px), 920px);
+  padding-block: var(--space-s) var(--space-m);
+}
+
+/* ---- light ---------------------------------------------------------------------------- */
+
+.about-hero__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Blooms spill freely above/below the section; horizontally they stay inside it (and are
+     fully transparent at their own edges), so this clip can never draw a visible line. */
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+.about-hero__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Eased falloff with many stops: avoids banding on the dark ground. Fully transparent at
+     the ellipse edge (closest-side), well inside the element box. */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.82)) 18%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.56)) 36%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.32)) 54%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.14)) 72%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.04)) 88%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: about-hero-drift-a 26s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): the large, upper-right field, kept off the
+   copy column so body text never sits on the brightest light. */
+.about-hero__bloom--violet {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.42;
+  width: min(70%, 900px);
+  aspect-ratio: 1.2;
+  top: -22%;
+  right: 4%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): lower, warmer, fainter. */
+.about-hero__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.24;
+  width: min(56%, 720px);
+  aspect-ratio: 1.35;
+  bottom: -26%;
+  right: 8%;
+  animation-name: about-hero-drift-b;
+  animation-duration: 34s;
+}
+
+@keyframes about-hero-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.85; }
+  100% { transform: translate3d(-6%, 5%, 0) scale(1.08);  opacity: 1; }
+}
+
+@keyframes about-hero-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04);     opacity: 1; }
+  100% { transform: translate3d(4%, -6%, 0) scale(0.96);  opacity: 0.8; }
+}
+
+/* ---- copy ----------------------------------------------------------------------------- */
+
+.about-hero__copy {
+  position: relative;
+  max-width: 40rem;
+}
+
+.about-hero__eyebrow {
+  margin: 0 0 1.5rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.about-hero__title {
+  margin: 0 0 2rem;
+  max-width: 14ch;
+  color: var(--fg);
+  font-size: clamp(2.6rem, 1.6rem + 4.4vw, 5.25rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.about-hero__lede {
+  margin: 0;
+  max-width: 34rem;
+  /* Lighter than --muted so it holds ≥ 4.5:1 even over the brightest stacked bloom. */
+  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.about-hero__lede + .about-hero__lede {
+  margin-top: 1rem;
+}
+
+/* Copy settles in once, on load — transform/opacity, the guide's duration and easing. */
+@media (prefers-reduced-motion: no-preference) {
+  .about-hero__copy > * {
+    animation: about-hero-rise 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both;
+  }
+  .about-hero__copy > :nth-child(2) { animation-delay: 80ms; }
+  .about-hero__copy > :nth-child(3) { animation-delay: 160ms; }
+  .about-hero__copy > :nth-child(4) { animation-delay: 220ms; }
+}
+
+@keyframes about-hero-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- small screens -------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .about-hero {
+    align-items: end;
+    min-height: min(calc(100svh - 72px), 760px);
+    padding-block: var(--space-s) 64px;
+  }
+  /* Light sits above the copy; it fades out before reaching the text. */
+  .about-hero__bloom--violet { width: 100%; aspect-ratio: 0.8; top: -18%; right: 0; }
+  .about-hero__bloom--gold   { width: 92%; aspect-ratio: 0.9; bottom: auto; top: 22%; right: 0; }
+}
+
+/* ---- reduced motion: blooms hold still (base.css's 0.01ms duration would flicker an
+   infinite animation, so stop it outright). ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-hero__bloom,
+  .about-hero__copy > * {
+    animation: none !important;
+  }
+  .about-hero__bloom { will-change: auto; }
+}
