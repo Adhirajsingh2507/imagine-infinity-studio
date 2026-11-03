@@ -1,0 +1,34 @@
+/* Aurora — the guide's tokens applied to plain markup. Generated from design-guide/aurora.md; do not edit. */
+:root {
+  color-scheme: dark;
+  --bg: #080A12;
+  --fg: #F1F3FA;
+  --accent: #22D3C5;
+  --on-accent: #000000;
+  --surface: #101322;
+  --muted: #9AA1B8;
+  --line: #9AA1B8;
+  --font-body: "Inter", "Geist", system-ui, sans-serif;
+  --font-heading: "Inter", "Geist", system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --radius: 16px;
+  --border: 1px;
+  --space-s: 80px;
+  --space-m: 128px;
+  --max-width: 1180px;
+}
+body { background-color: var(--bg); background-image: radial-gradient(45% 40% at 25% 20%, rgba(124,77,255,0.55) 0%, transparent 70%), radial-gradient(40% 35% at 75% 25%, rgba(34,211,197,0.45) 0%, transparent 70%), radial-gradient(50% 45% at 55% 85%, rgba(255,92,138,0.40) 0%, transparent 70%); background-repeat: no-repeat; color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+main { max-width: var(--max-width); margin-inline: auto; padding-inline: clamp(16px, 4vw, 32px); }
+h1, h2, h3 { font-family: var(--font-heading); line-height: 1.08; letter-spacing: -0.025em; }
+h1 { font-size: 3.25rem; margin-block: var(--space-s); }
+h2 { font-size: 1.75rem; } h3 { font-size: 1.25rem; }
+p, li { max-width: 70ch; }
+a { color: #22D3C5; text-underline-offset: 0.15em; }
+section { padding-block: var(--space-m); }
+article, .card { background: var(--surface); color: var(--fg); border: var(--border) solid var(--line); border-radius: var(--radius); box-shadow: 0 24px 80px rgba(8, 10, 18, 0.7); padding: var(--space-s); }
+button, .button { background: var(--accent); color: var(--on-accent); border: var(--border) solid var(--accent); border-radius: var(--radius); padding: 0.75em 1.25em; font: inherit; min-height: 44px; cursor: pointer; box-shadow: 0 24px 80px rgba(8, 10, 18, 0.7); }
+input, textarea, select { background: var(--surface); color: var(--fg); border: var(--border) solid var(--line); border-radius: var(--radius); padding: 0.6em 0.8em; font: inherit; min-height: 44px; }
+code, pre, kbd { font-family: var(--font-mono); }
+hr { border: 0; border-top: var(--border) solid var(--line); }
+img, video, model-viewer { border-radius: var(--radius); }
+a, button, .button, article, .card, input { transition: transform 600ms cubic-bezier(0.37, 0, 0.63, 1), opacity 600ms cubic-bezier(0.37, 0, 0.63, 1); }

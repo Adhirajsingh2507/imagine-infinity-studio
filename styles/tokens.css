@@ -1,0 +1,32 @@
+/* Aurora — generated from design-guide/aurora.md. Do not edit by hand. */
+:root {
+  --colors-mode: dark;
+  --colors-palette-base: #080A12;
+  --colors-palette-surface: #101322;
+  --colors-palette-foreground: #F1F3FA;
+  --colors-palette-muted: #9AA1B8;
+  --colors-palette-bloom-violet: #7C4DFF;
+  --colors-palette-bloom-teal: #22D3C5;
+  --colors-palette-bloom-rose: #FF5C8A;
+  --colors-gradients-aurora: radial-gradient(45% 40% at 25% 20%, rgba(124,77,255,0.55) 0%, transparent 70%), radial-gradient(40% 35% at 75% 25%, rgba(34,211,197,0.45) 0%, transparent 70%), radial-gradient(50% 45% at 55% 85%, rgba(255,92,138,0.40) 0%, transparent 70%);
+  --typography-scale: large;
+  --typography-families-sans: "Inter", "Geist", system-ui, sans-serif;
+  --typography-heading-tracking-em: -0.025;
+  --typography-heading-line-height: 1.08;
+  --typography-body-size-px: 17;
+  --typography-body-line-height: 1.6;
+  --layout-system: centered;
+  --layout-density: spacious;
+  --layout-max-width-px: 1180;
+  --layout-section-spacing-px: 80, 128, 176;
+  --shape-radius-px: 16;
+  --shape-border-px: 1;
+  --shape-shadow: 0 24px 80px rgba(8, 10, 18, 0.7);
+  --motion-duration-ms: 600;
+  --motion-easing: cubic-bezier(0.37, 0, 0.63, 1);
+  --motion-properties: transform, opacity;
+  --motion-intensity: drifting;
+  --imagery-treatment: abstract light, blurred colour fields, dark product screenshots;
+  --imagery-illustration: soft glow shapes;
+  --imagery-icons: 1.5px line, low contrast;
+}
