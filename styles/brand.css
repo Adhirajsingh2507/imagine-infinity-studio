@@ -1,0 +1,18 @@
+/* Owner's overrides on top of the aurora guide (decided at the design-approval gate):
+   the mockup's peach-gold replaces aurora's teal and rose blooms, and display headings use a
+   thin serif. Loaded after theme.css. No webfonts are bundled, so the serif is a system stack. */
+:root {
+  --colors-palette-bloom-gold: #E8B98A;
+  --colors-palette-bloom-gold-deep: #C9925E;
+  --colors-palette-bloom-teal: var(--colors-palette-bloom-gold);
+  --colors-palette-bloom-rose: var(--colors-palette-bloom-gold-deep);
+  --colors-gradients-aurora:
+    radial-gradient(45% 40% at 25% 20%, rgba(124,77,255,0.50) 0%, transparent 70%),
+    radial-gradient(40% 35% at 78% 28%, rgba(232,185,138,0.30) 0%, transparent 70%),
+    radial-gradient(50% 45% at 55% 88%, rgba(124,77,255,0.30) 0%, transparent 70%);
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+body {
+  background-image: var(--colors-gradients-aurora);
+}
+h1, h2 { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.01em; }
