@@ -1,0 +1,210 @@
+/* Home CTA — "Your next big move starts with an idea."
+   The mockup's closing frame: light rising over a horizon beneath one centred line of copy.
+   Three static radial gradients (no filter: blur), each fully transparent at its own edge:
+   a vast violet field centred below the section, a flatter, brighter violet band hugging the
+   horizon (the "rim" — still a soft gradient, never a line), and a faint peach-gold glow high
+   on the right. The brightest light sits in the bottom third, below the button, so the copy
+   only ever crosses dim falloff. Blooms drift on transform/opacity only and hold still under
+   prefers-reduced-motion. */
+
+.home-cta {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(520px, 78svh, 820px);
+  padding-block: var(--space-m) calc(var(--space-m) + 96px);
+  text-align: center;
+}
+
+/* ---- light ---------------------------------------------------------------------------- */
+
+.home-cta__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Every bloom stays inside 0–100% of the width and is transparent at its own edge, so this clip draws no line;
+     vertically they may spill softly into the neighbouring sections. */
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+.home-cta__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 34%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 52%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.16)) 70%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.05)) 86%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: home-cta-drift-a 32s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): the horizon — enormous, centred below the
+   section so only its soft upper half shows. */
+.home-cta__bloom--horizon {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.42;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 2;
+  bottom: -38%;
+}
+
+/* A flatter violet band right along the horizon: the planet's atmosphere in the mockup,
+   read as light, not as an edge. */
+.home-cta__bloom--rim {
+  --bloom-rgb: 150 110 255;
+  --bloom-a: 0.3;
+  left: 14%;
+  width: 72%;
+  aspect-ratio: 4.2;
+  bottom: -6%;
+  animation-name: home-cta-drift-rim;
+  animation-duration: 26s;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): faint, high and to the right, clear of
+   the heading's centre. */
+.home-cta__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.16;
+  right: 0;
+  top: -14%;
+  width: min(50%, 620px);
+  aspect-ratio: 1.25;
+  animation-name: home-cta-drift-b;
+  animation-duration: 40s;
+}
+
+/* `alternate` makes each loop seamless: it eases out and back along the same path. */
+@keyframes home-cta-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1, 1);          opacity: 0.85; }
+  100% { transform: translate3d(-2%, -3%, 0) scale(1.05, 1.1); opacity: 1; }
+}
+
+@keyframes home-cta-drift-rim {
+  0%   { transform: translate3d(0, 0, 0) scale(1);       opacity: 0.8; }
+  100% { transform: translate3d(3%, -6%, 0) scale(1.06); opacity: 1; }
+}
+
+@keyframes home-cta-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04);   opacity: 1; }
+  100% { transform: translate3d(-6%, 6%, 0) scale(0.95); opacity: 0.7; }
+}
+
+/* ---- copy ----------------------------------------------------------------------------- */
+
+.home-cta__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 46rem;
+}
+
+/* The mockup sets this line in an italic thin serif. */
+.home-cta__title {
+  margin: 0 0 1.5rem;
+  max-width: 18ch;
+  color: var(--fg);
+  font-size: clamp(2.25rem, 1.3rem + 3.8vw, 4.5rem);
+  font-style: italic;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.home-cta__lede {
+  margin: 0 0 2.75rem;
+  /* Lighter than --muted so it holds ≥ 4.5:1 over the brightest light it can cross. */
+  color: color-mix(in srgb, var(--fg) 86%, var(--bg));
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+/* theme.css gives .button aurora's teal; the brand's action colour is peach-gold. Dark text on
+   gold is ~11:1. Soft glow shadow rather than a hard outline. */
+.home-cta__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  background: var(--colors-palette-bloom-gold, #E8B98A);
+  border-color: var(--colors-palette-bloom-gold, #E8B98A);
+  color: var(--bg);
+  border-radius: 999px;
+  padding: 0.85em 1.75em;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 18px 60px rgb(232 185 138 / 0.18);
+}
+
+.home-cta__action:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.home-cta__action:hover .home-cta__arrow {
+  transform: translate3d(2px, -2px, 0);
+}
+
+.home-cta__action:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.home-cta__arrow {
+  width: 1em;
+  height: 1em;
+  transition: transform 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+}
+
+/* Copy rises in once, when the section first comes into view (scroll-driven where supported,
+   static otherwise) — transform/opacity only. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-cta__copy > * {
+      animation: home-cta-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 70%;
+    }
+  }
+}
+
+@keyframes home-cta-rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- small screens -------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .home-cta {
+    min-height: clamp(460px, 72svh, 680px);
+    padding-block: var(--space-s) calc(var(--space-s) + 72px);
+  }
+  .home-cta__bloom--horizon { aspect-ratio: 1.1; bottom: -26%; }
+  .home-cta__bloom--rim     { left: 0; width: 100%; aspect-ratio: 2.6; bottom: -4%; }
+  .home-cta__bloom--gold    { width: 90%; top: -10%; }
+}
+
+/* ---- reduced motion: light holds still (base.css's 0.01ms duration would flicker an
+   infinite animation, so stop it outright). ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-cta__bloom,
+  .home-cta__copy > * {
+    animation: none !important;
+  }
+  .home-cta__bloom { will-change: auto; }
+  .home-cta__action,
+  .home-cta__arrow { transition: none; }
+  .home-cta__action:hover,
+  .home-cta__action:hover .home-cta__arrow { transform: none; }
+}
