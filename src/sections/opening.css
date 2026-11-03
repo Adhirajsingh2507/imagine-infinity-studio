@@ -1,0 +1,287 @@
+/* Opening — loader → enter gate → intro video, laid over the home page on every load.
+   The ground is the aurora base; the only decoration is its light: two enormous, static radial
+   gradients (no filter: blur), each fading to fully transparent at its own edge. They sit in
+   opposite corners, so the centred text only ever crosses their dim tails. Contrast measured at
+   each bloom's brightest point (the centre, worst case): --muted #9AA1B8 over violet at 0.30
+   ≈ 5.7:1; over peach-gold at 0.20 ≈ 5.0:1. The blooms drift on transform/opacity only, slowly
+   and seamlessly (alternate), and hold still under reduced motion. */
+
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  /* theme.css pads every <section>; the overlay sets its own frame. */
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  background-color: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 900ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+}
+
+.opening.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.opening--done { display: none; }
+
+/* ---- light ---------------------------------------------------------------------------- */
+
+.opening__light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.opening__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / var(--bloom-a)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 33%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 50%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.17)) 67%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.06)) 83%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: opening-drift-a 28s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): the large field, high on the left. */
+.opening__bloom--violet {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.3;
+  width: max(110vmax, 900px);
+  aspect-ratio: 1.15;
+  left: -38%;
+  top: -52%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): fainter, low on the right. */
+.opening__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.2;
+  width: max(90vmax, 760px);
+  aspect-ratio: 1.3;
+  right: -36%;
+  bottom: -50%;
+  animation-name: opening-drift-b;
+  animation-duration: 36s;
+}
+
+/* `alternate` makes each loop seamless: it eases out and back along the same path. */
+@keyframes opening-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.85; }
+  100% { transform: translate3d(5%, 4%, 0) scale(1.06);   opacity: 1; }
+}
+
+@keyframes opening-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04);     opacity: 1; }
+  100% { transform: translate3d(-5%, -4%, 0) scale(0.96); opacity: 0.8; }
+}
+
+/* ---- panels (loader, gate) ------------------------------------------------------------ */
+
+.opening__panel {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  width: min(560px, 100%);
+  text-align: center;
+  transition: opacity 900ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+}
+
+.opening__loader.is-out { opacity: 0; }
+
+/* The display word: brand.css's thin serif, set wide in capitals. */
+.opening__word {
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(1.6rem, 0.9rem + 3.6vw, 3.25rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: 0.06em;
+  text-wrap: balance;
+}
+
+/* 1px gold progress rule. Scales on transform, never width. */
+.opening__bar {
+  height: 1px;
+  margin-top: 1.25rem;
+  background: rgb(241 243 250 / 0.12);
+  overflow: hidden;
+}
+
+.opening__bar span {
+  display: block;
+  height: 100%;
+  background: var(--colors-palette-bloom-gold, #E8B98A);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.opening__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  max-width: none;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.opening__pct { font-variant-numeric: tabular-nums; }
+
+.opening__sub {
+  margin: 1rem auto 2.25rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+
+/* Enter: brand peach-gold with the dark ground as text (~11:1). A soft glow, no hard edge. */
+.opening__enter {
+  min-height: 48px;
+  padding: 0.9em 3.4em;
+  background: var(--colors-palette-bloom-gold, #E8B98A);
+  border-color: var(--colors-palette-bloom-gold, #E8B98A);
+  border-radius: 999px;
+  color: var(--bg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 60px rgb(232 185 138 / 0.18);
+}
+
+.opening__enter:hover { transform: translate3d(0, -2px, 0); }
+
+.opening__muted {
+  display: block;
+  margin: 1.25rem auto 0;
+  min-height: 44px;
+  padding: 0.5em 1em;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.45em;
+}
+
+.opening__muted:hover { color: var(--fg); text-decoration-color: rgb(241 243 250 / 0.35); }
+
+.opening__enter:focus-visible,
+.opening__muted:focus-visible,
+.opening__skip:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening__gate { animation: opening-rise 800ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both; }
+  .opening__loader { animation: opening-fade 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both; }
+}
+
+@keyframes opening-rise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes opening-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---- intro video ---------------------------------------------------------------------- */
+
+/* Mounted (and buffering) from the start, invisible until the intro stage, then it fades in
+   over the gate. Black behind the video so letterboxing matches the film. */
+.opening__intro {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 900ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)), visibility 0s 900ms;
+}
+
+.opening--intro .opening__intro {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 900ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)), visibility 0s;
+}
+
+.opening__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  background: #000;
+  border-radius: 0;
+}
+
+/* Faint vignette, as on the previous site; contain keeps the wordmark whole on every screen. */
+.opening__grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(135% 95% at 50% 46%, transparent 62%, rgb(0 0 0 / 0.35) 92%, rgb(0 0 0 / 0.78) 100%);
+}
+
+/* Solid translucent pill (no backdrop blur), bottom-right, appears once the film is playing. */
+.opening__skip {
+  position: absolute;
+  z-index: 1;
+  right: calc(env(safe-area-inset-right, 0px) + 20px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.6em 1.25em;
+  background: rgb(8 10 18 / 0.72);
+  border: 1px solid rgb(241 243 250 / 0.22);
+  border-radius: 999px;
+  box-shadow: none;
+  color: var(--fg);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  opacity: 0;
+}
+
+.opening__intro.is-ready .opening__skip { opacity: 1; }
+
+.opening__skip:hover { border-color: var(--colors-palette-bloom-gold, #E8B98A); }
+
+.opening__skip-arrow { transition: transform 200ms ease; }
+.opening__skip:hover .opening__skip-arrow { transform: translate3d(3px, 0, 0); }
+
+/* ---- reduced motion ------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .opening__bloom { animation: none; }
+}
