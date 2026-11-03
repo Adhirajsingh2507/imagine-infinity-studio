@@ -1,0 +1,221 @@
+/* A note from the founder — a quiet letter beside a lit portrait frame.
+   Blooms are static radial gradients (no filter: blur), fully transparent at their own edges,
+   drifting on transform/opacity only and holding still under prefers-reduced-motion.
+   The brightest light sits behind the portrait, never behind the letter's body text. */
+
+.founder {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(48px, 7vw, 112px);
+  padding-block: var(--space-m);
+}
+
+/* ---- light ---------------------------------------------------------------------------- */
+
+.founder__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Blooms are transparent before they reach the box edges horizontally, so this clip can
+     never draw a line; vertically they spill softly into the neighbouring sections. */
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+.founder__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 34%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 52%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.16)) 70%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.05)) 86%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: founder-drift-a 32s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): enormous, centred behind the portrait. */
+.founder__bloom--violet {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.4;
+  width: min(68%, 860px);
+  aspect-ratio: 1;
+  top: -8%;
+  right: -4%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): low and faint, warming the frame's base. */
+.founder__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.18;
+  width: min(54%, 660px);
+  aspect-ratio: 1.4;
+  bottom: -18%;
+  right: 10%;
+  animation-name: founder-drift-b;
+  animation-duration: 40s;
+}
+
+@keyframes founder-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.85; }
+  100% { transform: translate3d(-4%, 4%, 0) scale(1.07);  opacity: 1; }
+}
+
+@keyframes founder-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04);     opacity: 1; }
+  100% { transform: translate3d(5%, -5%, 0) scale(0.95);  opacity: 0.75; }
+}
+
+/* ---- letter --------------------------------------------------------------------------- */
+
+.founder__letter {
+  max-width: 38rem;
+}
+
+.founder__eyebrow {
+  margin: 0 0 1.5rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.founder__title {
+  margin: 0 0 2.25rem;
+  max-width: 12ch;
+  color: var(--fg);
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.founder__body p {
+  margin: 0;
+  max-width: 34rem;
+  /* Lighter than --muted so it holds ≥ 4.5:1 even where a bloom's tail reaches. */
+  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.founder__body p + p {
+  margin-top: 1rem;
+}
+
+.founder__close {
+  margin: 2rem 0 0;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.founder__sign {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 2.5rem 0 0;
+  padding-top: 1.25rem;
+  /* A short, faint rule fading out to the right — no hard end. */
+  background: linear-gradient(90deg, rgb(232 185 138 / 0.6), rgb(232 185 138 / 0)) top left / 56px 1px no-repeat;
+}
+
+.founder__name {
+  color: var(--fg);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.founder__role {
+  color: color-mix(in srgb, var(--fg) 72%, var(--bg));
+  font-size: 0.875rem;
+}
+
+/* ---- portrait placeholder ------------------------------------------------------------- */
+
+.founder__portrait {
+  position: relative;
+  overflow: hidden;
+  justify-self: end;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  border-radius: var(--radius);
+  background-color: rgb(8 10 18 / 0.55);
+  /* The frame's edge is barely there: a whisper of light, not a line. */
+  box-shadow:
+    inset 0 0 0 var(--border) rgb(241 243 250 / 0.06),
+    var(--shape-shadow, 0 24px 80px rgba(8, 10, 18, 0.7));
+}
+
+/* Rim light where a face would turn toward it (upper right), warm fill low left, and a dark
+   floor at the bottom so the caption always sits on near-ground. Static gradients only. */
+.founder__portrait-light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 72% 30%, rgb(124 77 255 / 0.42) 0%, rgb(124 77 255 / 0.18) 40%, rgb(124 77 255 / 0) 75%),
+    radial-gradient(55% 40% at 22% 78%, rgb(232 185 138 / 0.16) 0%, rgb(232 185 138 / 0.05) 50%, rgb(232 185 138 / 0) 80%),
+    linear-gradient(180deg, rgb(8 10 18 / 0) 55%, rgb(8 10 18 / 0.6) 80%, rgb(8 10 18 / 0.9) 100%);
+}
+
+.founder__caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.5rem;
+  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
+  font-size: 0.875rem;
+}
+
+.founder__caption-index {
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* ---- small screens -------------------------------------------------------------------- */
+
+@media (max-width: 860px) {
+  .founder {
+    grid-template-columns: 1fr;
+    padding-block: var(--space-s);
+  }
+  /* Portrait first on small screens: an image-led lead-in to the letter. */
+  .founder__portrait {
+    order: -1;
+    justify-self: start;
+    max-width: 360px;
+  }
+  .founder__bloom--violet { width: 110%; top: -6%; right: -30%; }
+  .founder__bloom--gold   { width: 90%; bottom: auto; top: 30%; right: 0; }
+}
+
+/* ---- reduced motion: light holds still (base.css's 0.01ms duration would flicker an
+   infinite animation, so stop it outright). ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .founder__bloom {
+    animation: none !important;
+    will-change: auto;
+  }
+}
