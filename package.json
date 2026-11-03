@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/postbuild.mjs",
+    "build": "node scripts/link-deps.mjs && vite build && node scripts/postbuild.mjs",
     "check": "node scripts/check.mjs",
     "preview": "vite preview"
   },
