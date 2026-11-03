@@ -1,0 +1,187 @@
+/* The Difference — "Not built to follow the curve."
+   A low, enormous horizon of violet light (the curve) with a faint peach-gold field above it.
+   Blooms are static radial gradients (no filter: blur), fully transparent at their own edges,
+   drifting on transform/opacity only and holding still under prefers-reduced-motion.
+   The copy column sits left, away from the brightest light; the three disciplines rise on a
+   gentle line above the horizon. */
+
+.difference {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(56px, 8vw, 112px);
+  padding-block: var(--space-m) calc(var(--space-m) + 24px);
+}
+
+/* ---- light ---------------------------------------------------------------------------- */
+
+.difference__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Blooms are transparent before they reach the box edges horizontally, so this clip can
+     never draw a line; vertically they spill softly into the neighbouring sections. */
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+.difference__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 34%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 52%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.16)) 70%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.05)) 86%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: difference-drift-a 30s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): a very wide, flat field whose centre sits
+   below the section — only its soft upper half shows, like light over a horizon. */
+.difference__bloom--horizon {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.4;
+  left: 4%;
+  width: 92%;
+  aspect-ratio: 2.4;
+  bottom: -30%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): upper right, faint and warm, kept clear
+   of the copy column. */
+.difference__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.2;
+  width: min(52%, 640px);
+  aspect-ratio: 1.3;
+  top: -8%;
+  right: 2%;
+  animation-name: difference-drift-b;
+  animation-duration: 38s;
+}
+
+@keyframes difference-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1, 1);           opacity: 0.85; }
+  100% { transform: translate3d(3%, -4%, 0) scale(1.06, 1.1);   opacity: 1; }
+}
+
+@keyframes difference-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04);  opacity: 1; }
+  100% { transform: translate3d(-5%, 6%, 0) scale(0.95); opacity: 0.75; }
+}
+
+/* ---- copy ----------------------------------------------------------------------------- */
+
+.difference__copy {
+  max-width: 40rem;
+}
+
+.difference__eyebrow {
+  margin: 0 0 1.5rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.difference__title {
+  margin: 0 0 2rem;
+  max-width: 13ch;
+  color: var(--fg);
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.difference__body {
+  margin: 0;
+  max-width: 34rem;
+  /* Lighter than --muted so it holds ≥ 4.5:1 even where the gold field is brightest. */
+  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.difference__body + .difference__body {
+  margin-top: 1rem;
+}
+
+/* ---- the three disciplines, rising off the curve -------------------------------------- */
+
+.difference__roof {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(24px, 4vw, 64px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.difference__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: none;
+  color: var(--fg);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* Each step sits a little higher than the last: a line moving beyond the curve. */
+.difference__item:nth-child(1) { padding-bottom: 0; }
+.difference__item:nth-child(2) { padding-bottom: clamp(16px, 2.5vw, 32px); }
+.difference__item:nth-child(3) { padding-bottom: clamp(32px, 5vw, 64px); }
+
+.difference__icon {
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+/* ---- small screens -------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .difference {
+    padding-block: var(--space-s) calc(var(--space-s) + 16px);
+  }
+  .difference__roof {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+  .difference__item {
+    flex-direction: row;
+    text-align: left;
+    padding-bottom: 0 !important;
+  }
+  .difference__item:nth-child(2) { padding-left: 1.25rem; }
+  .difference__item:nth-child(3) { padding-left: 2.5rem; }
+  .difference__bloom--horizon { aspect-ratio: 1.1; bottom: -24%; }
+  .difference__bloom--gold    { width: 90%; top: -4%; right: 0; }
+}
+
+/* ---- reduced motion: light holds still (base.css's 0.01ms duration would flicker an
+   infinite animation, so stop it outright). ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .difference__bloom {
+    animation: none !important;
+    will-change: auto;
+  }
+}
