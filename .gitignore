@@ -2,3 +2,5 @@ node_modules/
 dist/
 .agent/
 *.log
+.mcp.json
+.claude/
