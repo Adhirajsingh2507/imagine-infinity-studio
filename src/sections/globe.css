@@ -1,0 +1,97 @@
+/* Globe — the home hero's ray-marched planet.
+   The canvas is screen-blended onto the page so its black ground vanishes and the planet reads
+   as light emitted behind the interface. A single static halo (radial gradients, no blur
+   filter) breathes on transform/opacity only and holds still under prefers-reduced-motion.
+   Sizing is the host's call: set --globe-size (default fits the hero). */
+
+.globe {
+  --globe-size: min(92vw, 760px);
+  position: relative;
+  width: var(--globe-size);
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  isolation: auto; /* let the canvas blend with the page's aurora, not a private layer */
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---- the halo: one enormous, soft violet field with a low peach-gold warmth ----------- */
+.globe__halo {
+  position: absolute;
+  inset: 0; /* stays inside the box: no overflow at 360px; it is transparent at the edge */
+  display: block;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 50% 50%,
+      rgb(124 77 255 / 0.34) 0%,
+      rgb(124 77 255 / 0.30) 40%,
+      rgb(124 77 255 / 0.18) 62%,
+      rgb(124 77 255 / 0.08) 78%,
+      rgb(124 77 255 / 0.02) 92%,
+      rgb(124 77 255 / 0) 100%),
+    radial-gradient(closest-side at 64% 74%,
+      rgb(232 185 138 / 0.10) 0%,
+      rgb(232 185 138 / 0.06) 35%,
+      rgb(232 185 138 / 0.02) 70%,
+      rgb(232 185 138 / 0) 100%);
+  will-change: transform, opacity;
+  animation: globe-breathe 18s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* ---- the planet's body: occludes the halo and page light behind the disc --------------
+   (the canvas is screen-blended, so without this the night side would be see-through).
+   Sized to the ray-cast sphere: camera z 3.35, focal 2.15 -> radius 0.6725 of the half-width. */
+.globe__shade {
+  position: absolute;
+  inset: 16.6%;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--bg, #080A12) 96%, rgb(8 10 18 / 0) 100%);
+}
+
+/* ---- WebGL planet ---------------------------------------------------------------------- */
+.globe__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  /* the render fades to black well inside the box; this guarantees no edge can ever show */
+  -webkit-mask-image: radial-gradient(closest-side, #000 82%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 82%, transparent 100%);
+  opacity: 0;
+  transition: opacity 1200ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+}
+.globe--webgl .globe__canvas { opacity: 1; }
+.globe--fallback .globe__canvas { display: none; }
+
+/* ---- No WebGL2: a static gradient planet with the same light ---------------------------- */
+.globe__fallback {
+  position: absolute;
+  inset: 16.5%;
+  display: none;
+  border-radius: 50%;
+  background:
+    /* night-side city warmth */
+    radial-gradient(38% 30% at 70% 66%, rgb(232 185 138 / 0.16) 0%, rgb(232 185 138 / 0) 100%),
+    /* sunlit hemisphere, upper left */
+    radial-gradient(85% 85% at 28% 30%, #2a2f4a 0%, #171a2e 38%, #0c0e1a 64%, #080A12 100%);
+  box-shadow:
+    0 0 6px 1px rgb(124 77 255 / 0.55),
+    0 0 48px 10px rgb(124 77 255 / 0.28),
+    0 0 140px 40px rgb(124 77 255 / 0.14);
+}
+.globe--fallback .globe__fallback { display: block; }
+.globe--fallback .globe__shade { display: none; }
+
+@keyframes globe-breathe {
+  from { transform: scale(0.93); opacity: 0.8; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe__halo { animation: none; }
+  .globe__canvas { transition: none; }
+}
