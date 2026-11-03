@@ -1,0 +1,480 @@
+/* Four pillars — a row of four image-led cards under two enormous, faint section blooms.
+   Every light here is a static radial gradient (no filter: blur), fully transparent at its own
+   edge, moving on transform/opacity only and holding still under prefers-reduced-motion.
+   The brightest light lives inside each card's image frame; card copy sits on the near-opaque
+   card surface, so its contrast never depends on a bloom (body ≥ 9:1, index/caption ≥ 5:1). */
+
+.pillars {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--space-m);
+}
+
+/* ---- section light ---------------------------------------------------------------------- */
+
+.pillars__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Blooms are transparent before they reach the box edges horizontally, so this clip can
+     never draw a line; vertically they spill softly into the neighbouring sections. */
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+/* Shared eased falloff (many stops: no banding on the dark ground, no defined rim). */
+.pillars__bloom,
+.pillars__glow {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--rgb) / calc(var(--a) * 1)) 0%,
+    rgb(var(--rgb) / calc(var(--a) * 0.84)) 16%,
+    rgb(var(--rgb) / calc(var(--a) * 0.6)) 34%,
+    rgb(var(--rgb) / calc(var(--a) * 0.36)) 52%,
+    rgb(var(--rgb) / calc(var(--a) * 0.16)) 70%,
+    rgb(var(--rgb) / calc(var(--a) * 0.05)) 86%,
+    rgb(var(--rgb) / 0) 100%
+  );
+}
+
+.pillars__bloom {
+  will-change: transform, opacity;
+  animation: pillars-drift-a 36s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): very wide and low, rising behind the cards. */
+.pillars__bloom--violet {
+  --rgb: 124 77 255;
+  --a: 0.36;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 2.2;
+  bottom: -18%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): faint warmth upper right, away from the
+   heading column. */
+.pillars__bloom--gold {
+  --rgb: 232 185 138;
+  --a: 0.16;
+  width: min(54%, 660px);
+  aspect-ratio: 1.3;
+  top: -12%;
+  right: 0;
+  animation-name: pillars-drift-b;
+  animation-duration: 44s;
+}
+
+@keyframes pillars-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1, 1);         opacity: 0.85; }
+  100% { transform: translate3d(3%, -3%, 0) scale(1.05, 1.1);  opacity: 1; }
+}
+
+@keyframes pillars-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04);    opacity: 1; }
+  100% { transform: translate3d(-6%, 5%, 0) scale(0.95); opacity: 0.75; }
+}
+
+/* ---- heading ---------------------------------------------------------------------------- */
+
+.pillars__head {
+  margin-bottom: clamp(48px, 7vw, 96px);
+}
+
+.pillars__eyebrow {
+  margin: 0 0 1.5rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.pillars__title {
+  margin: 0;
+  max-width: 16ch;
+  color: var(--fg);
+  font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.25rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+/* ---- cards ------------------------------------------------------------------------------ */
+
+.pillars__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  perspective: 1100px;
+}
+
+.pillars__item {
+  display: flex;
+  max-width: none;
+}
+
+/* Builds on theme.css's article: keeps --surface, --radius and the guide's deep shadow; the
+   1px line is softened to a whisper so the card has almost no hard edge. */
+.pillars__card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --light-x: 0;
+  --light-y: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: rgb(16 19 34 / 0.9);
+  border-color: rgb(241 243 250 / 0.07);
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:
+    transform 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)),
+    opacity 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+}
+
+/* While the pointer is over a card, follow it closely; on leave, settle back slowly. */
+.pillars__card[data-tilt="on"] {
+  transition-duration: 140ms;
+  transition-timing-function: linear;
+  will-change: transform;
+}
+
+/* The whole card is one link target; focus shows on the card. */
+.pillars__card:has(.pillars__link:focus-visible) {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+/* ---- image frame (placeholder lit in each pillar's own language) ------------------------ */
+
+.pillars__media {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  /* A floor of ground at the bottom so the caption always sits on near-black. */
+  background: linear-gradient(180deg, #0B0D18 0%, #0A0C16 60%, var(--surface) 100%);
+}
+
+/* Parallax: the light inside the frame moves against the tilt, so the frame reads as depth. */
+.pillars__scene {
+  position: absolute;
+  inset: -8%;
+  transform:
+    translate3d(calc(var(--light-x) * -22px), calc(var(--light-y) * -18px), 0)
+    scale(1.02);
+  transition: transform 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+}
+.pillars__card[data-tilt="on"] .pillars__scene {
+  transition-duration: 140ms;
+  transition-timing-function: linear;
+}
+
+/* Fade the frame into the card surface: no line between image and copy. */
+.pillars__media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 34%;
+  background: linear-gradient(
+    180deg,
+    rgb(16 19 34 / 0) 0%,
+    rgb(16 19 34 / 0.55) 45%,
+    rgb(16 19 34 / 0.92) 80%,
+    rgb(16 19 34 / 1) 100%
+  );
+  pointer-events: none;
+}
+
+.pillars__caption {
+  position: absolute;
+  z-index: 1;
+  left: clamp(16px, 1.6vw, 22px);
+  bottom: 10px;
+  /* Over the frame's dark floor: ~6:1. */
+  color: color-mix(in srgb, var(--muted) 92%, var(--fg));
+  right: clamp(16px, 1.6vw, 22px);
+  overflow: hidden;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pillars__glow--key,
+.pillars__glow--streak,
+.pillars__glow--screen,
+.pillars__glow--p2,
+.pillars__glow--p5,
+.pillars__glow--halo {
+  will-change: transform, opacity;
+}
+
+/* 01 · Marketing — cinematic: a warm key light from above-left, an anamorphic streak across
+   the frame (light passing a lens), violet fill from below. */
+.pillars__glow--key {
+  --rgb: 232 185 138;
+  --a: 0.6;
+  left: -12%;
+  top: -10%;
+  width: 92%;
+  aspect-ratio: 1;
+  animation: pillars-key 9s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+.pillars__glow--streak {
+  --rgb: 232 185 138;
+  --a: 0.42;
+  left: -30%;
+  top: 33%;
+  width: 160%;
+  aspect-ratio: 9;
+  animation: pillars-streak 14s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+.pillars__glow--fill {
+  --rgb: 124 77 255;
+  --a: 0.5;
+  right: -20%;
+  bottom: 4%;
+  width: 95%;
+  aspect-ratio: 1.1;
+}
+
+/* 02 · Website & CRM — interactive 3D UI: the glow of a screen turned in space, a fine
+   peach-gold glint along its edge. */
+.pillars__glow--screen {
+  --rgb: 124 77 255;
+  --a: 0.7;
+  left: 22%;
+  top: 8%;
+  width: 70%;
+  aspect-ratio: 0.9;
+  border-radius: 38%;
+  transform: perspective(500px) rotateY(-32deg) rotateX(10deg);
+  animation: pillars-screen 16s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+.pillars__glow--glint {
+  --rgb: 232 185 138;
+  --a: 0.3;
+  left: 14%;
+  top: 18%;
+  width: 34%;
+  aspect-ratio: 0.42;
+  transform: rotate(-14deg);
+}
+.pillars__card--website-crm .pillars__glow--fill {
+  --a: 0.32;
+  left: -30%;
+  right: auto;
+  bottom: 6%;
+}
+
+/* 03 · Optimisation — networks of discovery: points of warm light scattered over a low violet
+   ridge of light, each brightening in turn as if found. */
+.pillars__glow--field {
+  --rgb: 124 77 255;
+  --a: 0.48;
+  left: -20%;
+  bottom: 8%;
+  width: 140%;
+  aspect-ratio: 2;
+}
+.pillars__glow--p1,
+.pillars__glow--p2,
+.pillars__glow--p3,
+.pillars__glow--p4,
+.pillars__glow--p5,
+.pillars__glow--p6 {
+  --rgb: 232 185 138;
+  --a: 0.85;
+  width: 9%;
+  aspect-ratio: 1;
+}
+.pillars__glow--p1 { left: 20%; top: 26%; width: 7%; --a: 0.6; }
+.pillars__glow--p2 { left: 46%; top: 18%; width: 12%;
+  animation: pillars-find 7s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate; }
+.pillars__glow--p3 { left: 70%; top: 32%; width: 8%; --a: 0.7; }
+.pillars__glow--p4 { left: 30%; top: 46%; width: 10%; }
+.pillars__glow--p5 { left: 60%; top: 52%; width: 11%;
+  animation: pillars-find 9s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) -4s infinite alternate; }
+.pillars__glow--p6 { left: 82%; top: 14%; width: 6%; --a: 0.5; }
+
+/* 04 · AI — intelligent agents: a violet halo (rim light) around a warm core, two connected
+   nodes of light at its sides. The halo breathes. */
+.pillars__glow--halo {
+  left: 12%;
+  top: 4%;
+  width: 76%;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    rgb(124 77 255 / 0.1) 0%,
+    rgb(124 77 255 / 0.16) 22%,
+    rgb(124 77 255 / 0.32) 42%,
+    rgb(124 77 255 / 0.42) 56%,
+    rgb(124 77 255 / 0.32) 68%,
+    rgb(124 77 255 / 0.16) 80%,
+    rgb(124 77 255 / 0.05) 91%,
+    rgb(124 77 255 / 0) 100%
+  );
+  animation: pillars-halo 10s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+.pillars__glow--core {
+  --rgb: 232 185 138;
+  --a: 0.5;
+  left: 37%;
+  top: 24%;
+  width: 26%;
+  aspect-ratio: 1;
+}
+.pillars__glow--n1,
+.pillars__glow--n2 {
+  --rgb: 124 77 255;
+  --a: 0.7;
+  width: 16%;
+  aspect-ratio: 1;
+}
+.pillars__glow--n1 { left: 4%; top: 52%; }
+.pillars__glow--n2 { right: 6%; top: 46%; --rgb: 232 185 138; --a: 0.45; width: 12%; }
+
+@keyframes pillars-key {
+  0%   { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.8; }
+  100% { transform: translate3d(4%, 3%, 0) scale(1.06);   opacity: 1; }
+}
+@keyframes pillars-streak {
+  0%   { transform: translate3d(-8%, 0, 0); opacity: 0.6; }
+  100% { transform: translate3d(8%, 0, 0);  opacity: 1; }
+}
+@keyframes pillars-screen {
+  0%   { transform: perspective(500px) rotateY(-32deg) rotateX(10deg); opacity: 0.85; }
+  100% { transform: perspective(500px) rotateY(-24deg) rotateX(6deg) translate3d(-3%, 2%, 0); opacity: 1; }
+}
+@keyframes pillars-find {
+  0%   { transform: scale(0.8); opacity: 0.45; }
+  100% { transform: scale(1.15); opacity: 1; }
+}
+@keyframes pillars-halo {
+  0%   { transform: scale(0.97); opacity: 0.85; }
+  100% { transform: scale(1.04); opacity: 1; }
+}
+
+/* ---- copy ------------------------------------------------------------------------------- */
+
+.pillars__body {
+  /* Not positioned, so the stretched link below covers the whole card; as a flex item it can
+     still sit above the frame's fade overlay. */
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.25rem clamp(16px, 1.6vw, 22px) clamp(20px, 2vw, 26px);
+}
+
+.pillars__index {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+}
+
+.pillars__name {
+  margin: 0 0 1rem;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 0.8vw, 1.875rem);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.pillars__tagline {
+  margin: 0 0 0.5rem;
+  color: var(--fg);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.pillars__text {
+  margin: 0 0 1.5rem;
+  color: color-mix(in srgb, var(--fg) 78%, var(--bg));
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.pillars__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  margin-top: auto;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Stretch the link over the whole card. */
+.pillars__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.pillars__card { cursor: pointer; }
+.pillars__link:focus-visible { outline: none; }
+
+.pillars__arrow {
+  width: 1em;
+  height: 1em;
+  transition: transform 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+}
+.pillars__card:hover .pillars__arrow,
+.pillars__link:focus-visible .pillars__arrow {
+  transform: translate3d(2px, -2px, 0);
+}
+.pillars__card:hover .pillars__link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- smaller screens -------------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  .pillars__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pillars__media { aspect-ratio: 16 / 11; }
+}
+
+@media (max-width: 600px) {
+  .pillars { padding-block: var(--space-s); }
+  .pillars__list { grid-template-columns: 1fr; }
+  .pillars__media { aspect-ratio: 16 / 10; }
+  .pillars__bloom--violet { aspect-ratio: 0.8; bottom: -6%; }
+  .pillars__bloom--gold   { width: 90%; }
+}
+
+/* ---- reduced motion: everything holds still (base.css's 0.01ms duration would flicker an
+   infinite animation, so stop it outright). -------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pillars__bloom,
+  .pillars__glow {
+    animation: none !important;
+    will-change: auto !important;
+  }
+  .pillars__card,
+  .pillars__scene,
+  .pillars__arrow {
+    transform: none !important;
+    transition: none !important;
+  }
+}
