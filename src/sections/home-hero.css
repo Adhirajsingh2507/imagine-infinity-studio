@@ -1,0 +1,253 @@
+/* Home hero — the mockup's opening frame: a left-set column of copy, the planet to its right.
+   The light is the design. Besides the globe's own glow there are two enormous static radial
+   gradients (no filter: blur), each fully transparent at its own edge: violet behind and below
+   the planet, a faint peach-gold high on the right. Both sit to the right of the copy, so text
+   only ever crosses their dim outer falloff (lede colour holds ≥ 4.5:1 there — see notes).
+   Blooms drift on transform/opacity only, slowly, and hold still under reduced motion. */
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 48px);
+  min-height: min(calc(100svh - 88px), 920px);
+  padding-block: var(--space-s);
+}
+
+/* ---- light ---------------------------------------------------------------------------- */
+
+.home-hero__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Blooms stay inside 0–100% of the width and are transparent at their own edge, so the clip
+     draws no line; vertically they spill softly into the nav and the next section. */
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+.home-hero__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 33%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 50%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.17)) 67%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.06)) 83%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: home-hero-drift-a 30s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): the larger field, under and behind the planet. */
+.home-hero__bloom--violet {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.34;
+  width: 64%;
+  aspect-ratio: 1.1;
+  right: 0;
+  top: 18%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): smaller and fainter, high on the right,
+   like the warm rim of light in the mockup. */
+.home-hero__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.16;
+  width: 46%;
+  aspect-ratio: 1.3;
+  right: 4%;
+  top: -24%;
+  animation-name: home-hero-drift-b;
+  animation-duration: 38s;
+}
+
+/* `alternate` makes each loop seamless: it eases out and back along the same path. */
+@keyframes home-hero-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1);       opacity: 0.85; }
+  100% { transform: translate3d(-4%, -5%, 0) scale(1.07); opacity: 1; }
+}
+
+@keyframes home-hero-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04);    opacity: 1; }
+  100% { transform: translate3d(-6%, 6%, 0) scale(0.96); opacity: 0.8; }
+}
+
+/* ---- copy ----------------------------------------------------------------------------- */
+
+.home-hero__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 34rem;
+}
+
+.home-hero__eyebrow {
+  margin: 0 0 1.5rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+/* font-family/weight come from brand.css (thin serif display). theme.css gives h1 large
+   block margins; the hero sets its own rhythm. */
+.home-hero__title {
+  margin: 0 0 1.75rem;
+  max-width: 14ch;
+  color: var(--fg);
+  font-size: clamp(2.6rem, 1.4rem + 4.2vw, 5rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.home-hero__title em {
+  font-style: italic;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+}
+
+.home-hero__lede {
+  margin: 0 0 1.5rem;
+  max-width: 30rem;
+  /* Lighter than --muted so it holds ≥ 4.5:1 even where a bloom's tail reaches it. */
+  color: color-mix(in srgb, var(--fg) 86%, var(--bg));
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.home-hero__pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  margin: 0 0 2.5rem;
+  padding: 0;
+  list-style: none;
+  color: color-mix(in srgb, var(--fg) 86%, var(--bg));
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.home-hero__pillars li + li::before {
+  content: "×";
+  margin-inline: 0.8em;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+}
+
+/* theme.css gives .button aurora's teal accent; the brand uses peach-gold. Dark text on gold
+   is ~11:1. A soft glow, never a hard edge. */
+.home-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  background: var(--colors-palette-bloom-gold, #E8B98A);
+  border-color: var(--colors-palette-bloom-gold, #E8B98A);
+  color: var(--bg);
+  border-radius: 999px;
+  padding: 0.8em 1.6em;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 18px 60px rgb(232 185 138 / 0.18);
+}
+
+.home-hero__cta:hover { transform: translate3d(0, -2px, 0); }
+
+.home-hero__arrow { flex: none; }
+
+/* Secondary action: quiet text link with a soft underline, ≥ 44px tall target. */
+.home-hero__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fg);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgb(241 243 250 / 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+}
+
+.home-hero__link:hover { text-decoration-color: var(--colors-palette-bloom-gold, #E8B98A); }
+
+.home-hero__cta:focus-visible,
+.home-hero__link:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+/* ---- visual --------------------------------------------------------------------------- */
+
+.home-hero__visual {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.home-hero__globe {
+  --globe-size: min(100%, 720px);
+}
+
+/* Copy settles in once, on load — transform/opacity, the guide's duration and easing. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero__copy > * {
+    animation: home-hero-rise 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both;
+  }
+  .home-hero__copy > :nth-child(2) { animation-delay: 80ms; }
+  .home-hero__copy > :nth-child(3) { animation-delay: 160ms; }
+  .home-hero__copy > :nth-child(4) { animation-delay: 240ms; }
+  .home-hero__copy > :nth-child(5) { animation-delay: 320ms; }
+}
+
+@keyframes home-hero-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- small screens: copy first, the planet beneath it ---------------------------------- */
+
+@media (max-width: 860px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 64px 32px;
+    gap: 8px;
+  }
+  .home-hero__globe { --globe-size: min(100%, 520px); }
+  /* Light moves below the copy, around the planet, and fades out before the text. */
+  .home-hero__bloom--violet { width: 100%; aspect-ratio: 1; top: auto; bottom: -10%; right: 0; }
+  .home-hero__bloom--gold   { width: 90%; aspect-ratio: 1.2; top: -26%; right: 0; }
+}
+
+/* ---- reduced motion: blooms hold still (base.css's 0.01ms duration would flicker an
+   infinite animation, so stop it outright). ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__bloom,
+  .home-hero__copy > * {
+    animation: none !important;
+  }
+  .home-hero__bloom { will-change: auto; }
+  .home-hero__cta,
+  .home-hero__cta:hover { transform: none; transition: none; }
+}
