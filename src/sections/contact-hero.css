@@ -1,0 +1,191 @@
+/* Contact hero — aurora light either side of one centred column of copy.
+   Blooms are static radial gradients (no filter: blur) that reach full transparency inside
+   their own box, so no edge or shape is ever visible. Violet sits low-left and gold high-right,
+   off the copy's centre line, so text crosses only their dimmer outer falloff. They drift on
+   transform/opacity only (GPU-composited), slowly, and stop under prefers-reduced-motion. */
+
+.contact-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: min(calc(100svh - 88px), 900px);
+  padding-block: var(--space-s);
+  text-align: center;
+}
+
+/* ---- light ---------------------------------------------------------------------------- */
+
+.contact-hero__light {
+  position: absolute;
+  inset: 0;
+  /* Blooms spill freely above/below; horizontally each stays inside the section and is fully
+     transparent at its own edge, so this clip never draws a visible line. */
+  z-index: -1;
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+.contact-hero__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Eased falloff with many stops — no banding on the dark ground, fully transparent at the
+     ellipse edge (closest-side). */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 33%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 50%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.17)) 67%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.06)) 83%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: contact-hero-drift-a 28s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): the larger field, low on the left. */
+.contact-hero__bloom--violet {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.40;
+  width: 60%;
+  aspect-ratio: 1.15;
+  left: 0;
+  top: 30%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): smaller, fainter, high on the right. */
+.contact-hero__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.22;
+  width: 50%;
+  aspect-ratio: 1.3;
+  right: 0;
+  top: -22%;
+  animation-name: contact-hero-drift-b;
+  animation-duration: 36s;
+}
+
+/* `alternate` makes each loop seamless: it eases out and back along the same path. */
+@keyframes contact-hero-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1);       opacity: 0.85; }
+  100% { transform: translate3d(5%, -6%, 0) scale(1.08); opacity: 1; }
+}
+
+@keyframes contact-hero-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04);    opacity: 1; }
+  100% { transform: translate3d(-5%, 7%, 0) scale(0.96); opacity: 0.8; }
+}
+
+/* ---- copy ----------------------------------------------------------------------------- */
+
+.contact-hero__copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 44rem;
+}
+
+.contact-hero__eyebrow {
+  margin: 0 0 1.5rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.contact-hero__title {
+  margin: 0 0 1.75rem;
+  max-width: 13ch;
+  color: var(--fg);
+  font-size: clamp(2.6rem, 1.6rem + 4.4vw, 5.25rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.contact-hero__lede {
+  margin: 0 0 2.5rem;
+  max-width: 36rem;
+  /* Lighter than --muted so it holds ≥ 4.5:1 even where it crosses a bloom's tail. */
+  color: color-mix(in srgb, var(--fg) 86%, var(--bg));
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.contact-hero__lede-end {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--fg);
+}
+
+/* theme.css gives .button aurora's teal accent; the brand uses peach-gold instead. Dark text on
+   gold is ~11:1. Soft, glow-like shadow rather than a hard outline. */
+.contact-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  background: var(--colors-palette-bloom-gold, #E8B98A);
+  border-color: var(--colors-palette-bloom-gold, #E8B98A);
+  color: var(--bg);
+  border-radius: 999px;
+  padding: 0.8em 1.6em;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 18px 60px rgb(232 185 138 / 0.18);
+}
+
+.contact-hero__cta:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.contact-hero__cta:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+/* Copy settles in once, on load — transform/opacity, the guide's duration and easing. */
+@media (prefers-reduced-motion: no-preference) {
+  .contact-hero__copy > * {
+    animation: contact-hero-rise 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both;
+  }
+  .contact-hero__copy > :nth-child(2) { animation-delay: 80ms; }
+  .contact-hero__copy > :nth-child(3) { animation-delay: 160ms; }
+  .contact-hero__copy > :nth-child(4) { animation-delay: 240ms; }
+}
+
+@keyframes contact-hero-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- small screens -------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .contact-hero {
+    min-height: min(calc(100svh - 72px), 760px);
+    padding-block: 64px;
+  }
+  /* Light moves above and below the copy, fading out before it reaches the text. */
+  .contact-hero__bloom--violet { width: 100%; aspect-ratio: 0.9; top: auto; bottom: -34%; }
+  .contact-hero__bloom--gold   { width: 100%; aspect-ratio: 1.1; top: -30%; }
+}
+
+/* ---- reduced motion: blooms hold still (base.css's 0.01ms duration would flicker an
+   infinite animation, so stop it outright). ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-hero__bloom,
+  .contact-hero__copy > *,
+  .contact-hero__cta {
+    animation: none !important;
+    transition: none;
+  }
+  .contact-hero__cta:hover { transform: none; }
+  .contact-hero__bloom { will-change: auto; }
+}
