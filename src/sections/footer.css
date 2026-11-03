@@ -1,0 +1,259 @@
+/* Global footer — a calm close to every page.
+   One very wide violet horizon rising from below the page edge and a faint peach-gold field to
+   the right. Blooms are static radial gradients (no filter: blur), transparent at their own
+   edges, drifting on transform/opacity only, and holding still under prefers-reduced-motion.
+   The brightest light sits low and centre-right, below the text; text colours are chosen to
+   hold ≥ 4.5:1 even over the brightest point of either bloom. */
+
+.footer {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* blooms are transparent before the edges, so the clip never draws a line */
+  padding-block: var(--space-m) var(--space-s);
+  padding-inline: clamp(16px, 4vw, 32px);
+  color: var(--fg);
+}
+
+/* ---- light ---------------------------------------------------------------------------- */
+
+.footer__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.footer__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 34%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 52%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.16)) 70%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.05)) 86%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: footer-drift-a 34s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): centred below the footer, so only its soft
+   upper half shows — light over a horizon. */
+.footer__bloom--horizon {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.34;
+  left: 2%;
+  width: 96%;
+  aspect-ratio: 2.6;
+  bottom: -62%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): right, faint and warm. */
+.footer__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.14;
+  width: min(48%, 560px);
+  aspect-ratio: 1.2;
+  right: -4%;
+  bottom: -20%;
+  animation-name: footer-drift-b;
+  animation-duration: 42s;
+}
+
+@keyframes footer-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1, 1);         opacity: 0.85; }
+  100% { transform: translate3d(-3%, -5%, 0) scale(1.05, 1.1); opacity: 1; }
+}
+
+@keyframes footer-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1);       opacity: 1; }
+  100% { transform: translate3d(-6%, -4%, 0) scale(0.94); opacity: 0.7; }
+}
+
+/* ---- layout --------------------------------------------------------------------------- */
+
+.footer__inner {
+  max-width: var(--max-width);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "brand nav social"
+    "legal legal legal";
+  gap: clamp(40px, 6vw, 80px) clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+
+.footer__brand  { grid-area: brand; }
+.footer__nav    { grid-area: nav; }
+.footer__social { grid-area: social; }
+.footer__legal  { grid-area: legal; }
+
+/* ---- brand ---------------------------------------------------------------------------- */
+
+.footer__wordmark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15em 0.45em;
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.footer__infinity {
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-family: var(--font-body);
+  font-weight: 300;
+}
+
+.footer__line,
+.footer__tagline {
+  margin: 0;
+  max-width: 34rem;
+}
+
+.footer__line {
+  /* Lighter than --muted so it holds ≥ 4.5:1 over the brightest light. */
+  color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  font-size: 1rem;
+}
+
+.footer__tagline {
+  margin-top: 0.5rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.125rem;
+}
+
+/* ---- links ---------------------------------------------------------------------------- */
+
+.footer__list,
+.footer__social {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 32px;
+  color: color-mix(in srgb, var(--fg) 88%, var(--bg));
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.footer__link:hover {
+  color: var(--fg);
+  transform: translateX(2px);
+}
+
+.footer__link:focus-visible {
+  outline: 2px solid var(--colors-palette-bloom-gold, #E8B98A);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.footer__link[aria-current="page"] {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--colors-palette-bloom-gold, #E8B98A);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.5em;
+}
+
+.footer__arrow {
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+}
+
+.footer__soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: color-mix(in srgb, var(--fg) 74%, var(--bg));
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.footer__soon-note {
+  letter-spacing: 0.08em;
+  text-transform: none;
+  font-weight: 400;
+  white-space: pre;
+}
+
+/* ---- legal ---------------------------------------------------------------------------- */
+
+.footer__legal {
+  margin: 0;
+  max-width: none;
+  padding-top: 1.5rem;
+  border-top: var(--border) solid color-mix(in srgb, var(--line) 18%, transparent);
+  color: color-mix(in srgb, var(--fg) 74%, var(--bg));
+  font-size: 0.8125rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- small screens -------------------------------------------------------------------- */
+
+@media (max-width: 860px) {
+  .footer__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "brand brand"
+      "nav social"
+      "legal legal";
+  }
+}
+
+@media (max-width: 480px) {
+  .footer {
+    padding-block: var(--space-s) 48px;
+  }
+  .footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "brand" "nav" "social" "legal";
+  }
+  .footer__bloom--horizon { aspect-ratio: 1.2; bottom: -30%; }
+  .footer__bloom--gold    { width: 80%; right: -10%; }
+}
+
+/* ---- reduced motion: light holds still ------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .footer__bloom {
+    animation: none !important;
+    will-change: auto;
+  }
+  .footer__link:hover { transform: none; }
+}
