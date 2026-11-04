@@ -1,221 +1,412 @@
-/* A note from the founder — a quiet letter beside a lit portrait frame.
-   Blooms are static radial gradients (no filter: blur), fully transparent at their own edges,
-   drifting on transform/opacity only and holding still under prefers-reduced-motion.
-   The brightest light sits behind the portrait, never behind the letter's body text. */
+/* A note from the founder — Art Deco × orbita. A full-frame triptych mirrored about the
+   vertical axis: double-ruled frame with stepped corners and keystones, a faint mirrored star
+   field and orbit, a fan crown over a flanked eyebrow, poster capitals in gilt, then the letter
+   in two columns either side of a ziggurat-stepped portrait portal, and the signature on a
+   chevron-tipped double rule. Gold is line, type and ornament only — never a fill.
+   Motion: stately (opacity/transform) from the centre outward, once, on scroll-in; nothing
+   moves under prefers-reduced-motion. */
 
 .founder {
+  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
+  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
+  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
+  --midnight: var(--colors-palette-midnight);
+  --ease: var(--motion-easing);
+
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: clamp(48px, 7vw, 112px);
-  padding-block: var(--space-m);
+  place-items: center;
+  min-height: 100svh;                  /* fill the 16:9 / 9:16 frame */
+  padding: calc(var(--inset) + var(--step) + clamp(16px, 4svh, 56px)) calc(var(--inset) + var(--step) + clamp(0px, 2vw, 32px));
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(ellipse 34% 46% at 50% 54%, rgb(14 26 36 / 0.95), transparent 75%),
+    radial-gradient(ellipse 64% 42% at 50% 100%, rgb(11 94 81 / 0.30), transparent 72%);
+  scroll-margin-top: 84px;
 }
 
-/* ---- light ---------------------------------------------------------------------------- */
+/* ---- backdrop: stars and orbit -------------------------------------------------------- */
 
-.founder__light {
+.founder__backdrop {
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* Blooms are transparent before they reach the box edges horizontally, so this clip can
-     never draw a line; vertically they spill softly into the neighbouring sections. */
-  overflow-x: clip;
-  overflow-y: visible;
   pointer-events: none;
 }
 
-.founder__bloom {
+.founder__stars { position: absolute; inset: 0; }
+.founder__stars span {
   position: absolute;
   display: block;
-  border-radius: 50%;
-  will-change: transform, opacity;
-  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 34%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 52%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.16)) 70%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.05)) 86%,
-    rgb(var(--bloom-rgb) / 0) 100%
-  );
-  animation: founder-drift-a 32s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+  background: var(--champagne);
+  transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds: square corners, centred */
 }
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): enormous, centred behind the portrait. */
-.founder__bloom--violet {
-  --bloom-rgb: 124 77 255;
-  --bloom-a: 0.4;
-  width: min(68%, 860px);
+.founder__orbits {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(118vw, 150svh);
   aspect-ratio: 1;
-  top: -8%;
-  right: -4%;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke: var(--champagne);
+  overflow: visible;
+}
+.founder__orbits ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.16; }
+.founder__orbits .founder__orbit-faint { opacity: 0.07; }
+.founder__orbits .founder__target {
+  vector-effect: non-scaling-stroke;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  opacity: 0.55;
 }
 
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): low and faint, warming the frame's base. */
-.founder__bloom--gold {
-  --bloom-rgb: 232 185 138;
-  --bloom-a: 0.18;
-  width: min(54%, 660px);
-  aspect-ratio: 1.4;
-  bottom: -18%;
-  right: 10%;
-  animation-name: founder-drift-b;
-  animation-duration: 40s;
+/* ---- frame: double rule, stepped corners, keystones ----------------------------------- */
+
+.founder__frame {
+  position: absolute;
+  inset: var(--inset);
+  border: var(--rule) double var(--gold);
+  pointer-events: none;
 }
 
-@keyframes founder-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.85; }
-  100% { transform: translate3d(-4%, 4%, 0) scale(1.07);  opacity: 1; }
+/* Each corner is notched inward by one step: an ink square over the frame's corner whose two
+   inner edges carry the same double rule, with a small gold jewel in the notch. */
+.founder__corner {
+  position: absolute;
+  width: calc(var(--step) + var(--rule));
+  height: calc(var(--step) + var(--rule));
+  background: var(--ink);
+  border: 0 double var(--gold);
 }
-
-@keyframes founder-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04);     opacity: 1; }
-  100% { transform: translate3d(5%, -5%, 0) scale(0.95);  opacity: 0.75; }
+.founder__corner::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
 }
+.founder__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.founder__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.founder__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.founder__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.founder__corner--tl::after, .founder__corner--bl::after { left: 35%; }
+.founder__corner--tr::after, .founder__corner--br::after { right: 35%; }
+.founder__corner--tl::after, .founder__corner--tr::after { top: 35%; }
+.founder__corner--bl::after, .founder__corner--br::after { bottom: 35%; }
 
-/* ---- letter --------------------------------------------------------------------------- */
-
-.founder__letter {
-  max-width: 38rem;
+.founder__keystone {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  transform: translate(-50%, -50%) rotate(45deg);
 }
+.founder__keystone--top { top: calc(-0.5 * var(--rule)); }
+.founder__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
 
-.founder__eyebrow {
-  margin: 0 0 1.5rem;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-}
+/* ---- content -------------------------------------------------------------------------- */
 
-.founder__title {
-  margin: 0 0 2.25rem;
-  max-width: 12ch;
-  color: var(--fg);
-  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
-  line-height: 1.05;
-  text-wrap: balance;
-}
-
-.founder__body p {
-  margin: 0;
-  max-width: 34rem;
-  /* Lighter than --muted so it holds ≥ 4.5:1 even where a bloom's tail reaches. */
-  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
-  font-size: 1.0625rem;
-  line-height: 1.6;
-}
-
-.founder__body p + p {
-  margin-top: 1rem;
-}
-
-.founder__close {
-  margin: 2rem 0 0;
-  color: var(--fg);
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
-  font-style: italic;
-  font-weight: 300;
-  line-height: 1.2;
-}
-
-.founder__sign {
+.founder__inner {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  margin: 2.5rem 0 0;
-  padding-top: 1.25rem;
-  /* A short, faint rule fading out to the right — no hard end. */
-  background: linear-gradient(90deg, rgb(232 185 138 / 0.6), rgb(232 185 138 / 0)) top left / 56px 1px no-repeat;
+  align-items: center;
+  gap: clamp(20px, 4svh, 52px);
+  width: 100%;
+  max-width: var(--content-width);
+  text-align: center;
 }
 
-.founder__name {
+.founder__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.8svh, 22px);
+  width: 100%;
+}
+
+.founder__crown { margin-bottom: calc(-1 * clamp(2px, 0.8svh, 10px)); }
+.founder__fan {
+  display: block;
+  width: clamp(64px, min(5.6vw, 9svh), 104px);
+  height: auto;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.founder__fan .founder__fan-core { fill: var(--gold); stroke: none; }
+
+/* Eyebrow and signature: centred text flanked by mirrored double rules ending in chevrons.
+   Solid gold on ink ≈ 8:1. */
+.founder__eyebrow,
+.founder__sign {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  width: min(100%, 38rem);
+  max-width: none;
+  margin: 0;
+}
+.founder__eyebrow {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.72rem, 0.64rem + 0.32vw, 0.9rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+/* Tracking adds trailing space after the last letter; pull it back so the text sits centred. */
+.founder__eyebrow-text { margin-right: -0.3em; }
+
+.founder__flank {
+  position: relative;
+  display: block;
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
+}
+.founder__flank::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--gold);
+  border-width: 2px 2px 0 0;
+  background: var(--ink);
+}
+.founder__flank--left { transform-origin: right center; }
+.founder__flank--right { transform-origin: left center; }
+.founder__flank--left::before { left: 0; transform: translate(-30%, -50%) rotate(-135deg); }
+.founder__flank--right::before { right: 0; transform: translate(30%, -50%) rotate(45deg); }
+
+/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Each line
+   carries the gilt gradient; solid champagne is the fallback where background-clip: text is
+   unsupported. The darkest gilt stop (#8A6E14) is ≥ 4:1 on ink, over the 3:1 large-text floor. */
+.founder__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, min(7.4vw, 10.5svh), 7.5rem);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+.founder__line { display: block; color: var(--champagne); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .founder__line {
+    background-image: var(--colors-gradients-gilt);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ---- triptych: letter | portrait | letter --------------------------------------------- */
+
+.founder__triptych {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, min(24vw, 40svh), 340px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4.4vw, 72px);
+  width: 100%;
+}
+
+.founder__col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  /* Mirrored: each column hangs towards the portrait. */
+  text-align: center;
+}
+.founder__col--left { align-items: flex-end; }
+.founder__col--right { align-items: flex-start; }
+.founder__col p {
+  margin: 0;
+  max-width: 26rem;
   color: var(--fg);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-size: clamp(1rem, 0.94rem + 0.22vw, 1.125rem);
+  line-height: 1.7;
+  text-wrap: pretty;
 }
 
-.founder__role {
-  color: color-mix(in srgb, var(--fg) 72%, var(--bg));
-  font-size: 0.875rem;
+.founder__col .founder__lead {
+  font-weight: 400;
+  color: var(--champagne);  /* ≥ 12:1 on ink */
 }
 
-/* ---- portrait placeholder ------------------------------------------------------------- */
+.founder__col .founder__close {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.82rem, 0.74rem + 0.36vw, 1rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);       /* ≈ 7:1 on midnight, ≈ 8:1 on ink */
+}
 
+/* The portrait portal: the SVG draws the stepped, double-ruled frame; the caption sits on the
+   dark base inside the inner rule. */
 .founder__portrait {
   position: relative;
-  overflow: hidden;
-  justify-self: end;
   width: 100%;
-  max-width: 440px;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 4;
   margin: 0;
-  border-radius: var(--radius);
-  background-color: rgb(8 10 18 / 0.55);
-  /* The frame's edge is barely there: a whisper of light, not a line. */
-  box-shadow:
-    inset 0 0 0 var(--border) rgb(241 243 250 / 0.06),
-    var(--shape-shadow, 0 24px 80px rgba(8, 10, 18, 0.7));
 }
-
-/* Rim light where a face would turn toward it (upper right), warm fill low left, and a dark
-   floor at the bottom so the caption always sits on near-ground. Static gradients only. */
-.founder__portrait-light {
+.founder__portal {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(60% 50% at 72% 30%, rgb(124 77 255 / 0.42) 0%, rgb(124 77 255 / 0.18) 40%, rgb(124 77 255 / 0) 75%),
-    radial-gradient(55% 40% at 22% 78%, rgb(232 185 138 / 0.16) 0%, rgb(232 185 138 / 0.05) 50%, rgb(232 185 138 / 0) 80%),
-    linear-gradient(180deg, rgb(8 10 18 / 0) 55%, rgb(8 10 18 / 0.6) 80%, rgb(8 10 18 / 0.9) 100%);
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
+.founder__portal-back { fill: var(--ink); }
+.founder__portal-rule {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: miter;
+}
+.founder__portal-rule--inner { stroke-width: 1.5; }
+.founder__portal-rule--fine { stroke-width: 1; opacity: 0.6; }
+.founder__portal-burst {
+  fill: none;
+  stroke: var(--gold);
+}
+.founder__portal-burst line,
+.founder__portal-burst path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  opacity: 0.32;
+}
+.founder__portal-burst .founder__ray--short { opacity: 0.16; }
+.founder__portal-burst .founder__portal-arch { stroke: var(--champagne); opacity: 0.22; }
 
 .founder__caption {
   position: absolute;
-  inset: auto 0 0 0;
+  left: 3.4%;
+  right: 3.4%;
+  bottom: 3.4%;
+  height: 13%;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 1.5rem;
-  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
-  font-size: 0.875rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding-inline: 0.5rem;
+  color: var(--fg);
+  font-size: clamp(0.72rem, 0.68rem + 0.16vw, 0.84rem);
+  line-height: 1.35;
 }
-
-.founder__caption-index {
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.24em;
+.founder__caption-label {
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
   text-transform: uppercase;
+  color: var(--gold);
 }
 
-/* ---- small screens -------------------------------------------------------------------- */
+/* ---- signature ------------------------------------------------------------------------ */
 
-@media (max-width: 860px) {
+.founder__sign { width: min(100%, 44rem); }
+.founder__sign-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+.founder__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  margin-right: -0.16em;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+.founder__role {
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
+  text-transform: uppercase;
+  color: var(--muted);                 /* ≥ 7:1 on ink */
+}
+
+/* ---- motion: stately, centre outward, once on scroll-in --------------------------------
+   Only armed by JS (founder--armed) when motion is allowed, so content never hides without it. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .founder--armed .founder__frame,
+  .founder--armed .founder__crown,
+  .founder--armed .founder__eyebrow-text,
+  .founder--armed .founder__line,
+  .founder--armed .founder__portrait,
+  .founder--armed .founder__col,
+  .founder--armed .founder__sign-text { opacity: 0; }
+  .founder--armed .founder__flank { transform: scaleX(0); }
+
+  .founder--in .founder__frame        { animation: founder-fade 1200ms var(--ease) both; }
+  .founder--in .founder__crown        { animation: founder-drop 1000ms var(--ease) 150ms both; }
+  .founder--in .founder__eyebrow-text { animation: founder-fade 1000ms var(--ease) 250ms both; }
+  .founder--in .founder__eyebrow .founder__flank { animation: founder-draw 1100ms var(--ease) 350ms both; }
+  .founder--in .founder__line         { animation: founder-rise 1100ms var(--ease) both; }
+  .founder--in .founder__line:nth-child(1) { animation-delay: 400ms; }
+  .founder--in .founder__line:nth-child(2) { animation-delay: 540ms; }
+  .founder--in .founder__portrait     { animation: founder-rise 1300ms var(--ease) 650ms both; }
+  /* Mirrored: both columns arrive together, sliding in from the portrait outward. */
+  .founder--in .founder__col--left    { animation: founder-from-centre-l 1200ms var(--ease) 850ms both; }
+  .founder--in .founder__col--right   { animation: founder-from-centre-r 1200ms var(--ease) 850ms both; }
+  .founder--in .founder__sign .founder__flank { animation: founder-draw 1100ms var(--ease) 1100ms both; }
+  .founder--in .founder__sign-text    { animation: founder-fade 1000ms var(--ease) 1150ms both; }
+}
+
+@keyframes founder-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes founder-rise { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
+@keyframes founder-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes founder-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes founder-from-centre-l { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes founder-from-centre-r { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+
+/* ---- tablets / phones (9:16): a single centred column, portrait leading the letter ------ */
+
+@media (max-width: 900px) {
   .founder {
-    grid-template-columns: 1fr;
-    padding-block: var(--space-s);
+    padding-inline: calc(var(--inset) + 18px);
+    scroll-margin-top: 72px;
   }
-  /* Portrait first on small screens: an image-led lead-in to the letter. */
+  .founder__triptych {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: clamp(22px, 3.6svh, 36px);
+  }
   .founder__portrait {
     order: -1;
-    justify-self: start;
-    max-width: 360px;
+    width: min(72vw, 300px);
   }
-  .founder__bloom--violet { width: 110%; top: -6%; right: -30%; }
-  .founder__bloom--gold   { width: 90%; bottom: auto; top: 30%; right: 0; }
+  .founder__col,
+  .founder__col--left,
+  .founder__col--right { align-items: center; }
+  .founder__col p { max-width: 34rem; }
 }
 
-/* ---- reduced motion: light holds still (base.css's 0.01ms duration would flicker an
-   infinite animation, so stop it outright). ------------------------------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .founder__bloom {
-    animation: none !important;
-    will-change: auto;
-  }
+@media (max-width: 420px) {
+  .founder__eyebrow { letter-spacing: 0.22em; }
+  .founder__eyebrow-text { margin-right: -0.22em; }
+  .founder__role { letter-spacing: 0.16em; margin-right: -0.16em; }
 }
