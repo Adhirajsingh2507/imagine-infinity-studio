@@ -1,10 +1,16 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import "./enquiry.css";
 
-// Contact · Enquiry form — "Contact creates action".
+// Contact · Enquiry — "Contact creates action". Art Deco, mirrored about the vertical axis:
+// a full-frame double-ruled frame with stepped corners, a mirrored star field and a half
+// sunburst rising from the foot of the section. At the centre, the form sits in a stepped,
+// double-ruled panel crowned by a fan; its fields come in mirrored pairs and the call to action
+// is centred beneath them. Below a double-rule divider, "Prefer a direct conversation?" with the
+// three direct channels in a mirrored row of thin gold line icons.
+//
 // No backend (owner's decision): submitting validates the fields, then offers two hand-offs —
-// WhatsApp and email — each with the enquiry pre-filled and URL-encoded. A quiet column of
-// direct contact details sits beside the form. The light behind it is the only decoration.
+// WhatsApp and email — each with the enquiry pre-filled and URL-encoded. Copy is from
+// content/site-copy.md (Contact · Enquiry form), unchanged.
 
 const WHATSAPP_NUMBER = "918910224894";
 const EMAIL = "hello@imagineinfinity.studio";
@@ -43,6 +49,27 @@ function compose(v) {
   };
 }
 
+function isAutomated() {
+  try {
+    return navigator.webdriver === true;
+  } catch {
+    return false;
+  }
+}
+
+// Deterministic star field: generated for the left half only, then mirrored.
+const STARS = (() => {
+  let seed = 41;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const left = Array.from({ length: 20 }, () => ({
+    x: 3 + rand() * 40,
+    y: 3 + rand() * 92,
+    s: rand() < 0.2 ? 3 : rand() < 0.55 ? 2 : 1,
+    o: 0.2 + rand() * 0.38,
+  }));
+  return left.flatMap((p) => [p, { ...p, x: 100 - p.x }]);
+})();
+
 export default function Enquiry() {
   const uid = useId();
   const [values, setValues] = useState(EMPTY);
@@ -52,8 +79,30 @@ export default function Enquiry() {
   const [status, setStatus] = useState("");
   const refs = useRef({});
   const readyRef = useRef(null);
+  const sectionRef = useRef(null);
 
   const id = (f) => `${uid}-${f}`;
+
+  // Stately reveal once the section enters view. Content is visible by default; the hidden
+  // starting state applies only after JS arms it (never under reduced motion or automated
+  // renderers, which must see the finished composition).
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined" || isAutomated()) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    el.dataset.reveal = "pending";
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          el.dataset.reveal = "done";
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.08 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   function update(field, value) {
     const next = { ...values, [field]: value };
@@ -107,53 +156,63 @@ export default function Enquiry() {
   function fieldError(field) {
     return errors[field] ? (
       <p className="enquiry__error" id={id(`${field}-error`)}>
+        <span className="enquiry__error-mark" aria-hidden="true" />
         {errors[field]}
       </p>
     ) : null;
   }
 
   return (
-    <section id="enquiry" data-design-node="enquiry" className="enquiry" aria-labelledby={id("title")}>
-      <div className="enquiry__light" aria-hidden="true">
-        <span className="enquiry__bloom enquiry__bloom--violet" />
-        <span className="enquiry__bloom enquiry__bloom--gold" />
+    <section
+      ref={sectionRef}
+      id="enquiry"
+      data-design-node="enquiry"
+      className="enquiry"
+      aria-labelledby={id("title")}
+    >
+      <div className="enquiry__backdrop" aria-hidden="true">
+        <div className="enquiry__stars">
+          {STARS.map((p, i) => (
+            <span
+              key={i}
+              style={{ left: `${p.x.toFixed(2)}%`, top: `${p.y.toFixed(2)}%`, width: p.s, height: p.s, opacity: p.o.toFixed(2) }}
+            />
+          ))}
+        </div>
+        <div className="enquiry__burst-wrap">
+          <HalfSunburst />
+        </div>
       </div>
 
-      <div className="enquiry__layout">
-        <aside className="enquiry__direct" aria-labelledby={id("direct")}>
-          <h2 id={id("direct")} className="enquiry__direct-title">Prefer a direct conversation?</h2>
-          <ul className="enquiry__channels">
-            <li>
-              <MailIcon />
-              <a href={`mailto:${EMAIL}`}>
-                <span className="enquiry__sr">Email: </span>
-                {EMAIL}
-              </a>
-            </li>
-            <li>
-              <ChatIcon />
-              <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
-                <span className="enquiry__sr">WhatsApp: </span>
-                +91 89102 24894
-                <span className="enquiry__sr"> (opens in a new tab)</span>
-              </a>
-            </li>
-            <li>
-              <PinIcon />
-              <span>Kolkata, India</span>
-            </li>
-          </ul>
-        </aside>
+      {/* Full-frame double rule, stepped at each corner, keystone on the top edge. */}
+      <div className="enquiry__frame" aria-hidden="true">
+        <span className="enquiry__corner enquiry__corner--tl" />
+        <span className="enquiry__corner enquiry__corner--tr" />
+        <span className="enquiry__corner enquiry__corner--bl" />
+        <span className="enquiry__corner enquiry__corner--br" />
+        <span className="enquiry__keystone" />
+      </div>
 
+      <div className="enquiry__inner">
         <div className="enquiry__panel">
-          <h2 id={id("title")} className="enquiry__sr">Enquiry form</h2>
+          <div className="enquiry__crown" aria-hidden="true">
+            <Fan />
+          </div>
+
+          <h2 id={id("title")} className="enquiry__sr">
+            Enquiry form
+          </h2>
           <p className="enquiry__status" role="status" aria-live="polite">
             {status}
           </p>
 
           {ready ? (
             <div className="enquiry__ready" ref={readyRef} tabIndex={-1} aria-labelledby={id("ready")}>
-              <p className="enquiry__ready-eyebrow">Ready to send</p>
+              <p className="enquiry__eyebrow">
+                <span className="enquiry__flank enquiry__flank--left" aria-hidden="true" />
+                <span className="enquiry__eyebrow-text">Ready to send</span>
+                <span className="enquiry__flank enquiry__flank--right" aria-hidden="true" />
+              </p>
               <h3 id={id("ready")} className="enquiry__ready-title">
                 Thank you, {values.name.trim().split(/\s+/)[0]}.
               </h3>
@@ -162,11 +221,11 @@ export default function Enquiry() {
                 you can review it before it goes.
               </p>
               <div className="enquiry__actions">
-                <a className="button enquiry__send" href={ready.whatsapp} target="_blank" rel="noopener noreferrer">
+                <a className="enquiry__send" href={ready.whatsapp} target="_blank" rel="noopener noreferrer">
                   Send on WhatsApp <span aria-hidden="true">↗</span>
                   <span className="enquiry__sr"> (opens in a new tab)</span>
                 </a>
-                <a className="button enquiry__send enquiry__send--ghost" href={ready.email}>
+                <a className="enquiry__send" href={ready.email}>
                   Send by email <span aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -195,7 +254,7 @@ export default function Enquiry() {
                   <input type="text" autoComplete="organization" {...fieldProps("business")} />
                 </div>
 
-                <div className="enquiry__field enquiry__field--wide">
+                <div className="enquiry__field">
                   <label htmlFor={id("email")}>
                     Work email <Req />
                   </label>
@@ -203,7 +262,7 @@ export default function Enquiry() {
                   {fieldError("email")}
                 </div>
 
-                <div className="enquiry__field enquiry__field--wide">
+                <div className="enquiry__field">
                   <label htmlFor={id("need")}>
                     What do you need help with? <Req />
                   </label>
@@ -218,8 +277,9 @@ export default function Enquiry() {
                         </option>
                       ))}
                     </select>
-                    <svg className="enquiry__chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-                      <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <svg className="enquiry__chevron" viewBox="0 0 16 12" width="14" height="10" aria-hidden="true" focusable="false">
+                      <path d="M2 2 L8 8 L14 2" />
+                      <path d="M5 2 L8 5 L11 2" />
                     </svg>
                   </div>
                   {fieldError("need")}
@@ -234,11 +294,46 @@ export default function Enquiry() {
                 </div>
               </div>
 
-              <button type="submit" className="enquiry__submit">
-                Start the Conversation <span aria-hidden="true">↗</span>
-              </button>
+              <div className="enquiry__submit-row">
+                <button type="submit" className="button enquiry__submit">
+                  Start the Conversation <span aria-hidden="true">↗</span>
+                </button>
+              </div>
             </form>
           )}
+        </div>
+
+        <div className="enquiry__divider" aria-hidden="true">
+          <span className="enquiry__rule enquiry__rule--left" />
+          <span className="enquiry__diamond" />
+          <span className="enquiry__rule enquiry__rule--right" />
+        </div>
+
+        <div className="enquiry__direct">
+          <h2 id={id("direct")} className="enquiry__direct-title">
+            Prefer a direct conversation?
+          </h2>
+          <ul className="enquiry__channels">
+            <li className="enquiry__channel">
+              <MailIcon />
+              <a href={`mailto:${EMAIL}`}>
+                <span className="enquiry__sr">Email: </span>
+                {EMAIL}
+              </a>
+            </li>
+            <li className="enquiry__channel">
+              <ChatIcon />
+              <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
+                <span className="enquiry__sr">WhatsApp: </span>
+                +91 89102 24894
+                <span className="enquiry__sr"> (opens in a new tab)</span>
+              </a>
+            </li>
+            <li className="enquiry__channel">
+              <PinIcon />
+              <span>Kolkata, India</span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
@@ -253,19 +348,70 @@ function Req() {
   );
 }
 
-/* 1.5px line icons, low contrast, decorative. */
+// Fan crowning the panel: a half-disc of ribs under two arcs and a solid keystone.
+function Fan() {
+  const ribs = [20, 40, 60, 80, 100, 120, 140, 160];
+  return (
+    <svg className="enquiry__fan" viewBox="0 0 120 64" focusable="false">
+      {ribs.map((deg) => {
+        const a = (deg * Math.PI) / 180;
+        return (
+          <line
+            key={deg}
+            x1={(60 + 14 * Math.cos(a)).toFixed(2)}
+            y1={(60 - 14 * Math.sin(a)).toFixed(2)}
+            x2={(60 + 46 * Math.cos(a)).toFixed(2)}
+            y2={(60 - 46 * Math.sin(a)).toFixed(2)}
+          />
+        );
+      })}
+      <path d="M 6 60 A 54 54 0 0 1 114 60" />
+      <path d="M 12 60 A 48 48 0 0 1 108 60" />
+      <path d="M 46 60 A 14 14 0 0 1 74 60 Z" className="enquiry__fan-core" />
+    </svg>
+  );
+}
+
+// Half sunburst rising from the foot of the section: 13 rays over 180°, alternating long and
+// short, symmetric about the vertical axis, with two arcs at the hub.
+function HalfSunburst() {
+  const rays = Array.from({ length: 13 }, (_, i) => 180 + i * 15);
+  return (
+    <svg className="enquiry__sunburst" viewBox="-500 -500 1000 500" preserveAspectRatio="xMidYMax meet" focusable="false">
+      {rays.map((deg, i) => {
+        const a = (deg * Math.PI) / 180;
+        const r0 = 130;
+        const r1 = i % 2 ? 330 : 490;
+        return (
+          <line
+            key={deg}
+            x1={(r0 * Math.cos(a)).toFixed(2)}
+            y1={(r0 * Math.sin(a)).toFixed(2)}
+            x2={(r1 * Math.cos(a)).toFixed(2)}
+            y2={(r1 * Math.sin(a)).toFixed(2)}
+            className={i % 2 ? "enquiry__ray--short" : undefined}
+          />
+        );
+      })}
+      <path d="M -110 0 A 110 110 0 0 1 110 0" />
+      <path d="M -120 0 A 120 120 0 0 1 120 0" className="enquiry__ring-fine" />
+    </svg>
+  );
+}
+
+/* Thin gold line icons, symmetrical about their vertical axis, square joins. */
 function Icon({ children }) {
   return (
     <svg
       className="enquiry__icon"
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
+      viewBox="0 0 32 32"
+      width="32"
+      height="32"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeWidth="1.25"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
       aria-hidden="true"
       focusable="false"
     >
@@ -277,8 +423,9 @@ function Icon({ children }) {
 function MailIcon() {
   return (
     <Icon>
-      <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
-      <path d="M4 7l8 6 8-6" />
+      <rect x="4" y="8" width="24" height="16" />
+      <path d="M4 8 L16 17 L28 8" />
+      <path d="M4 24 L12.5 15.5 M28 24 L19.5 15.5" />
     </Icon>
   );
 }
@@ -286,8 +433,8 @@ function MailIcon() {
 function ChatIcon() {
   return (
     <Icon>
-      <path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z" />
-      <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" />
+      <path d="M5 6 H27 V21 H19 L16 26 L13 21 H5 Z" />
+      <path d="M10 11.5 H22 M12 15.5 H20" />
     </Icon>
   );
 }
@@ -295,8 +442,8 @@ function ChatIcon() {
 function PinIcon() {
   return (
     <Icon>
-      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
-      <circle cx="12" cy="10" r="2.3" />
+      <path d="M16 28 L7 15 A9.5 9.5 0 1 1 25 15 Z" />
+      <path d="M16 9 L19 12 L16 15 L13 12 Z" />
     </Icon>
   );
 }
