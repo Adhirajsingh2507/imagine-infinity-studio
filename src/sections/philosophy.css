@@ -1,199 +1,325 @@
-/* Our philosophy — three principles on a rising line over a wide, low field of light.
-   Blooms are static radial gradients (no filter: blur), fully transparent at their own edges,
-   drifting on transform/opacity only and holding still under prefers-reduced-motion.
-   Light is kept faint behind the text (measured: body copy ≥ 8:1 over the brightest point);
-   the brightest part of the violet field sits below the list, between principles. */
+/* Our philosophy — Art Deco × orbita.
+   Mirrored about the vertical axis and filling the frame: a double-ruled section frame with
+   stepped (notched) corners; a faint gold sunburst rising from the top centre; a fan crowning
+   the poster heading (Anton, tight — owner's decision) and a chevron double rule beneath it;
+   then three identical portals — stepped pediment with a fan, double-ruled body with an inner
+   stepped rule, numeral, principle, chevron divider, copy and a stepped base. The centre portal
+   stands highest so the row reads as a symmetrical ziggurat.
+   Gold is line, type and ornament only — never a large fill.
+   Motion: stately, once — ornament draws out from the centre, the centre portal rises first and
+   the two side portals follow together. Nothing moves under prefers-reduced-motion. */
 
 .philosophy {
+  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
+  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
+  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
+  --midnight: var(--colors-palette-midnight);
+  --ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
+  --dur: 400ms;
+  --raise: clamp(28px, 5svh, 64px);    /* how much higher the centre portal stands */
+
   position: relative;
   isolation: isolate;
-  padding-block: var(--space-m);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;                  /* fill the 16:9 / 9:16 frame */
+  padding: calc(var(--inset) + var(--step) + clamp(24px, 5svh, 64px))
+           calc(var(--inset) + var(--step) + clamp(0px, 3vw, 48px));
+  background-color: var(--ink);
+  background-image: radial-gradient(ellipse 70% 60% at 50% 60%, rgb(14 26 36 / 0.95), transparent 80%);
+  text-align: center;
 }
 
-/* ---- light ---------------------------------------------------------------------------- */
+/* ---- backdrop: sunburst from the top centre ------------------------------------------- */
 
-.philosophy__light {
+.philosophy__backdrop {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  /* Blooms are transparent before they reach the box edges horizontally, so this clip can
-     never draw a line; vertically they spill softly into the neighbouring sections. */
-  overflow-x: clip;
-  overflow-y: visible;
+  z-index: -2;
   pointer-events: none;
 }
 
-.philosophy__bloom {
+.philosophy__sunburst {
   position: absolute;
+  inset: 0;
   display: block;
-  border-radius: 50%;
-  will-change: transform, opacity;
-  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 34%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 52%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.16)) 70%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.05)) 86%,
-    rgb(var(--bloom-rgb) / 0) 100%
+  /* Thin rays (line, not fill), symmetrical about the vertical axis: 0deg points straight
+     down, and every 7.5deg sector is mirrored. */
+  background: repeating-conic-gradient(
+    from -0.3deg at 50% 0%,
+    rgb(201 162 39 / 0.16) 0deg 0.6deg,
+    transparent 0.6deg 7.5deg
   );
-  animation: philosophy-drift-a 34s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 0%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
+          mask-image: radial-gradient(ellipse 75% 85% at 50% 0%, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
 }
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): very wide and flat, centred low so its
-   brightest band sits under the list rather than behind the copy. */
-.philosophy__bloom--violet {
-  --bloom-rgb: 124 77 255;
-  --bloom-a: 0.34;
-  left: 2%;
-  width: 96%;
-  aspect-ratio: 2.6;
-  bottom: -22%;
+/* ---- section frame: double rule, stepped corners --------------------------------------- */
+
+.philosophy__frame {
+  position: absolute;
+  inset: var(--inset);
+  z-index: -1;
+  border: var(--rule) double var(--gold);
+  pointer-events: none;
 }
 
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): faint warmth upper-left, beside the title. */
-.philosophy__bloom--gold {
-  --bloom-rgb: 232 185 138;
-  --bloom-a: 0.16;
-  width: min(50%, 620px);
-  aspect-ratio: 1.3;
-  top: -10%;
-  left: 0;
-  animation-name: philosophy-drift-b;
-  animation-duration: 42s;
+/* Each corner is notched inward by one step: an ink square over the frame corner whose two
+   inner edges carry the same double rule, with a small gold jewel in the notch. */
+.philosophy__corner {
+  position: absolute;
+  width: calc(var(--step) + var(--rule));
+  height: calc(var(--step) + var(--rule));
+  background: var(--ink);
+  border: 0 double var(--gold);
+}
+.philosophy__corner::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.philosophy__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.philosophy__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.philosophy__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.philosophy__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.philosophy__corner--tl::after, .philosophy__corner--bl::after { left: 35%; }
+.philosophy__corner--tr::after, .philosophy__corner--br::after { right: 35%; }
+.philosophy__corner--tl::after, .philosophy__corner--tr::after { top: 35%; }
+.philosophy__corner--bl::after, .philosophy__corner--br::after { bottom: 35%; }
+
+/* ---- shared SVG line work -------------------------------------------------------------- */
+
+.philosophy svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.philosophy__fan { stroke: var(--champagne); stroke-width: 1; }
+.philosophy__jewel { fill: var(--gold); stroke: none; }
+
+/* ---- content --------------------------------------------------------------------------- */
+
+.philosophy__inner {
+  display: grid;
+  justify-items: center;
+  gap: clamp(36px, 7svh, 88px);
+  width: 100%;
+  max-width: var(--content-width, 1140px);
 }
 
-@keyframes philosophy-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1, 1);          opacity: 0.85; }
-  100% { transform: translate3d(-3%, -3%, 0) scale(1.05, 1.1);  opacity: 1; }
+.philosophy__head {
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2.4svh, 24px);
 }
 
-@keyframes philosophy-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04);   opacity: 1; }
-  100% { transform: translate3d(6%, 5%, 0) scale(0.95); opacity: 0.75; }
+.philosophy__head-fan {
+  width: clamp(140px, 16vw, 200px);
+  height: auto;
 }
-
-/* ---- title ---------------------------------------------------------------------------- */
 
 .philosophy__title {
-  margin: 0 0 clamp(56px, 8vw, 112px);
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  line-height: 1.4;
+  margin: 0;
+  max-width: none;
+  color: var(--champagne);           /* solid colour: 11:1 on ink */
+  font-size: clamp(3rem, 1.6rem + 6.4vw, 7.5rem);
+  /* font-family, weight, tight tracking and line-height come from brand.css (owner). */
   text-transform: uppercase;
 }
 
-/* ---- principles ----------------------------------------------------------------------- */
+.philosophy__rule {
+  width: clamp(180px, 26vw, 320px);
+  height: auto;
+}
+
+/* ---- portals --------------------------------------------------------------------------- */
 
 .philosophy__list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(32px, 5vw, 80px);
+  align-items: end;
+  gap: clamp(20px, 3vw, 48px);
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .philosophy__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   max-width: none;
+  height: 100%;
 }
+/* Ziggurat: the centre portal stands highest; the two sides match each other exactly. */
+.philosophy__item--execution { margin-top: 0; }
+.philosophy__item--curiosity,
+.philosophy__item--progress { margin-top: var(--raise); }
 
-/* A gently rising line: each principle a step further up. */
-.philosophy__item:nth-child(1) { margin-top: clamp(48px, 7vw, 112px); }
-.philosophy__item:nth-child(2) { margin-top: clamp(24px, 3.5vw, 56px); }
-.philosophy__item:nth-child(3) { margin-top: 0; }
+.philosophy__pediment {
+  width: 62%;
+  max-width: 220px;
+  height: auto;
+  margin-bottom: -2px;               /* sit the pediment's base on the portal's top rule */
+}
+.philosophy__pediment-fill { fill: var(--ink); stroke: none; }
 
-.philosophy__index {
-  display: block;
-  margin-bottom: 1.25rem;
-  color: var(--muted);
+.philosophy__portal {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: clamp(34px, 4svh, 48px) clamp(30px, 2.6vw, 40px) clamp(30px, 3.4svh, 40px);
+  border: var(--rule) double var(--gold);
+  background: rgb(14 26 36 / 0.88);  /* midnight panel — the ground, not a gold fill */
+}
+/* Inner stepped rule: a second, finer frame inset from the double rule, notched at each
+   corner by a small step drawn with two clipped outlines. */
+.philosophy__portal::before,
+.philosophy__portal::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgb(232 216 166 / 0.4);
+}
+.philosophy__portal::before { inset: 10px 22px; }
+.philosophy__portal::after  { inset: 22px 10px; }
+
+.philosophy__numeral {
+  position: relative;
+  z-index: 1;
+  margin-bottom: clamp(10px, 1.6svh, 18px);
+  color: var(--gold);                /* 7:1 on midnight */
+  font-family: var(--font-body);
   font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.18em;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  margin-right: -0.4em;              /* optical centring of tracked caps */
 }
 
 .philosophy__principle {
-  margin: 0 0 1.25rem;
-  font-weight: 300;
-  letter-spacing: normal;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.6svh, 16px);
+  margin: 0 0 clamp(14px, 2.2svh, 22px);
+  font-size: inherit;
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 .philosophy__lead {
   display: block;
-  color: var(--fg);
+  color: var(--champagne);
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
-  font-weight: 300;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
+  font-size: clamp(2rem, 1rem + 2.8vw, 3.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.philosophy__divider {
+  width: min(160px, 70%);
+  height: auto;
 }
 
 .philosophy__over {
   display: block;
-  margin-top: 0.4rem;
-  /* Recedes, but still ≥ 4.5:1 over the brightest stacked light. */
-  color: color-mix(in srgb, var(--fg) 80%, var(--bg));
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.625rem);
-  font-style: italic;
-  line-height: 1.2;
+  color: var(--gold);                /* 7:1 on midnight */
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.28em;
+  margin-right: -0.28em;
+  text-transform: uppercase;
 }
 
 .philosophy__body {
-  margin: 0;
-  max-width: 22rem;
-  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  position: relative;
+  z-index: 1;
+  margin: 0 0 clamp(18px, 3svh, 28px);
+  max-width: 24ch;
+  color: var(--fg);
+  font-size: 1rem;
+  line-height: 1.65;
 }
+
+.philosophy__base {
+  position: relative;
+  z-index: 1;
+  width: 72px;
+  height: auto;
+  margin-top: auto;
+}
+.philosophy__base path { stroke-width: 1; }
 
 /* ---- reveal (JS sets data-reveal only when motion is allowed) ------------------------- */
 
-.philosophy[data-reveal] .philosophy__item {
-  transition:
-    opacity 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)),
-    transform 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+@media (prefers-reduced-motion: no-preference) {
+  .philosophy[data-reveal] :is(.philosophy__head-fan, .philosophy__title, .philosophy__item),
+  .philosophy[data-reveal] .philosophy__rule {
+    transition:
+      opacity calc(var(--dur) * 2.5) var(--ease),
+      transform calc(var(--dur) * 2.5) var(--ease);
+  }
+  .philosophy[data-reveal="pending"] :is(.philosophy__head-fan, .philosophy__title, .philosophy__item) {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  .philosophy[data-reveal="pending"] .philosophy__rule {
+    opacity: 0;
+    transform: scaleX(0);              /* draws out from the centre */
+  }
+  .philosophy[data-reveal="done"] .philosophy__title { transition-delay: 120ms; }
+  .philosophy[data-reveal="done"] .philosophy__rule { transition-delay: 320ms; }
+  /* Centre first, then both sides together — the motion stays symmetrical. */
+  .philosophy[data-reveal="done"] .philosophy__item--execution { transition-delay: 480ms; }
+  .philosophy[data-reveal="done"] :is(.philosophy__item--curiosity, .philosophy__item--progress) {
+    transition-delay: 720ms;
+  }
 }
-.philosophy[data-reveal="pending"] .philosophy__item {
-  opacity: 0;
-  transform: translate3d(0, 18px, 0);
-}
-.philosophy[data-reveal="done"] .philosophy__item:nth-child(2) { transition-delay: 120ms; }
-.philosophy[data-reveal="done"] .philosophy__item:nth-child(3) { transition-delay: 240ms; }
 
-/* ---- small screens -------------------------------------------------------------------- */
+/* ---- small screens: one tall column, every portal centred ----------------------------- */
 
 @media (max-width: 860px) {
-  .philosophy {
-    padding-block: var(--space-s);
-  }
   .philosophy__list {
-    grid-template-columns: 1fr;
-    gap: clamp(40px, 9vw, 64px);
+    grid-template-columns: minmax(0, 26rem);
+    justify-content: center;
+    gap: clamp(32px, 6svh, 56px);
   }
-  .philosophy__item:nth-child(n) { margin-top: 0; }
-  .philosophy__item:nth-child(2) { padding-left: clamp(16px, 6vw, 48px); }
-  .philosophy__item:nth-child(3) { padding-left: clamp(32px, 12vw, 96px); }
-  .philosophy__bloom--violet { aspect-ratio: 0.9; bottom: -10%; }
-  .philosophy__bloom--gold   { width: 90%; }
+  .philosophy__item--curiosity,
+  .philosophy__item--progress { margin-top: 0; }
+  .philosophy__body { max-width: 30ch; }
 }
 
-/* ---- reduced motion: light holds still (base.css's 0.01ms duration would flicker an
-   infinite animation, so stop it outright). ------------------------------------------- */
+@media (max-width: 400px) {
+  .philosophy {
+    padding-inline: calc(var(--inset) + 14px);
+  }
+  .philosophy__portal { padding-inline: 28px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .philosophy__bloom {
-    animation: none !important;
-    will-change: auto;
-  }
-  .philosophy__item {
+  .philosophy :is(.philosophy__head-fan, .philosophy__title, .philosophy__rule, .philosophy__item) {
     opacity: 1 !important;
     transform: none !important;
+    transition: none !important;
   }
 }
