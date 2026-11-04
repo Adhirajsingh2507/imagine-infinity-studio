@@ -39,10 +39,11 @@ very bad". The redesign:
 | Renders | Two versions: **16:9 for laptops, 9:16 for phones**; each device downloads only its own. AV1 + H.264, and a still frame for reduced motion / slow connections. |
 | Size budget | Phones **4–8 MB**, laptops **10–20 MB**. |
 | Opening | The existing opening (loader → enter gate → intro video with music) **still plays first**, then the site with the film. |
-| Text | **One line per stage**, taken from the draft's copy (see §4, PROPOSED). |
+| Text | **One line per stage**, taken from the draft's copy (see §4, approved). |
+| Hero order | **The film comes first**; the hero heading and buttons appear after it, not on top of stage 1. |
 | Highlight | **India, West Bengal and Kolkata** are marked and **glow** with a **translucent orange-yellowish tint**; **roads in black, highlighted**. |
 | Boundary | India's **official boundary (Survey of India)**, including all of Jammu & Kashmir, Ladakh and Arunachal Pradesh. |
-| Ashoka Chakra | **Black**, at **India's centre**, with **text floating around it** (from the draft's copy — §4, PROPOSED). |
+| Ashoka Chakra | **Black**, at **India's centre**, with **text floating around it** (from the draft's copy — §4, approved). |
 | Roads by zoom | India: national highways · West Bengal: state highways · Kolkata: main city roads. Source: OpenStreetMap — needs the credit "© OpenStreetMap contributors" (owner agreed; footer). |
 | Final frame | **The whole city with Howrah, about 30 km across.** |
 | Imagery | **Landsat** (public domain) for the West Bengal / Kolkata zooms; NASA Blue Marble / Black Marble (public domain) for the Earth. |
@@ -52,11 +53,11 @@ very bad". The redesign:
 
 | Topic | Decision |
 |---|---|
-| Theme restyle | Through **Weave** (new run with the `art-deco` style; design gate for owner approval). |
+| Theme restyle | Through **Weave** (new run with the `art-deco` style; design gate for owner approval). Weave's record of what is already built is reset first (backup kept: `.agent/state.db.before-art-deco`), so its agents rebuild every section and page in Art Deco. |
 | Branch | All redesign work on **`theme/art-deco`**, with Vercel preview links. `main` (which auto-deploys production) is untouched until the owner approves. |
 | Questions | Always ask the owner on edge cases or preferences — never assume. |
 
-## 4. Copy for the film — PROPOSED (waiting for owner approval)
+## 4. Copy for the film — APPROVED by the owner (2026-11-04)
 
 The draft has no copy written for the Earth stages, so these lines are taken from the draft's
 existing copy:
@@ -75,7 +76,7 @@ Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISA
 
 - [ ] Remind the owner to start the long Blender render when the scene and the low-quality
       preview are approved.
-- [ ] Owner to approve the §4 copy.
+- [x] Owner approved the §4 copy.
 
 ## 6. Build log
 
