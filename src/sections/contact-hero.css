@@ -1,191 +1,424 @@
-/* Contact hero — aurora light either side of one centred column of copy.
-   Blooms are static radial gradients (no filter: blur) that reach full transparency inside
-   their own box, so no edge or shape is ever visible. Violet sits low-left and gold high-right,
-   off the copy's centre line, so text crosses only their dimmer outer falloff. They drift on
-   transform/opacity only (GPU-composited), slowly, and stop under prefers-reduced-motion. */
+/* Contact hero — Art Deco × orbita. A full-frame composition mirrored about the vertical axis:
+   double-ruled frame with stepped corners and a keystone, a sunburst radiating from behind the
+   headline, orbit rings with target brackets, a mirrored star field; then a fan crown, a
+   flanked eyebrow, poster capitals in gilt, four invitations in stepped tiles, and a gold call
+   to action over a chevron cascade that points down to the form. Gold is line, type and
+   ornament only. Motion: stately (opacity/transform), from the centre; off under
+   prefers-reduced-motion. */
 
 .contact-hero {
+  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
+  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
+  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
+  --ease: var(--motion-easing);
+
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  min-height: min(calc(100svh - 88px), 900px);
-  padding-block: var(--space-s);
-  text-align: center;
+  /* Fill the frame below the sticky nav (84px laptop / 72px phone). */
+  min-height: calc(100svh - 84px);
+  padding: calc(var(--inset) + var(--step) + clamp(8px, 2svh, 36px)) calc(var(--inset) + var(--step));
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(ellipse 46% 40% at 50% 40%, rgb(14 26 36 / 0.95), transparent 75%),
+    radial-gradient(ellipse 60% 44% at 50% 0%, rgb(124 77 255 / 0.10), transparent 70%),
+    radial-gradient(ellipse 62% 46% at 50% 100%, rgb(11 94 81 / 0.36), transparent 72%);
+  scroll-margin-top: 84px;
 }
 
-/* ---- light ---------------------------------------------------------------------------- */
+/* ---- backdrop: stars, sunburst, orbits ------------------------------------------------ */
 
-.contact-hero__light {
+.contact-hero__backdrop {
   position: absolute;
   inset: 0;
-  /* Blooms spill freely above/below; horizontally each stays inside the section and is fully
-     transparent at its own edge, so this clip never draws a visible line. */
   z-index: -1;
-  overflow-x: clip;
-  overflow-y: visible;
   pointer-events: none;
 }
 
-.contact-hero__bloom {
+.contact-hero__stars { position: absolute; inset: 0; }
+.contact-hero__stars span {
   position: absolute;
   display: block;
-  border-radius: 50%;
-  will-change: transform, opacity;
-  /* Eased falloff with many stops — no banding on the dark ground, fully transparent at the
-     ellipse edge (closest-side). */
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 33%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 50%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.17)) 67%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.06)) 83%,
-    rgb(var(--bloom-rgb) / 0) 100%
-  );
-  animation: contact-hero-drift-a 28s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+  background: var(--champagne);
+  transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds: square corners, centred */
 }
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): the larger field, low on the left. */
-.contact-hero__bloom--violet {
-  --bloom-rgb: 124 77 255;
-  --bloom-a: 0.40;
-  width: 60%;
-  aspect-ratio: 1.15;
-  left: 0;
-  top: 30%;
+/* Centred on the headline. The wrapper positions; the SVG itself is free to scale/fade. */
+.contact-hero__burst-wrap {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(112vw, 128svh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.contact-hero__sunburst {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--gold);
+  overflow: visible;
+}
+.contact-hero__sunburst line,
+.contact-hero__sunburst circle {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  opacity: 0.26;
+}
+.contact-hero__sunburst .contact-hero__ray--short { opacity: 0.16; }
+.contact-hero__sunburst circle { opacity: 0.32; }
+.contact-hero__sunburst .contact-hero__ring-fine { stroke-dasharray: 2 7; opacity: 0.4; }
+
+.contact-hero__orbits {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(120vw, 150svh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke: var(--champagne);
+  overflow: visible;
+}
+.contact-hero__orbits ellipse {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  opacity: 0.2;
+}
+.contact-hero__orbits .contact-hero__orbit-faint { opacity: 0.09; }
+.contact-hero__orbits .contact-hero__target {
+  vector-effect: non-scaling-stroke;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  opacity: 0.6;
 }
 
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): smaller, fainter, high on the right. */
-.contact-hero__bloom--gold {
-  --bloom-rgb: 232 185 138;
-  --bloom-a: 0.22;
-  width: 50%;
-  aspect-ratio: 1.3;
-  right: 0;
-  top: -22%;
-  animation-name: contact-hero-drift-b;
-  animation-duration: 36s;
+/* ---- frame: double rule, stepped corners, keystone ------------------------------------- */
+
+.contact-hero__frame {
+  position: absolute;
+  inset: var(--inset);
+  border: var(--rule) double var(--gold);
+  pointer-events: none;
 }
 
-/* `alternate` makes each loop seamless: it eases out and back along the same path. */
-@keyframes contact-hero-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1);       opacity: 0.85; }
-  100% { transform: translate3d(5%, -6%, 0) scale(1.08); opacity: 1; }
+/* Each corner is notched inward by one step: an ink square over the frame's corner whose two
+   inner edges carry the same double rule, with a small gold jewel in the notch. */
+.contact-hero__corner {
+  position: absolute;
+  width: calc(var(--step) + var(--rule));
+  height: calc(var(--step) + var(--rule));
+  background: var(--ink);
+  border: 0 double var(--gold);
+}
+.contact-hero__corner::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.contact-hero__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.contact-hero__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.contact-hero__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.contact-hero__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.contact-hero__corner--tl::after, .contact-hero__corner--bl::after { left: 35%; }
+.contact-hero__corner--tr::after, .contact-hero__corner--br::after { right: 35%; }
+.contact-hero__corner--tl::after, .contact-hero__corner--tr::after { top: 35%; }
+.contact-hero__corner--bl::after, .contact-hero__corner--br::after { bottom: 35%; }
+
+.contact-hero__keystone {
+  position: absolute;
+  left: 50%;
+  top: calc(-0.5 * var(--rule));
+  width: 14px;
+  height: 14px;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
-@keyframes contact-hero-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04);    opacity: 1; }
-  100% { transform: translate3d(-5%, 7%, 0) scale(0.96); opacity: 0.8; }
-}
+/* ---- content -------------------------------------------------------------------------- */
 
-/* ---- copy ----------------------------------------------------------------------------- */
-
-.contact-hero__copy {
+.contact-hero__inner {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 44rem;
+  gap: clamp(12px, 2.2svh, 30px);
+  width: 100%;
+  max-width: var(--content-width);
+  text-align: center;
 }
 
+.contact-hero__crown { margin-bottom: calc(-1 * clamp(4px, 1svh, 14px)); }
+.contact-hero__fan {
+  display: block;
+  width: clamp(70px, min(6.5vw, 10svh), 118px);
+  height: auto;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.contact-hero__fan .contact-hero__fan-core { fill: var(--gold); stroke: none; }
+
+/* Eyebrow: wide-tracked small caps in solid gold (≈ 8:1 on ink), flanked by mirrored double
+   rules that end in chevrons. */
 .contact-hero__eyebrow {
-  margin: 0 0 1.5rem;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.28em;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  width: min(100%, 40rem);
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.72rem, 0.64rem + 0.32vw, 0.9rem);
+  letter-spacing: 0.3em;
   text-transform: uppercase;
+  color: var(--gold);
+}
+/* Tracking adds trailing space after the last letter; pull it back so the text sits centred. */
+.contact-hero__eyebrow-text { margin-right: -0.3em; }
+.contact-hero__flank {
+  position: relative;
+  display: block;
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
+}
+.contact-hero__flank::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--gold);
+  border-width: 2px 2px 0 0;
+  background: var(--ink);
+}
+.contact-hero__flank--left { transform-origin: right center; }
+.contact-hero__flank--right { transform-origin: left center; }
+.contact-hero__flank--left::before { left: 0; transform: translate(-30%, -50%) rotate(-135deg); }
+.contact-hero__flank--right::before { right: 0; transform: translate(30%, -50%) rotate(45deg); }
+
+/* Headline: Anton, uppercase, tight at poster scale (owner's decision). Each line carries the
+   gilt gradient; solid champagne is the fallback where background-clip: text is unsupported.
+   The darkest gilt stop (#8A6E14) is ≥ 4:1 on ink, over the 3:1 large-text floor. */
+.contact-hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, min(9.6vw, 13svh), 10rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+.contact-hero__line {
+  display: block;
+  color: var(--champagne);
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .contact-hero__line {
+    background-image: var(--colors-gradients-gilt);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
-.contact-hero__title {
-  margin: 0 0 1.75rem;
-  max-width: 13ch;
+/* Four invitations: a mirrored row of stepped tiles, joined by a shared double rule. */
+.contact-hero__invitations {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 22px);
+  width: min(100%, 64rem);
+  max-width: none;
+  margin: clamp(4px, 1svh, 14px) 0 0;
+}
+.contact-hero__invitations::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
+  opacity: 0.45;
+  transform: translateY(-50%);
+  z-index: -1;
+}
+.contact-hero__tile {
+  --notch: 10px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: clamp(12px, 1.8svh, 20px) clamp(10px, 1.2vw, 18px);
+  background: var(--colors-palette-midnight);
+  border: var(--rule) double var(--gold);
+}
+/* Stepped corners: an outer gold rule, offset from the double border, whose corners are cut
+   away by a square notch — so at each corner the frame steps in to the inner double rule. */
+.contact-hero__tile::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid var(--gold);
+  opacity: 0.7;
+  pointer-events: none;
+  clip-path: polygon(
+    var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch),
+    100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%,
+    var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch)),
+    0 var(--notch), var(--notch) var(--notch)
+  );
+}
+/* The jewel in each step: small gold squares at the four notch corners. */
+.contact-hero__tile::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  --j: 4px;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left top / var(--j) var(--j) no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right top / var(--j) var(--j) no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left bottom / var(--j) var(--j) no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right bottom / var(--j) var(--j) no-repeat;
+}
+.contact-hero__numeral {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
+  color: var(--gold);
+}
+.contact-hero__tile-text {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.92rem, 0.86rem + 0.24vw, 1.06rem);
+  line-height: 1.4;
   color: var(--fg);
-  font-size: clamp(2.6rem, 1.6rem + 4.4vw, 5.25rem);
-  line-height: 1.04;
   text-wrap: balance;
 }
 
-.contact-hero__lede {
-  margin: 0 0 2.5rem;
-  max-width: 36rem;
-  /* Lighter than --muted so it holds ≥ 4.5:1 even where it crosses a bloom's tail. */
-  color: color-mix(in srgb, var(--fg) 86%, var(--bg));
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  text-wrap: pretty;
+.contact-hero__close {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.8rem, 0.7rem + 0.42vw, 1.02rem);
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
+  text-transform: uppercase;
+  color: var(--champagne);
 }
 
-.contact-hero__lede-end {
-  display: block;
-  margin-top: 0.5rem;
-  color: var(--fg);
-}
-
-/* theme.css gives .button aurora's teal accent; the brand uses peach-gold instead. Dark text on
-   gold is ~11:1. Soft, glow-like shadow rather than a hard outline. */
+/* Call to action: theme.css's gold button (ink text on gold, ≈ 8:1), with a second gold rule
+   outside it to make the frame double. Square corners. */
 .contact-hero__cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.6em;
-  background: var(--colors-palette-bloom-gold, #E8B98A);
-  border-color: var(--colors-palette-bloom-gold, #E8B98A);
-  color: var(--bg);
-  border-radius: 999px;
-  padding: 0.8em 1.6em;
-  font-weight: 500;
+  justify-content: center;
+  padding: 0.85em 2.2em;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.86rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   text-decoration: none;
-  box-shadow: 0 18px 60px rgb(232 185 138 / 0.18);
-}
-
-.contact-hero__cta:hover {
-  transform: translate3d(0, -2px, 0);
-}
-
-.contact-hero__cta:focus-visible {
-  outline: 2px solid var(--fg);
+  outline: 2px solid var(--gold);
   outline-offset: 4px;
+  border-radius: 0;
+}
+.contact-hero__cta:hover { transform: translateY(-2px); }
+.contact-hero__cta:focus-visible {
+  outline: 3px solid var(--champagne);
+  outline-offset: 6px;
 }
 
-/* Copy settles in once, on load — transform/opacity, the guide's duration and easing. */
+.contact-hero__chevrons {
+  display: block;
+  width: 34px;
+  height: auto;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+.contact-hero__chevrons path:nth-child(2) { opacity: 0.7; }
+.contact-hero__chevrons path:nth-child(3) { opacity: 0.45; }
+
+/* ---- motion: stately, from the centre ------------------------------------------------- */
+
 @media (prefers-reduced-motion: no-preference) {
-  .contact-hero__copy > * {
-    animation: contact-hero-rise 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both;
-  }
-  .contact-hero__copy > :nth-child(2) { animation-delay: 80ms; }
-  .contact-hero__copy > :nth-child(3) { animation-delay: 160ms; }
-  .contact-hero__copy > :nth-child(4) { animation-delay: 240ms; }
+  .contact-hero__frame       { animation: contact-hero-fade 1200ms var(--ease) both; }
+  .contact-hero__sunburst    { animation: contact-hero-burst 1600ms var(--ease) 200ms both; }
+  .contact-hero__orbits      { animation: contact-hero-fade 1600ms var(--ease) both; }
+  .contact-hero__crown       { animation: contact-hero-drop 1000ms var(--ease) 200ms both; }
+  .contact-hero__eyebrow-text { animation: contact-hero-fade 1000ms var(--ease) 300ms both; }
+  .contact-hero__flank       { animation: contact-hero-draw 1100ms var(--ease) 400ms both; }
+  .contact-hero__line        { animation: contact-hero-rise 1100ms var(--ease) both; }
+  .contact-hero__line:nth-child(1) { animation-delay: 450ms; }
+  .contact-hero__line:nth-child(2) { animation-delay: 600ms; }
+  .contact-hero__tile        { animation: contact-hero-rise 1000ms var(--ease) both; }
+  /* Mirrored: the inner pair arrives first, then the outer pair. */
+  .contact-hero__tile:nth-child(2), .contact-hero__tile:nth-child(3) { animation-delay: 800ms; }
+  .contact-hero__tile:nth-child(1), .contact-hero__tile:nth-child(4) { animation-delay: 950ms; }
+  .contact-hero__close       { animation: contact-hero-fade 1000ms var(--ease) 1100ms both; }
+  .contact-hero__cta         { animation: contact-hero-rise 1000ms var(--ease) 1200ms both; }
+  .contact-hero__descend     { animation: contact-hero-fade 1000ms var(--ease) 1400ms both; }
+  .contact-hero__chevrons    { animation: contact-hero-bob 2400ms var(--ease) 2400ms infinite alternate; }
 }
 
-@keyframes contact-hero-rise {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to   { opacity: 1; transform: none; }
-}
+@keyframes contact-hero-fade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes contact-hero-rise  { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
+@keyframes contact-hero-drop  { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes contact-hero-draw  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes contact-hero-burst { from { opacity: 0; transform: scale(0.82) rotate(-7.5deg); } to { opacity: 1; transform: none; } }
+@keyframes contact-hero-bob   { from { transform: translateY(0); } to { transform: translateY(6px); } }
 
-/* ---- small screens -------------------------------------------------------------------- */
+/* ---- phones (9:16): taller stack, invitations in a 2 × 2 mirrored grid ------------------ */
 
 @media (max-width: 720px) {
   .contact-hero {
-    min-height: min(calc(100svh - 72px), 760px);
-    padding-block: 64px;
+    min-height: calc(100svh - 72px);
+    padding-inline: calc(var(--inset) + 16px);
+    scroll-margin-top: 72px;
   }
-  /* Light moves above and below the copy, fading out before it reaches the text. */
-  .contact-hero__bloom--violet { width: 100%; aspect-ratio: 0.9; top: auto; bottom: -34%; }
-  .contact-hero__bloom--gold   { width: 100%; aspect-ratio: 1.1; top: -30%; }
+  .contact-hero__title { font-size: clamp(2.9rem, 15vw, 6rem); }
+  .contact-hero__eyebrow { letter-spacing: 0.22em; }
+  .contact-hero__eyebrow-text { margin-right: -0.22em; }
+  .contact-hero__invitations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 26rem);
+  }
+  .contact-hero__invitations::before { display: none; }
+  .contact-hero__tile { --notch: 8px; }
+  .contact-hero__close { letter-spacing: 0.16em; margin-right: -0.16em; }
+  .contact-hero__burst-wrap,
+  .contact-hero__orbits { top: 36%; }
 }
 
-/* ---- reduced motion: blooms hold still (base.css's 0.01ms duration would flicker an
-   infinite animation, so stop it outright). ------------------------------------------- */
+@media (max-width: 380px) {
+  .contact-hero__eyebrow { grid-template-columns: 1fr auto 1fr; gap: 8px; letter-spacing: 0.16em; font-size: 0.68rem; }
+  .contact-hero__eyebrow-text { margin-right: -0.16em; }
+  .contact-hero__cta { padding-inline: 1.4em; letter-spacing: 0.16em; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-hero__bloom,
-  .contact-hero__copy > *,
-  .contact-hero__cta {
-    animation: none !important;
-    transition: none;
-  }
+  .contact-hero * { animation: none !important; }
   .contact-hero__cta:hover { transform: none; }
-  .contact-hero__bloom { will-change: auto; }
 }
