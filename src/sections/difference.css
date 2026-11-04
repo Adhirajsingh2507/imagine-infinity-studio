@@ -1,187 +1,387 @@
-/* The Difference — "Not built to follow the curve."
-   A low, enormous horizon of violet light (the curve) with a faint peach-gold field above it.
-   Blooms are static radial gradients (no filter: blur), fully transparent at their own edges,
-   drifting on transform/opacity only and holding still under prefers-reduced-motion.
-   The copy column sits left, away from the brightest light; the three disciplines rise on a
-   gentle line above the horizon. */
+/* The Difference — "Not built to follow the curve." Art Deco × orbita, full frame.
+   A double-ruled frame with stepped corners and diamond keystones; behind it a mirrored star
+   field and the curve itself — a great double arc low in the frame with a sunburst rising from
+   its apex. Centred: a chevron crown, two lines of poster capitals, a double-rule divider, the
+   tracked-caps subtitle, two mirrored columns about a spine, and the three disciplines as a
+   stepped ziggurat of double-ruled tiles under one stepped roofline.
+   Gold is line, type and ornament only. Motion: stately, opacity/transform, from the centre. */
 
 .difference {
+  --inset: clamp(10px, 1.6vw, 24px);
+  --rule: 6px;                          /* double rule: 2px · 2px gap · 2px */
+  --step: clamp(20px, 2.6vw, 36px);
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ground: var(--colors-palette-ink);
+  --ease: var(--motion-easing);
+
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: grid;
-  gap: clamp(56px, 8vw, 112px);
-  padding-block: var(--space-m) calc(var(--space-m) + 24px);
+  place-items: center;
+  min-height: 100svh;
+  padding: calc(var(--inset) + var(--step) + clamp(12px, 3svh, 48px)) calc(var(--inset) + var(--step) + 8px);
+  background-color: var(--ground);
+  background-image:
+    radial-gradient(ellipse 70% 42% at 50% 100%, rgb(11 94 81 / 0.34), transparent 72%),
+    radial-gradient(ellipse 50% 40% at 50% 8%, rgb(14 26 36 / 0.9), transparent 75%);
 }
 
-/* ---- light ---------------------------------------------------------------------------- */
+/* ---- backdrop: stars and the curve -------------------------------------------------------- */
 
-.difference__light {
+.difference__backdrop {
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* Blooms are transparent before they reach the box edges horizontally, so this clip can
-     never draw a line; vertically they spill softly into the neighbouring sections. */
-  overflow-x: clip;
-  overflow-y: visible;
   pointer-events: none;
 }
 
-.difference__bloom {
+.difference__stars { position: absolute; inset: 0; }
+.difference__stars span {
   position: absolute;
   display: block;
-  border-radius: 50%;
-  will-change: transform, opacity;
-  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 34%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 52%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.16)) 70%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.05)) 86%,
-    rgb(var(--bloom-rgb) / 0) 100%
-  );
-  animation: difference-drift-a 30s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+  background: var(--champagne);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): a very wide, flat field whose centre sits
-   below the section — only its soft upper half shows, like light over a horizon. */
-.difference__bloom--horizon {
-  --bloom-rgb: 124 77 255;
-  --bloom-a: 0.4;
-  left: 4%;
-  width: 92%;
-  aspect-ratio: 2.4;
-  bottom: -30%;
+.difference__curve {
+  position: absolute;
+  left: 0;
+  bottom: -14%;          /* apex sits behind the roofline, clear of the body copy */
+  width: 100%;
+  height: 78%;
+  fill: none;
+  stroke: var(--gold);
+  overflow: visible;
+}
+.difference__curve line,
+.difference__curve path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+}
+.difference__curve .difference__arc { opacity: 0.55; }
+.difference__curve .difference__arc-fine { stroke-dasharray: 2 9; opacity: 0.35; }
+.difference__rays line { opacity: 0.16; }
+
+/* ---- stepped corners (frame and tiles) ---------------------------------------------------- */
+
+/* An opaque square over each corner whose two inner edges carry the same double rule, so the
+   corner reads as a notched step; a small gold jewel sits in the notch. */
+.difference__step {
+  position: absolute;
+  width: calc(var(--step) + var(--rule));
+  height: calc(var(--step) + var(--rule));
+  background: var(--ground);
+  border: 0 double var(--gold);
+  pointer-events: none;
+}
+.difference__step::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.difference__step--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.difference__step--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.difference__step--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.difference__step--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.difference__step--tl::after, .difference__step--bl::after { left: 35%; }
+.difference__step--tr::after, .difference__step--br::after { right: 35%; }
+.difference__step--tl::after, .difference__step--tr::after { top: 35%; }
+.difference__step--bl::after, .difference__step--br::after { bottom: 35%; }
+
+/* ---- frame -------------------------------------------------------------------------------- */
+
+.difference__frame {
+  position: absolute;
+  inset: var(--inset);
+  border: var(--rule) double var(--gold);
+  pointer-events: none;
 }
 
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): upper right, faint and warm, kept clear
-   of the copy column. */
-.difference__bloom--gold {
-  --bloom-rgb: 232 185 138;
-  --bloom-a: 0.2;
-  width: min(52%, 640px);
-  aspect-ratio: 1.3;
-  top: -8%;
-  right: 2%;
-  animation-name: difference-drift-b;
-  animation-duration: 38s;
+.difference__keystone {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--ground);
+  border: 2px solid var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.difference__keystone--top { top: calc(-0.5 * var(--rule)); }
+.difference__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
+
+/* ---- content ------------------------------------------------------------------------------ */
+
+.difference__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.2svh, 30px);
+  width: 100%;
+  max-width: var(--content-width);
+  text-align: center;
 }
 
-@keyframes difference-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1, 1);           opacity: 0.85; }
-  100% { transform: translate3d(3%, -4%, 0) scale(1.06, 1.1);   opacity: 1; }
+.difference__chevrons {
+  display: block;
+  width: clamp(44px, min(4.4vw, 7svh), 72px);
+  height: auto;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linejoin: miter;
+  overflow: visible;
+}
+.difference__chevrons .difference__chevron-faint { opacity: 0.45; }
+.difference__chevrons .difference__chevron-jewel { fill: var(--gold); stroke: none; }
+
+/* Owner: Anton, uppercase, set tight at poster scale (wide tracking is for small labels).
+   Gilt gradient where background-clip: text works; solid champagne otherwise. The darkest gilt
+   stop (#8A6E14) is ≥ 4:1 on ink — over the 3:1 large-text floor at this size. */
+.difference__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.75rem, min(8.4vw, 10.5svh), 8.5rem);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--champagne);
+  text-wrap: balance;
+}
+.difference__line {
+  display: block;
+  color: var(--champagne);
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .difference__line {
+    background-image: var(--colors-gradients-gilt);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
-@keyframes difference-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04);  opacity: 1; }
-  100% { transform: translate3d(-5%, 6%, 0) scale(0.95); opacity: 0.75; }
+.difference__divider {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 30rem);
 }
-
-/* ---- copy ----------------------------------------------------------------------------- */
-
-.difference__copy {
-  max-width: 40rem;
+.difference__rule {
+  display: block;
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
 }
+.difference__rule--left { transform-origin: right center; }
+.difference__rule--right { transform-origin: left center; }
+.difference__diamond {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.difference__diamond .difference__diamond-core { fill: var(--gold); stroke: none; }
 
-.difference__eyebrow {
-  margin: 0 0 1.5rem;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-size: 0.8125rem;
-  font-weight: 500;
+.difference__subtitle {
+  margin: 0;
+  max-width: none;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.85rem, 0.7rem + 0.55vw, 1.15rem);
+  line-height: 1.5;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-}
-
-.difference__title {
-  margin: 0 0 2rem;
-  max-width: 13ch;
-  color: var(--fg);
-  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
-  line-height: 1.05;
-  text-wrap: balance;
+  color: var(--champagne);
 }
 
 .difference__body {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: clamp(20px, 3vw, 44px);
+  width: min(100%, 56rem);
+}
+.difference__text {
   margin: 0;
-  max-width: 34rem;
-  /* Lighter than --muted so it holds ≥ 4.5:1 even where the gold field is brightest. */
-  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  max-width: none;
+  font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.difference__text--left { text-align: right; }
+.difference__text--right { text-align: left; }
+.difference__spine {
+  display: block;
+  width: var(--rule);
+  border-inline: 2px solid var(--gold);
 }
 
-.difference__body + .difference__body {
-  margin-top: 1rem;
-}
-
-/* ---- the three disciplines, rising off the curve -------------------------------------- */
+/* ---- the three disciplines: a stepped ziggurat under one roof ---------------------------- */
 
 .difference__roof {
+  width: min(100%, 52rem);
+  margin-top: clamp(4px, 1.4svh, 18px);
+}
+
+.difference__roofline {
+  display: block;
+  width: 100%;
+  height: clamp(22px, 4svh, 40px);
+  fill: none;
+  stroke: var(--gold);
+  overflow: visible;
+}
+.difference__roofline path { vector-effect: non-scaling-stroke; stroke-width: 2; }
+.difference__roofline .difference__roofline-inner { stroke-width: 1; opacity: 0.6; }
+
+.difference__tiles {
+  --rise: clamp(10px, 2.4svh, 28px);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
-  gap: clamp(24px, 4vw, 64px);
-  margin: 0;
+  gap: clamp(14px, 2vw, 28px);
+  margin: clamp(8px, 1.2svh, 14px) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.difference__item {
+.difference__tile {
+  --step: 14px;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  justify-content: center;
+  gap: clamp(8px, 1.4svh, 14px);
   max-width: none;
-  color: var(--fg);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  text-align: center;
+  min-height: clamp(104px, 17svh, 150px);
+  padding: clamp(14px, 2.2svh, 24px) 14px;
+  background: var(--ground);
+  border: var(--rule) double var(--gold);
 }
-
-/* Each step sits a little higher than the last: a line moving beyond the curve. */
-.difference__item:nth-child(1) { padding-bottom: 0; }
-.difference__item:nth-child(2) { padding-bottom: clamp(16px, 2.5vw, 32px); }
-.difference__item:nth-child(3) { padding-bottom: clamp(32px, 5vw, 64px); }
+/* The centre tile stands one step taller on the shared baseline: a symmetric ziggurat. */
+.difference__tile--engineering {
+  min-height: calc(clamp(104px, 17svh, 150px) + var(--rise));
+}
 
 .difference__icon {
-  width: 32px;
-  height: 32px;
-  color: var(--muted);
-  opacity: 0.8;
+  width: clamp(36px, 6svh, 52px);
+  height: auto;
+  color: var(--gold);
 }
 
-/* ---- small screens -------------------------------------------------------------------- */
+.difference__label {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--champagne);
+  text-wrap: balance;
+}
+
+/* ---- motion: stately reveal from the centre (only once JS arms it) ----------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .difference[data-reveal] .difference__crown,
+  .difference[data-reveal] .difference__line,
+  .difference[data-reveal] .difference__subtitle,
+  .difference[data-reveal] .difference__body > *,
+  .difference[data-reveal] .difference__roofline,
+  .difference[data-reveal] .difference__tile,
+  .difference[data-reveal] .difference__rule,
+  .difference[data-reveal] .difference__diamond,
+  .difference[data-reveal] .difference__curve {
+    transition:
+      opacity 1100ms var(--ease) var(--d, 0ms),
+      transform 1100ms var(--ease) var(--d, 0ms);
+  }
+
+  .difference[data-reveal="pending"] .difference__crown { opacity: 0; transform: translateY(16px); }
+  .difference[data-reveal="pending"] .difference__line { opacity: 0; transform: translateY(0.3em); }
+  .difference[data-reveal="pending"] .difference__subtitle,
+  .difference[data-reveal="pending"] .difference__body > * { opacity: 0; transform: translateY(12px); }
+  .difference[data-reveal="pending"] .difference__rule { transform: scaleX(0); }
+  .difference[data-reveal="pending"] .difference__diamond { opacity: 0; transform: scale(0.4) rotate(-45deg); }
+  .difference[data-reveal="pending"] .difference__roofline { opacity: 0; transform: scaleX(0.6); }
+  .difference[data-reveal="pending"] .difference__tile { opacity: 0; transform: translateY(24px); }
+  .difference[data-reveal="pending"] .difference__curve { opacity: 0; transform: translateY(6%); }
+
+  .difference__curve     { --d: 0ms; }
+  .difference__crown     { --d: 150ms; }
+  .difference__line:nth-child(1) { --d: 250ms; }
+  .difference__line:last-child   { --d: 400ms; }
+  .difference__diamond   { --d: 550ms; }
+  .difference__rule      { --d: 650ms; }
+  .difference__subtitle  { --d: 750ms; }
+  .difference__body > *  { --d: 900ms; }
+  .difference__roofline  { --d: 1050ms; }
+  .difference__tile--engineering { --d: 1150ms; }
+  .difference__tile--creative,
+  .difference__tile--automation  { --d: 1300ms; }
+
+  .difference__rays { animation: difference-breathe 9s var(--ease) infinite alternate; }
+}
+
+@keyframes difference-breathe {
+  from { opacity: 0.7; }
+  to   { opacity: 1; }
+}
+
+/* ---- phones (9:16): one centred column, tiles stacked ----------------------------------- */
 
 @media (max-width: 720px) {
   .difference {
-    padding-block: var(--space-s) calc(var(--space-s) + 16px);
+    padding-inline: calc(var(--inset) + 18px);
   }
-  .difference__roof {
+  .difference__title { font-size: clamp(2.6rem, 13.5vw, 5.5rem); }
+  .difference__subtitle { letter-spacing: 0.2em; }
+  .difference__body {
     grid-template-columns: 1fr;
-    justify-items: start;
-    gap: 1.25rem;
+    justify-items: center;
+    gap: 16px;
   }
-  .difference__item {
+  .difference__text,
+  .difference__text--left,
+  .difference__text--right { text-align: center; max-width: 34ch; }
+  .difference__spine {
+    width: 56px;
+    height: var(--rule);
+    border-inline: 0;
+    border-block: 2px solid var(--gold);
+  }
+  .difference__roof { width: min(100%, 22rem); }
+  .difference__tiles {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .difference__tile,
+  .difference__tile--engineering {
     flex-direction: row;
-    text-align: left;
-    padding-bottom: 0 !important;
+    gap: 14px;
+    min-height: 0;
+    justify-content: center;
+    padding: 10px 18px;
   }
-  .difference__item:nth-child(2) { padding-left: 1.25rem; }
-  .difference__item:nth-child(3) { padding-left: 2.5rem; }
-  .difference__bloom--horizon { aspect-ratio: 1.1; bottom: -24%; }
-  .difference__bloom--gold    { width: 90%; top: -4%; right: 0; }
+  .difference__icon { width: 32px; flex: none; }
+  .difference__inner { gap: clamp(10px, 1.8svh, 20px); }
+  .difference__roofline { height: 22px; }
+  .difference__curve { height: 62%; }
 }
 
-/* ---- reduced motion: light holds still (base.css's 0.01ms duration would flicker an
-   infinite animation, so stop it outright). ------------------------------------------- */
-
 @media (prefers-reduced-motion: reduce) {
-  .difference__bloom {
-    animation: none !important;
-    will-change: auto;
-  }
+  .difference *, .difference__rays { animation: none !important; transition: none !important; }
 }
