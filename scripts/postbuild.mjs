@@ -3,6 +3,7 @@
 import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
 if (existsSync("assets")) cpSync("assets", "dist/assets", { recursive: true });
+for (const f of ["robots.txt", "sitemap.xml"]) cpSync(f, `dist/${f}`);
 const { headers, cleanUrls } = JSON.parse(readFileSync("vercel.json", "utf8"));
 writeFileSync("dist/vercel.json", JSON.stringify({ cleanUrls, headers }, null, 2));
 console.log("postbuild: ok");
