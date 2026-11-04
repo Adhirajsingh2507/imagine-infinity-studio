@@ -87,14 +87,16 @@ what goes there. Never use stock photos, external URLs or invented client result
   Reduced motion → no video, straight in. **If `navigator.webdriver` is true, skip the whole
   sequence** (automated renderers and Weave's screenshots must see the page itself).
 - **Earth film (coming):** the globe below will be replaced by a pre-rendered Blender film of
-  the Earth (see `content/decisions.md` §2). During the Art Deco restyle, **do not change the
-  globe** (`src/sections/globe.jsx`, `src/lib/globe/`); restyle the hero around it.
+  the Earth (see `content/decisions.md` §2). Until then, the globe task is **only a re-tint to
+  the Art Deco palette** (owner's decision): atmosphere rim in gold/champagne instead of purple,
+  night-side city lights in gold, oceans/land toned to midnight and emerald — **no violet**. Keep
+  the renderer, geometry, performance and fallbacks exactly as they are; change colours only.
 - **globe** (`src/sections/globe.jsx` + `src/lib/globe/`): the home hero's centrepiece — a
   spinning, **ray-marched HD planet** rendered in WebGL2 using the vendored engine:
   `import { createProgram, createColorTarget, shaders } from "@engine/render-webgl2"` and
   `@engine/math`. One full-screen pass (`shaders.postVert`) whose fragment shader ray-casts an
   analytic sphere per pixel: procedural continents (fbm noise), ocean specular glint, night-side
-  city lights in peach-gold, a purple Rayleigh-style atmosphere rim computed by marching the
+  city lights in gold, a gold/champagne Rayleigh-style atmosphere rim computed by marching the
   atmosphere shell, soft terminator, slow rotation, subtle pointer parallax. Render into an HDR
   target (`createColorTarget(gl, w, h, { float: true })` when `EXT_color_buffer_float` exists),
   then reuse the engine's `shaders.brightFrag` → `shaders.blurFrag` ×2 → `shaders.compositeFrag`

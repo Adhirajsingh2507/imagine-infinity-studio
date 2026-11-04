@@ -40,6 +40,7 @@ very bad". The redesign:
 | Size budget | Phones **4–8 MB**, laptops **10–20 MB**. |
 | Opening | The existing opening (loader → enter gate → intro video with music) **still plays first**, then the site with the film. |
 | Text | **One line per stage**, taken from the draft's copy (see §4, approved). |
+| Globe (until the film) | **Re-tinted gold** to the Art Deco palette — no violet; colours only. |
 | Hero order | **The film comes first**; the hero heading and buttons appear after it, not on top of stage 1. |
 | Highlight | **India, West Bengal and Kolkata** are marked and **glow** with a **translucent orange-yellowish tint**; **roads in black, highlighted**. |
 | Boundary | India's **official boundary (Survey of India)**, including all of Jammu & Kashmir, Ladakh and Arunachal Pradesh. |
