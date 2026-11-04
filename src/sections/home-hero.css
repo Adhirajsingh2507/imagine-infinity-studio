@@ -1,253 +1,498 @@
-/* Home hero — the mockup's opening frame: a left-set column of copy, the planet to its right.
-   The light is the design. Besides the globe's own glow there are two enormous static radial
-   gradients (no filter: blur), each fully transparent at its own edge: violet behind and below
-   the planet, a faint peach-gold high on the right. Both sit to the right of the copy, so text
-   only ever crosses their dim outer falloff (lede colour holds ≥ 4.5:1 there — see notes).
-   Blooms drift on transform/opacity only, slowly, and hold still under reduced motion. */
+/* Home hero — "The next version of your business starts here." Art Deco × orbita.
+   The first screen, mirrored about the vertical axis and filling the viewport below the nav:
+   a double-ruled frame with stepped corners and keystones; chevron pilasters at either side;
+   a fan crowning the wide-tracked eyebrow; the poster headline (Anton, tight — owner's
+   decision — with "starts here." in gilt over a solid champagne fallback); the ray-marched
+   planet at the centre, inside a gold sunburst, a double halo and a thin orbit; then the
+   lede, the four pillars and two equal double-ruled actions.
+   Gold is line, type and ornament only — never a large fill.
+   Motion: stately (opacity/transform), once, after the opening overlay — ornament draws out
+   from the centre, copy rises; nothing moves under prefers-reduced-motion. */
 
 .home-hero {
+  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
+  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
+  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
+  --midnight: var(--colors-palette-midnight);
+  --ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
+  --dur: var(--motion-duration, 400ms);
+  /* The planet stage: what is left of the screen after the copy, within sane bounds. */
+  --stage: clamp(200px, calc(100svh - 84px - 500px), 520px);
+
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: clamp(16px, 3vw, 48px);
-  min-height: min(calc(100svh - 88px), 920px);
-  padding-block: var(--space-s);
+  place-items: center;
+  min-height: calc(100svh - 84px);     /* fill the 16:9 frame below the sticky nav */
+  padding: calc(var(--inset) + var(--step) + clamp(8px, 2svh, 24px))
+           calc(var(--inset) + var(--step) + clamp(0px, 5vw, 96px));
+  background-color: var(--ink);
+  background-image: radial-gradient(ellipse 60% 55% at 50% 55%, rgb(14 26 36 / 0.95), transparent 75%);
+  text-align: center;
 }
 
-/* ---- light ---------------------------------------------------------------------------- */
+/* ---- backdrop: mirrored star field ----------------------------------------------------- */
 
-.home-hero__light {
+.home-hero__backdrop {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  /* Blooms stay inside 0–100% of the width and are transparent at their own edge, so the clip
-     draws no line; vertically they spill softly into the nav and the next section. */
-  overflow-x: clip;
-  overflow-y: visible;
+  z-index: -2;
+  pointer-events: none;
+}
+.home-hero__stars { position: absolute; inset: 0; }
+.home-hero__stars span {
+  position: absolute;
+  display: block;
+  background: var(--champagne);
+  transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds: square corners */
+}
+
+/* ---- frame: double rule, stepped corners, keystones ------------------------------------ */
+
+.home-hero__frame {
+  position: absolute;
+  inset: var(--inset);
+  border: var(--rule) double var(--gold);
   pointer-events: none;
 }
 
-.home-hero__bloom {
+/* Each corner is notched inward by one step: an ink square over the frame's corner whose two
+   inner edges carry the same double rule, with a small gold jewel in the notch. */
+.home-hero__corner {
   position: absolute;
-  display: block;
-  border-radius: 50%;
-  will-change: transform, opacity;
-  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 33%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 50%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.17)) 67%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.06)) 83%,
-    rgb(var(--bloom-rgb) / 0) 100%
-  );
-  animation: home-hero-drift-a 30s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+  width: calc(var(--step) + var(--rule));
+  height: calc(var(--step) + var(--rule));
+  background: var(--ink);
+  border: 0 double var(--gold);
+}
+.home-hero__corner::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.home-hero__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.home-hero__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.home-hero__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.home-hero__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.home-hero__corner--tl::after, .home-hero__corner--bl::after { left: 35%; }
+.home-hero__corner--tr::after, .home-hero__corner--br::after { right: 35%; }
+.home-hero__corner--tl::after, .home-hero__corner--tr::after { top: 35%; }
+.home-hero__corner--bl::after, .home-hero__corner--br::after { bottom: 35%; }
+
+.home-hero__keystone {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.home-hero__keystone--top { top: calc(-0.5 * var(--rule)); }
+.home-hero__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
+
+/* ---- pilasters: chevron columns, mirrored ---------------------------------------------- */
+
+.home-hero__pilaster {
+  position: absolute;
+  top: 50%;
+  width: clamp(28px, 2.4vw, 40px);
+  height: min(62%, 560px);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.home-hero__pilaster--left  { left: calc(var(--inset) + var(--step) + clamp(8px, 1.6vw, 32px)); }
+.home-hero__pilaster--right { right: calc(var(--inset) + var(--step) + clamp(8px, 1.6vw, 32px)); }
+.home-hero__pilaster svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.home-hero__pil-rule {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.6;
+}
+.home-hero__pil-rule--inner { stroke-width: 1; opacity: 0.35; }
+.home-hero__chevron {
+  fill: none;
+  stroke: var(--champagne);
+  stroke-width: 1.25;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+}
+/* Mirror: the right pilaster's chevrons point the same way (up), so a plain flip keeps it exact. */
+.home-hero__pilaster--right svg { transform: scaleX(-1); }
+
+/* ---- content --------------------------------------------------------------------------- */
+
+.home-hero__inner {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(var(--stage), 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(8px, 1.6svh, 20px);
+  width: 100%;
+  max-width: var(--content-width);
+  min-height: 100%;
 }
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): the larger field, under and behind the planet. */
-.home-hero__bloom--violet {
-  --bloom-rgb: 124 77 255;
-  --bloom-a: 0.34;
-  width: 64%;
-  aspect-ratio: 1.1;
-  right: 0;
-  top: 18%;
-}
-
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): smaller and fainter, high on the right,
-   like the warm rim of light in the mockup. */
-.home-hero__bloom--gold {
-  --bloom-rgb: 232 185 138;
-  --bloom-a: 0.16;
-  width: 46%;
-  aspect-ratio: 1.3;
-  right: 4%;
-  top: -24%;
-  animation-name: home-hero-drift-b;
-  animation-duration: 38s;
-}
-
-/* `alternate` makes each loop seamless: it eases out and back along the same path. */
-@keyframes home-hero-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1);       opacity: 0.85; }
-  100% { transform: translate3d(-4%, -5%, 0) scale(1.07); opacity: 1; }
-}
-
-@keyframes home-hero-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04);    opacity: 1; }
-  100% { transform: translate3d(-6%, 6%, 0) scale(0.96); opacity: 0.8; }
-}
-
-/* ---- copy ----------------------------------------------------------------------------- */
-
-.home-hero__copy {
+.home-hero__head,
+.home-hero__foot {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  max-width: 34rem;
+  align-items: center;
+  width: 100%;
 }
+.home-hero__head { gap: clamp(8px, 1.6svh, 18px); }
+.home-hero__foot { gap: clamp(12px, 2.2svh, 26px); }
 
+.home-hero__fan {
+  display: block;
+  width: clamp(56px, min(5vw, 8svh), 92px);
+  height: auto;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.home-hero__fan .home-hero__fan-core { fill: var(--gold); stroke: none; }
+
+/* Eyebrow: small wide-tracked caps in champagne (≥ 12:1 on ink), between mirrored chevron rules. */
 .home-hero__eyebrow {
-  margin: 0 0 1.5rem;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.32em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6vw, 22px);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  color: var(--champagne);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.72rem, 0.66rem + 0.3vw, 0.9rem);
+  line-height: 1.4;
+  letter-spacing: 0.36em;
   text-transform: uppercase;
 }
+/* Trailing tracking would push the text off-centre; pull it back. */
+.home-hero__eyebrow-text { margin-right: -0.36em; }
 
-/* font-family/weight come from brand.css (thin serif display). theme.css gives h1 large
-   block margins; the hero sets its own rhythm. */
+/* Double rule ending in a chevron that points at the text. */
+.home-hero__rule {
+  position: relative;
+  flex: 0 1 clamp(32px, 9vw, 140px);
+  height: 6px;
+  border-block: 1px solid var(--gold);
+}
+.home-hero__rule::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: solid var(--gold);
+  border-width: 1.5px 1.5px 0 0;
+}
+.home-hero__rule--left::after  { right: -2px; transform: translateY(-50%) rotate(45deg); }
+.home-hero__rule--right::after { left: -2px;  transform: translateY(-50%) rotate(-135deg); }
+
+/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Cream with
+   the last words in gilt; solid champagne is the fallback where background-clip: text is
+   unsupported. Gilt's darkest stop (#8A6E14) is ≥ 4:1 on ink, over the 3:1 large-text floor. */
 .home-hero__title {
-  margin: 0 0 1.75rem;
-  max-width: 14ch;
+  margin: 0;
+  max-width: 20ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, min(6.4vw, 8.6svh), 7.5rem);
+  line-height: 0.94;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   color: var(--fg);
-  font-size: clamp(2.6rem, 1.4rem + 4.2vw, 5rem);
-  line-height: 1.04;
   text-wrap: balance;
 }
-
-.home-hero__title em {
-  font-style: italic;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
+.home-hero__line--gilt { color: var(--champagne); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .home-hero__line--gilt {
+    background-image: var(--colors-gradients-gilt);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* Keep the gradient on the glyph box even if the phrase wraps. */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
 }
 
+/* ---- the stage: sunburst, orbit, planet ------------------------------------------------ */
+
+.home-hero__stage {
+  position: relative;
+  z-index: 0;
+  align-self: stretch;
+  width: 100%;
+  min-height: var(--stage);
+  pointer-events: none;
+}
+
+/* Sunburst box is centred on the stage and a little taller than it; its rays are faint lines,
+   so where they pass behind the copy the text keeps its contrast. */
+.home-hero__burst,
+.home-hero__orbit,
+.home-hero__globe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.home-hero__burst {
+  width: calc(var(--stage) * 1.18);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+.home-hero__rays { fill: none; stroke: var(--gold); }
+.home-hero__rays line { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.34; }
+.home-hero__rays .home-hero__ray--short { opacity: 0.18; }
+.home-hero__halo {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+.home-hero__halo--outer { stroke: var(--champagne); stroke-width: 1; opacity: 0.5; }
+.home-hero__stud { fill: var(--gold); }
+
+.home-hero__orbit {
+  width: min(100%, calc(var(--stage) * 2.6));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke: var(--champagne);
+  overflow: visible;
+}
+.home-hero__orbit ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.2; }
+.home-hero__orbit .home-hero__target {
+  vector-effect: non-scaling-stroke;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+/* The ray-cast sphere's radius is 0.6725 of the globe box's half-width; at 0.6 × the burst box
+   the disc and its atmosphere sit just inside the gold halo (r = 214 of 500). */
+.home-hero__globe.globe {
+  --globe-size: calc(var(--stage) * 1.18 * 0.6);
+  width: var(--globe-size);
+  max-width: none;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
+/* ---- foot: lede, pillars, actions ------------------------------------------------------ */
+
 .home-hero__lede {
-  margin: 0 0 1.5rem;
-  max-width: 30rem;
-  /* Lighter than --muted so it holds ≥ 4.5:1 even where a bloom's tail reaches it. */
-  color: color-mix(in srgb, var(--fg) 86%, var(--bg));
-  font-size: 1.0625rem;
+  margin: 0;
+  max-width: 44rem;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.2rem);
   line-height: 1.6;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .home-hero__pillars {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0;
-  margin: 0 0 2.5rem;
+  justify-content: center;
+  gap: 0.4rem 0;
+  max-width: none;
+  margin: 0;
   padding: 0;
   list-style: none;
-  color: color-mix(in srgb, var(--fg) 86%, var(--bg));
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+  color: var(--champagne);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.7rem, 0.66rem + 0.2vw, 0.8rem);
+  letter-spacing: 0.28em;
   text-transform: uppercase;
 }
-
+.home-hero__pillars li { max-width: none; }
 .home-hero__pillars li + li::before {
-  content: "×";
-  margin-inline: 0.8em;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline: 0.6em calc(0.6em + 0.28em);
+  vertical-align: 0.2em;
+  background: var(--gold);
+  transform: rotate(45deg);
 }
 
+/* Two actions of equal width, mirrored about the axis: ink plates with a double gold rule and
+   an outer stepped rule. Gold text on ink is ≥ 7:1; on hover the plate turns gold with ink text. */
 .home-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.75rem;
-}
-
-/* theme.css gives .button aurora's teal accent; the brand uses peach-gold. Dark text on gold
-   is ~11:1. A soft glow, never a hard edge. */
-.home-hero__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  background: var(--colors-palette-bloom-gold, #E8B98A);
-  border-color: var(--colors-palette-bloom-gold, #E8B98A);
-  color: var(--bg);
-  border-radius: 999px;
-  padding: 0.8em 1.6em;
-  font-weight: 500;
-  text-decoration: none;
-  box-shadow: 0 18px 60px rgb(232 185 138 / 0.18);
-}
-
-.home-hero__cta:hover { transform: translate3d(0, -2px, 0); }
-
-.home-hero__arrow { flex: none; }
-
-/* Secondary action: quiet text link with a soft underline, ≥ 44px tall target. */
-.home-hero__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--fg);
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: rgb(241 243 250 / 0.35);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.4em;
-}
-
-.home-hero__link:hover { text-decoration-color: var(--colors-palette-bloom-gold, #E8B98A); }
-
-.home-hero__cta:focus-visible,
-.home-hero__link:focus-visible {
-  outline: 2px solid var(--fg);
-  outline-offset: 4px;
-}
-
-/* ---- visual --------------------------------------------------------------------------- */
-
-.home-hero__visual {
   display: grid;
-  place-items: center;
-  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  margin-top: 12px;
+  padding: 12px;
 }
 
-.home-hero__globe {
-  --globe-size: min(100%, 720px);
+.home-hero__action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  min-height: 52px;
+  padding: 0.9em 1.8em;
+  background: var(--ink);
+  color: var(--gold);
+  border: var(--rule) double var(--gold);
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.78rem, 0.74rem + 0.2vw, 0.9rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-hero__action--primary { color: var(--champagne); }
+.home-hero__action-text { margin-right: -0.24em; }
+
+/* Outer stepped rule, 12px out: four 1px sides with each corner stepped inward by 8px. */
+.home-hero__action::before {
+  --g: linear-gradient(var(--gold), var(--gold));
+  content: "";
+  position: absolute;
+  inset: -12px;
+  opacity: 0.7;
+  pointer-events: none;
+  background:
+    var(--g) 8px 0 / calc(100% - 16px) 1px no-repeat,
+    var(--g) 8px 100% / calc(100% - 16px) 1px no-repeat,
+    var(--g) 0 8px / 1px calc(100% - 16px) no-repeat,
+    var(--g) 100% 8px / 1px calc(100% - 16px) no-repeat,
+    var(--g) 8px 0 / 1px 9px no-repeat,
+    var(--g) 0 8px / 9px 1px no-repeat,
+    var(--g) calc(100% - 8px) 0 / 1px 9px no-repeat,
+    var(--g) 100% 8px / 9px 1px no-repeat,
+    var(--g) 8px 100% / 1px 9px no-repeat,
+    var(--g) 0 calc(100% - 8px) / 9px 1px no-repeat,
+    var(--g) calc(100% - 8px) 100% / 1px 9px no-repeat,
+    var(--g) 100% calc(100% - 8px) / 9px 1px no-repeat;
 }
 
-/* Copy settles in once, on load — transform/opacity, the guide's duration and easing. */
+.home-hero__arrow { flex: none; transition: transform var(--dur) var(--ease); }
+
+.home-hero__action:hover {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--ink);
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+.home-hero__action:hover .home-hero__arrow { transform: translate3d(2px, -2px, 0); }
+.home-hero__action:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 16px;
+}
+
+/* ---- entrance: armed by JS only, played after the opening ------------------------------- */
+
 @media (prefers-reduced-motion: no-preference) {
-  .home-hero__copy > * {
-    animation: home-hero-rise 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both;
+  .home-hero--armed :is(.home-hero__fan, .home-hero__eyebrow, .home-hero__title,
+                        .home-hero__lede, .home-hero__pillars, .home-hero__actions) {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
   }
-  .home-hero__copy > :nth-child(2) { animation-delay: 80ms; }
-  .home-hero__copy > :nth-child(3) { animation-delay: 160ms; }
-  .home-hero__copy > :nth-child(4) { animation-delay: 240ms; }
-  .home-hero__copy > :nth-child(5) { animation-delay: 320ms; }
+  .home-hero--armed :is(.home-hero__rule, .home-hero__orbit) { opacity: 0; }
+  .home-hero--armed .home-hero__rule { transform: scaleX(0); }
+  .home-hero--armed .home-hero__rule--left  { transform-origin: right center; }
+  .home-hero--armed .home-hero__rule--right { transform-origin: left center; }
+  .home-hero--armed .home-hero__burst { opacity: 0; transform: translate(-50%, -50%) scale(0.86); }
+  .home-hero--armed .home-hero__orbit { transform: translate(-50%, -50%) scaleX(0.2); }
+  .home-hero--armed .home-hero__frame,
+  .home-hero--armed .home-hero__pilaster { opacity: 0; }
+
+  .home-hero--armed :is(.home-hero__fan, .home-hero__eyebrow, .home-hero__title, .home-hero__lede,
+                        .home-hero__pillars, .home-hero__actions, .home-hero__rule,
+                        .home-hero__burst, .home-hero__orbit, .home-hero__frame, .home-hero__pilaster) {
+    transition:
+      opacity calc(var(--dur) * 3) var(--ease),
+      transform calc(var(--dur) * 3) var(--ease);
+  }
+
+  .home-hero--in :is(.home-hero__fan, .home-hero__eyebrow, .home-hero__title, .home-hero__lede,
+                     .home-hero__pillars, .home-hero__actions, .home-hero__rule,
+                     .home-hero__frame, .home-hero__pilaster) {
+    opacity: 1;
+    transform: none;
+  }
+  .home-hero--in :is(.home-hero__burst, .home-hero__orbit) {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Order: frame and burst from the centre, then crown, headline, foot. */
+  .home-hero--in .home-hero__burst     { transition-delay: 0ms; }
+  .home-hero--in .home-hero__frame     { transition-delay: 100ms; }
+  .home-hero--in .home-hero__orbit     { transition-delay: 300ms; }
+  .home-hero--in .home-hero__fan       { transition-delay: 200ms; }
+  .home-hero--in .home-hero__rule      { transition-delay: 450ms; }
+  .home-hero--in .home-hero__eyebrow   { transition-delay: 300ms; }
+  .home-hero--in .home-hero__title     { transition-delay: 450ms; }
+  .home-hero--in .home-hero__pilaster  { transition-delay: 600ms; }
+  .home-hero--in .home-hero__lede      { transition-delay: 700ms; }
+  .home-hero--in .home-hero__pillars   { transition-delay: 820ms; }
+  .home-hero--in .home-hero__actions   { transition-delay: 940ms; }
 }
 
-@keyframes home-hero-rise {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to   { opacity: 1; transform: none; }
+/* ---- tablets and phones: the 9:16 frame ------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .home-hero__pilaster { display: none; }
 }
 
-/* ---- small screens: copy first, the planet beneath it ---------------------------------- */
-
-@media (max-width: 860px) {
+@media (max-width: 760px) {
   .home-hero {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    padding-block: 64px 32px;
-    gap: 8px;
+    --stage: clamp(220px, min(86vw, calc(100svh - 72px - 520px)), 440px);
+    min-height: calc(100svh - 72px);
+    padding-inline: calc(var(--inset) + var(--step) * 0.6);
   }
-  .home-hero__globe { --globe-size: min(100%, 520px); }
-  /* Light moves below the copy, around the planet, and fades out before the text. */
-  .home-hero__bloom--violet { width: 100%; aspect-ratio: 1; top: auto; bottom: -10%; right: 0; }
-  .home-hero__bloom--gold   { width: 90%; aspect-ratio: 1.2; top: -26%; right: 0; }
+  .home-hero__title { font-size: clamp(2.4rem, 11.5vw, 4rem); }
+  .home-hero__actions {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 22rem;
+    gap: 28px;
+  }
+  .home-hero__action { white-space: normal; padding-inline: 1em; }
+  .home-hero__orbit { width: 100%; }
 }
 
-/* ---- reduced motion: blooms hold still (base.css's 0.01ms duration would flicker an
-   infinite animation, so stop it outright). ------------------------------------------- */
+@media (max-width: 400px) {
+  .home-hero__eyebrow { letter-spacing: 0.24em; }
+  .home-hero__eyebrow-text { margin-right: -0.24em; }
+  .home-hero__pillars { letter-spacing: 0.18em; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .home-hero__bloom,
-  .home-hero__copy > * {
-    animation: none !important;
-  }
-  .home-hero__bloom { will-change: auto; }
-  .home-hero__cta,
-  .home-hero__cta:hover { transform: none; transition: none; }
+  .home-hero__arrow,
+  .home-hero__action:hover .home-hero__arrow { transition: none; transform: none; }
 }
