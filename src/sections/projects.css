@@ -1,147 +1,289 @@
-/* Projects — filter pills over an image-led wall of five project cards, under two enormous,
-   faint section blooms. Every light is a static radial gradient (no filter: blur), fully
-   transparent at its own edge, moving on transform/opacity only and holding still under
-   prefers-reduced-motion. The brightest light lives inside each card's image frame; copy sits
-   on the near-opaque card surface, so its contrast never depends on a bloom
-   (body ≥ 9:1, muted labels ≥ 6:1, peach-gold labels ≥ 9:1 on #101322). */
+/* Projects — Art Deco × orbita.
+   A full-frame, mirrored gallery: a double-ruled section frame with stepped (notched) corners,
+   a faint gold sunburst rising from the top centre, a fan-crowned poster heading (Anton, tight —
+   owner's decision) closed by a chevron double rule, the four-part project format as a
+   mirrored row, square tracked-caps filters on the axis, and a centred wall of identical deco
+   panels — a stepped crown, a double-ruled midnight panel with notched corners, a stepped
+   placeholder frame and centred copy.
+   Gold is line, type and ornament only — never a large fill. Contrast: gold on ink ≈ 7.9:1,
+   on midnight ≈ 7.3:1; champagne ≈ 12:1; cream ≈ 15:1; --muted ≥ 7:1.
+   Motion: stately, once — ornament draws from the centre, panels rise in mirrored pairs.
+   Hover/focus lifts a panel 6px. Nothing moves under prefers-reduced-motion. */
 
 .projects {
+  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
+  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
+  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
+  --midnight: var(--colors-palette-midnight);
+  --ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
+  --dur: 400ms;
+  --gap: clamp(20px, 2.4vw, 36px);
+
   position: relative;
   isolation: isolate;
-  padding-block: var(--space-s) var(--space-m);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;                  /* fill the 16:9 / 9:16 frame */
+  padding: calc(var(--inset) + var(--step) + clamp(24px, 5svh, 64px))
+           calc(var(--inset) + var(--step) + clamp(0px, 2vw, 32px));
+  background-color: var(--ink);
+  text-align: center;
 }
 
-/* ---- section light ---------------------------------------------------------------------- */
+/* ---- backdrop: sunburst from the top centre ------------------------------------------- */
 
-.projects__light {
+.projects__backdrop {
   position: absolute;
   inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 50% at 50% 55%, rgb(14 26 36 / 0.9), transparent 80%);
+}
+
+.projects__sunburst {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: repeating-conic-gradient(
+    from -0.3deg at 50% 0%,
+    rgb(201 162 39 / 0.14) 0deg 0.6deg,
+    transparent 0.6deg 7.5deg
+  );
+  -webkit-mask-image: radial-gradient(ellipse 75% 45% at 50% 0%, #000 0%, rgb(0 0 0 / 0.45) 45%, transparent 85%);
+          mask-image: radial-gradient(ellipse 75% 45% at 50% 0%, #000 0%, rgb(0 0 0 / 0.45) 45%, transparent 85%);
+}
+
+/* ---- section frame: double rule, stepped corners --------------------------------------- */
+
+.projects__frame {
+  position: absolute;
+  inset: var(--inset);
   z-index: -1;
-  overflow-x: clip;
-  overflow-y: visible;
+  border: var(--rule) double var(--gold);
   pointer-events: none;
 }
 
-/* Shared eased falloff (many stops: no banding on the dark ground, no defined rim). */
-.projects__bloom,
-.projects__glow {
+/* Corner notches (section and panels share the technique): a ground-coloured square over the
+   frame corner whose two inner edges carry the same double rule, with a small gold jewel. */
+.projects__corner,
+.projects__panel__corner {
+  --size: calc(var(--step) + var(--rule));
   position: absolute;
+  z-index: 1;
+  width: var(--size);
+  height: var(--size);
+  background: var(--ink);
+  border: 0 double var(--gold);
+  pointer-events: none;
+}
+.projects__corner::after,
+.projects__panel__corner::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.projects__corner--tl, .projects__panel__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.projects__corner--tr, .projects__panel__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.projects__corner--bl, .projects__panel__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.projects__corner--br, .projects__panel__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.projects__corner--tl::after, .projects__corner--bl::after,
+.projects__panel__corner--tl::after, .projects__panel__corner--bl::after { left: 35%; }
+.projects__corner--tr::after, .projects__corner--br::after,
+.projects__panel__corner--tr::after, .projects__panel__corner--br::after { right: 35%; }
+.projects__corner--tl::after, .projects__corner--tr::after,
+.projects__panel__corner--tl::after, .projects__panel__corner--tr::after { top: 35%; }
+.projects__corner--bl::after, .projects__corner--br::after,
+.projects__panel__corner--bl::after, .projects__panel__corner--br::after { bottom: 35%; }
+
+/* Panel notches are smaller, with no jewel. */
+.projects__panel__corner { --size: calc(14px + var(--rule)); }
+.projects__panel__corner::after { display: none; }
+
+/* ---- shared SVG line work -------------------------------------------------------------- */
+
+.projects svg {
   display: block;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--rgb) / calc(var(--a) * 1)) 0%,
-    rgb(var(--rgb) / calc(var(--a) * 0.84)) 16%,
-    rgb(var(--rgb) / calc(var(--a) * 0.6)) 34%,
-    rgb(var(--rgb) / calc(var(--a) * 0.36)) 52%,
-    rgb(var(--rgb) / calc(var(--a) * 0.16)) 70%,
-    rgb(var(--rgb) / calc(var(--a) * 0.05)) 86%,
-    rgb(var(--rgb) / 0) 100%
-  );
+  overflow: visible;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
+.projects .projects__fan { stroke: var(--champagne); stroke-width: 1; }
+.projects .projects__jewel { fill: var(--gold); stroke: none; }
 
-.projects__bloom {
-  will-change: transform, opacity;
-  animation: projects-drift-a 38s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
-}
+/* ---- heading + project format ---------------------------------------------------------- */
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): enormous and low, behind the wall. */
-.projects__bloom--violet {
-  --rgb: 124 77 255;
-  --a: 0.34;
-  left: -10%;
-  width: 90%;
-  aspect-ratio: 1.5;
-  top: 22%;
+.projects__inner {
+  display: grid;
+  justify-items: center;
+  gap: clamp(32px, 6svh, 72px);
+  width: 100%;
+  max-width: var(--content-width, 1140px);
 }
-
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): faint warmth upper right, away from the
-   heading and pills. */
-.projects__bloom--gold {
-  --rgb: 232 185 138;
-  --a: 0.14;
-  right: 0;
-  width: min(56%, 680px);
-  aspect-ratio: 1.3;
-  top: -10%;
-  animation-name: projects-drift-b;
-  animation-duration: 46s;
-}
-
-@keyframes projects-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1);          opacity: 0.85; }
-  100% { transform: translate3d(5%, -3%, 0) scale(1.06);    opacity: 1; }
-}
-@keyframes projects-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04);       opacity: 1; }
-  100% { transform: translate3d(-6%, 5%, 0) scale(0.95);    opacity: 0.75; }
-}
-
-/* ---- heading + filters ------------------------------------------------------------------ */
 
 .projects__head {
-  margin-bottom: clamp(32px, 4vw, 48px);
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2.2svh, 22px);
+  width: 100%;
+}
+
+.projects__head-fan {
+  width: clamp(140px, 16vw, 200px);
+  height: auto;
 }
 
 .projects__title {
-  margin: 0 0 1rem;
-  color: var(--fg);
-  font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem);
-  line-height: 1.05;
+  margin: 0;
+  color: var(--champagne);           /* solid colour: 12:1 on ink */
+  font-size: clamp(3.25rem, 1.6rem + 6.5vw, 8rem);
+  /* font-family, weight, tight tracking and line-height come from brand.css (owner). */
+  text-transform: uppercase;
+}
+
+.projects__rule {
+  width: clamp(180px, 26vw, 320px);
+  height: auto;
+}
+
+.projects__format-lead {
+  margin: clamp(6px, 1svh, 14px) 0 0;
+  max-width: none;
+  color: var(--gold);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.32em;
+  margin-right: -0.32em;             /* optical centring of tracked caps */
+  text-transform: uppercase;
+}
+
+/* Four steps, mirrored: equal columns, separated by double vertical rules. */
+.projects__format {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: var(--rule) double var(--gold);
+}
+
+.projects__format-step {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.35rem;
+  max-width: none;
+  padding: clamp(14px, 2svh, 22px) clamp(10px, 1.4vw, 20px);
+}
+.projects__format-step + .projects__format-step {
+  border-left: var(--rule) double rgb(201 162 39 / 0.55);
+}
+
+.projects__format-index {
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+}
+
+.projects__format-title {
+  color: var(--champagne);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  margin-right: -0.22em;
+  text-transform: uppercase;
 }
 
 .projects__format-note {
-  margin: 0;
-  max-width: 52ch;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
-.projects__format-note span { color: color-mix(in srgb, var(--fg) 86%, var(--bg)); }
+
+/* ---- filters --------------------------------------------------------------------------- */
+
+.projects__controls {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
 
 .projects__filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 0.75rem;
+  justify-content: center;
+  gap: 10px 12px;
 }
 
-/* Builds on theme.css's button (radius, min-height, transitions) but quiet: a whisper of a
-   line, pill shaped; the pressed filter is filled peach-gold like the mockup's "All". */
+/* Builds on theme.css's button (square, 44px tall, transitions) but as line, not a gold fill. */
 .projects__filter {
-  padding: 0.5em 1.15em;
-  border: 1px solid rgb(241 243 250 / 0.14);
-  border-radius: 999px;
-  background: rgb(16 19 34 / 0.7);
-  box-shadow: none;
-  color: color-mix(in srgb, var(--fg) 82%, var(--bg));
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  position: relative;
+  padding: 0.6em 1.3em;
+  border: 2px solid rgb(201 162 39 / 0.55);
+  background: transparent;
+  color: var(--champagne);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
-.projects__filter:hover { border-color: rgb(241 243 250 / 0.3); color: var(--fg); }
+.projects__filter:hover { border-color: var(--gold); transform: translateY(-2px); }
+
+/* Pressed: a full double rule and a gold diamond beneath, on the axis. */
 .projects__filter[aria-pressed="true"] {
-  border-color: var(--colors-palette-bloom-gold, #E8B98A);
-  background: var(--colors-palette-bloom-gold, #E8B98A);
-  color: var(--bg);
+  border: var(--rule) double var(--gold);
+  padding: calc(0.6em - 4px) calc(1.3em - 4px);
+  color: var(--gold);
+  background: rgb(14 26 36 / 0.9);
+}
+.projects__filter[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  transform: translateX(-50%) rotate(45deg);
 }
 .projects__filter:focus-visible {
-  outline: 2px solid var(--fg);
-  outline-offset: 3px;
+  outline: 2px solid var(--champagne);
+  outline-offset: 4px;
 }
 
-/* Announces the count; shown small so sighted users get the same feedback. */
 .projects__status {
-  margin: 0 0 clamp(24px, 3vw, 40px);
+  margin: 0.5rem 0 0;
+  max-width: none;
   color: var(--muted);
   font-size: 0.8125rem;
+  letter-spacing: 0.06em;
 }
 
-/* ---- wall ------------------------------------------------------------------------------- */
+/* ---- the wall -------------------------------------------------------------------------- */
 
+/* Centred wrapping row: 5 → 3 + 2, 3 → 3, 1 → 1 — always mirrored about the axis. */
 .projects__list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 2vw, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--gap) + 12px) var(--gap);
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -149,334 +291,258 @@
 
 .projects__item {
   display: flex;
+  flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
   max-width: none;
-  animation: projects-in 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both;
+  animation: projects-in 700ms var(--ease) both;
 }
-.projects__item:nth-child(2) { animation-delay: 60ms; }
+/* Mirrored timing: the centre rises first, then each pair. */
+.projects__item:nth-child(1),
 .projects__item:nth-child(3) { animation-delay: 120ms; }
-.projects__item:nth-child(4) { animation-delay: 180ms; }
+.projects__item:nth-child(4),
 .projects__item:nth-child(5) { animation-delay: 240ms; }
 
 @keyframes projects-in {
-  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
   to   { opacity: 1; transform: none; }
 }
 
-/* In the full wall the first project leads, two columns wide. */
-.projects__list[data-filter="all"] .projects__item:first-child { grid-column: span 2; }
-.projects__list[data-filter="all"] .projects__item:first-child .projects__media { aspect-ratio: 16 / 9.6; }
-
-/* Builds on theme.css's article: --surface, --radius and the deep shadow stay; the line is
-   softened to a whisper so the card has almost no hard edge. */
+/* Builds on theme.css's article: the panel carries the frame; the article is just the column. */
 .projects__card {
   display: flex;
   flex-direction: column;
   width: 100%;
   padding: 0;
-  overflow: hidden;
-  background: rgb(16 19 34 / 0.9);
-  border-color: rgb(241 243 250 / 0.07);
+  background: none;
+  border: 0;
+  transition: transform var(--dur) var(--ease);
+}
+.projects__card:hover,
+.projects__card:focus-within { transform: translateY(-6px); }
+
+.projects__crown {
+  width: 100%;
+  height: auto;
+  margin-bottom: -2px;               /* sit the crown on the panel's top rule */
+}
+.projects .projects__crown-ground { fill: var(--ink); stroke: none; }
+.projects__card:hover .projects__fan,
+.projects__card:focus-within .projects__fan { stroke: var(--gold); }
+.projects .projects__fan { transition: stroke var(--dur) var(--ease); }
+
+.projects__panel {
+  --rule: 6px;
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px;
+  background: var(--midnight);
+  border: var(--rule) double var(--gold);
 }
 
-/* ---- image frame ------------------------------------------------------------------------ */
+/* ---- placeholder frame ----------------------------------------------------------------- */
 
+/* Stepped gold frame (5:4) with a line-art fan rising from the base on an emerald glow. */
 .projects__media {
   position: relative;
   margin: 0;
-  aspect-ratio: 4 / 3.4;
+  aspect-ratio: 5 / 4;
   overflow: hidden;
-  background: linear-gradient(180deg, #0B0D18 0%, #0A0C16 60%, var(--surface) 100%);
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 100%, rgb(11 94 81 / 0.35), transparent 75%),
+    var(--ink);
+  border: 1px solid rgb(201 162 39 / 0.7);
+  outline: 1px solid rgb(201 162 39 / 0.35);
+  outline-offset: 4px;
 }
-
-.projects__scene {
-  position: absolute;
-  inset: -6%;
-}
-
-/* Fade the frame into the card surface: no line between image and copy. */
-.projects__media::after {
+.projects__media::before {
   content: "";
   position: absolute;
-  inset: auto 0 0 0;
-  height: 34%;
-  background: linear-gradient(
-    180deg,
-    rgb(16 19 34 / 0) 0%,
-    rgb(16 19 34 / 0.55) 45%,
-    rgb(16 19 34 / 0.92) 80%,
-    rgb(16 19 34 / 1) 100%
+  inset: 8px;
+  border: 1px solid rgb(201 162 39 / 0.3);
+  clip-path: polygon(
+    0 12px, 12px 12px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 12px, 100% 12px,
+    100% calc(100% - 12px), calc(100% - 12px) calc(100% - 12px), calc(100% - 12px) 100%,
+    12px 100%, 12px calc(100% - 12px), 0 calc(100% - 12px)
   );
   pointer-events: none;
 }
 
+.projects__media-art {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 92%;
+  height: auto;
+  transform: translateX(-50%);
+}
+
 .projects__caption {
   position: absolute;
-  z-index: 1;
-  left: clamp(18px, 1.8vw, 26px);
-  right: clamp(18px, 1.8vw, 26px);
-  bottom: 10px;
+  top: 18px;
+  left: 0;
+  right: 0;
   overflow: hidden;
-  color: color-mix(in srgb, var(--muted) 92%, var(--fg));
+  padding-inline: 20px;
+  color: var(--champagne);
   font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.26em;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* Drifting lights — few per frame, slow, transform/opacity only. */
-.projects__glow--velvet,
-.projects__glow--g2,
-.projects__glow--key,
-.projects__glow--halo,
-.projects__glow--screen {
-  will-change: transform, opacity;
-}
-
-/* Sajawat Jewellery — gold glints over deep violet velvet. */
-.projects__glow--velvet {
-  --rgb: 124 77 255;
-  --a: 0.5;
-  left: -15%;
-  top: 10%;
-  width: 130%;
-  aspect-ratio: 1.6;
-  animation: projects-sway 18s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
-}
-.projects__glow--g1,
-.projects__glow--g2,
-.projects__glow--g3 {
-  --rgb: 232 185 138;
-  --a: 0.75;
-  aspect-ratio: 1;
-}
-.projects__glow--g1 { left: 26%; top: 22%; width: 14%; --a: 0.55; }
-.projects__glow--g2 { left: 46%; top: 30%; width: 22%;
-  animation: projects-glint 8s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate; }
-.projects__glow--g3 { left: 66%; top: 20%; width: 11%; --a: 0.5; }
-
-/* Nav Shristi — a warm portrait key light from the side, a violet rim behind. */
-.projects__glow--key {
-  --rgb: 232 185 138;
-  --a: 0.5;
-  left: 6%;
-  top: 0;
-  width: 70%;
-  aspect-ratio: 0.8;
-  animation: projects-sway 14s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
-}
-.projects__glow--rim {
-  --rgb: 124 77 255;
-  --a: 0.5;
-  right: -16%;
-  top: 14%;
-  width: 70%;
-  aspect-ratio: 0.9;
-}
-
-/* Ornate.Aura — an aura: a soft violet ring around a warm centre. */
-.projects__card--aura .projects__glow--halo,
-.projects__card--agent .projects__glow--halo {
-  left: 14%;
-  top: 2%;
-  width: 72%;
-  aspect-ratio: 1;
-  background: radial-gradient(
-    closest-side,
-    rgb(124 77 255 / 0.1) 0%,
-    rgb(124 77 255 / 0.16) 22%,
-    rgb(124 77 255 / 0.32) 42%,
-    rgb(124 77 255 / 0.42) 56%,
-    rgb(124 77 255 / 0.32) 68%,
-    rgb(124 77 255 / 0.16) 80%,
-    rgb(124 77 255 / 0.05) 91%,
-    rgb(124 77 255 / 0) 100%
-  );
-  animation: projects-breathe 11s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
-}
-.projects__glow--warm {
-  --rgb: 232 185 138;
-  --a: 0.4;
-  left: 30%;
-  top: 18%;
-  width: 40%;
-  aspect-ratio: 1;
-}
-
-/* Selected Website Projects — the glow of a screen turned in 3D space. */
-.projects__glow--screen {
-  --rgb: 124 77 255;
-  --a: 0.68;
-  left: 24%;
-  top: 6%;
-  width: 66%;
-  aspect-ratio: 1.1;
-  border-radius: 38%;
-  transform: perspective(500px) rotateY(-30deg) rotateX(8deg);
-  animation: projects-screen 16s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
-}
-.projects__glow--glint {
-  --rgb: 232 185 138;
-  --a: 0.3;
-  left: 16%;
-  top: 14%;
-  width: 30%;
-  aspect-ratio: 0.45;
-  transform: rotate(-14deg);
-}
-.projects__glow--fill {
-  --rgb: 124 77 255;
-  --a: 0.3;
-  left: -28%;
-  bottom: 4%;
-  width: 90%;
-  aspect-ratio: 1.1;
-}
-
-/* AI & Automation — a halo around a warm core with connected nodes (the AI pillar's language). */
-.projects__glow--core {
-  --rgb: 232 185 138;
-  --a: 0.5;
-  left: 38%;
-  top: 22%;
-  width: 24%;
-  aspect-ratio: 1;
-}
-.projects__glow--n1,
-.projects__glow--n2 {
-  --rgb: 124 77 255;
-  --a: 0.7;
-  width: 15%;
-  aspect-ratio: 1;
-}
-.projects__glow--n1 { left: 6%; top: 50%; }
-.projects__glow--n2 { right: 8%; top: 44%; --rgb: 232 185 138; --a: 0.45; width: 11%; }
-
-@keyframes projects-sway {
-  0%   { transform: translate3d(0, 0, 0) scale(1);      opacity: 0.8; }
-  100% { transform: translate3d(4%, 3%, 0) scale(1.06); opacity: 1; }
-}
-@keyframes projects-glint {
-  0%   { transform: scale(0.8);  opacity: 0.45; }
-  100% { transform: scale(1.15); opacity: 1; }
-}
-@keyframes projects-breathe {
-  0%   { transform: scale(0.97); opacity: 0.85; }
-  100% { transform: scale(1.04); opacity: 1; }
-}
-@keyframes projects-screen {
-  0%   { transform: perspective(500px) rotateY(-30deg) rotateX(8deg); opacity: 0.85; }
-  100% { transform: perspective(500px) rotateY(-22deg) rotateX(5deg) translate3d(-3%, 2%, 0); opacity: 1; }
-}
-
-/* ---- copy ------------------------------------------------------------------------------- */
+/* ---- copy ------------------------------------------------------------------------------ */
 
 .projects__body {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 0.25rem clamp(18px, 1.8vw, 26px) clamp(22px, 2.2vw, 28px);
+  align-items: center;
+  padding: clamp(18px, 2.4svh, 26px) 6px 6px;
 }
 
 .projects__meta {
   display: flex;
-  align-items: baseline;
-  gap: 0.75em;
-  margin: 0 0 0.5rem;
+  align-items: center;
+  gap: 0.9em;
+  margin: 0 0 0.6rem;
+  max-width: none;
   font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  font-weight: 600;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
 }
-.projects__index { color: var(--muted); font-variant-numeric: tabular-nums; }
-.projects__pillar { color: var(--colors-palette-bloom-gold, #E8B98A); }
+.projects__index {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.projects__index::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 0.9em;
+  vertical-align: middle;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.projects__pillar { color: var(--champagne); }
 
 .projects__name {
-  margin: 0 0 0.375rem;
-  color: var(--fg);
+  margin: 0 0 0.4rem;
+  color: var(--champagne);
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 1.1rem + 0.8vw, 1.875rem);
-  font-weight: 300;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .projects__discipline {
-  margin: 0 0 1.25rem;
-  color: color-mix(in srgb, var(--fg) 78%, var(--bg));
+  margin: 0 0 1rem;
+  color: var(--fg);
   font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
-/* The four case-study headings as a quiet row of labels. */
+.projects__divider {
+  width: 140px;
+  height: auto;
+  margin: auto 0 1rem;               /* pushes the steps to the panel's foot: rows align */
+}
+
 .projects__steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 8px;
-  margin: auto 0 1rem;
+  justify-content: center;
+  gap: 0.35rem 0;
+  margin: 0 0 1.1rem;
   padding: 0;
   list-style: none;
 }
 .projects__steps li {
-  padding: 0.3em 0.75em;
-  border: 1px solid rgb(241 243 250 / 0.1);
-  border-radius: 999px;
+  max-width: none;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
-
-.projects__soon {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  margin: 0;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+.projects__steps li + li::before {
+  content: "◆";
+  margin-inline: 0.7em;
+  color: var(--gold);
+  font-size: 0.5rem;
+  vertical-align: 0.2em;
 }
-.projects__soon::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 10px 2px rgb(232 185 138 / 0.45);
+
+/* "Coming soon" as a small double-ruled stamp. */
+.projects__soon {
+  margin: 0;
+  padding: 0.45em 1.1em;
+  border: 4px double var(--gold);
+  color: var(--gold);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
 }
 
 .projects__empty {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   max-width: none;
-  padding: clamp(40px, 6vw, 72px) 0;
+  padding: clamp(40px, 8svh, 96px) 0;
+  border-block: var(--rule) double rgb(201 162 39 / 0.6);
   color: var(--muted);
   font-size: 1rem;
+  letter-spacing: 0.04em;
 }
-.projects__empty p { margin: 0; }
+.projects__empty p { margin: 0 auto; }
 
-/* ---- smaller screens -------------------------------------------------------------------- */
+/* ---- reveal (only when JS + motion allowed set data-reveal) ----------------------------- */
+
+.projects[data-reveal] .projects__head-fan,
+.projects[data-reveal] .projects__rule,
+.projects[data-reveal] .projects__format {
+  transition: transform 900ms var(--ease), opacity 900ms var(--ease);
+}
+.projects[data-reveal="pending"] .projects__head-fan,
+.projects[data-reveal="pending"] .projects__rule { opacity: 0; transform: scaleX(0.2); }
+.projects[data-reveal="pending"] .projects__format { opacity: 0; transform: scaleX(0.9); }
+.projects[data-reveal="pending"] .projects__item { animation-play-state: paused; }
+
+/* ---- tablets ---------------------------------------------------------------------------- */
 
 @media (max-width: 1024px) {
-  .projects__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 2 + 2 + 1, the last centred. */
+  .projects__item { flex-basis: calc((100% - var(--gap)) / 2); }
+  .projects__format { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .projects__format-step:nth-child(3) { border-left: 0; }
+  .projects__format-step:nth-child(n + 3) { border-top: 1px solid rgb(201 162 39 / 0.4); }
 }
+
+/* ---- phones ----------------------------------------------------------------------------- */
 
 @media (max-width: 640px) {
-  .projects__list { grid-template-columns: 1fr; }
-  .projects__list[data-filter="all"] .projects__item:first-child { grid-column: auto; }
-  .projects__list[data-filter="all"] .projects__item:first-child .projects__media,
-  .projects__media { aspect-ratio: 16 / 11; }
-  .projects__bloom--violet { width: 140%; left: -20%; aspect-ratio: 0.7; }
-  .projects__bloom--gold   { width: 90%; }
+  .projects { --gap: 20px; }
+  .projects__item { flex-basis: 100%; }
+  .projects__format-note { font-size: 0.8125rem; }
+  .projects__format-title { letter-spacing: 0.14em; margin-right: -0.14em; }
+  .projects__filter { padding-inline: 1em; letter-spacing: 0.18em; }
+  .projects__filter[aria-pressed="true"] { padding-inline: calc(1em - 4px); }
+  .projects__steps li { letter-spacing: 0.12em; }
 }
 
-/* ---- reduced motion: everything holds still (base.css's 0.01ms duration would flicker an
-   infinite animation, so stop it outright). -------------------------------------------- */
+/* ---- reduced motion: everything holds still -------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .projects__bloom,
-  .projects__glow,
-  .projects__item {
-    animation: none !important;
-    will-change: auto !important;
-  }
+  .projects__item { animation: none !important; }
+  .projects__card:hover,
+  .projects__card:focus-within,
+  .projects__filter:hover { transform: none; }
 }
