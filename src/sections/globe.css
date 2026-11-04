@@ -11,30 +11,32 @@
   max-width: 100%;
   aspect-ratio: 1;
   margin-inline: auto;
-  isolation: auto; /* let the canvas blend with the page's aurora, not a private layer */
+  isolation: auto; /* let the canvas blend with the page's light, not a private layer */
   pointer-events: none;
   user-select: none;
 }
 
-/* ---- the halo: one enormous, soft violet field with a low peach-gold warmth ----------- */
+/* ---- the halo: a soft champagne field with a low gold warmth (glow only, never a flat fill) */
 .globe__halo {
+  --halo-gold: var(--colors-palette-gold, #C9A227);
+  --halo-champagne: var(--colors-palette-champagne, #E8D8A6);
   position: absolute;
   inset: 0; /* stays inside the box: no overflow at 360px; it is transparent at the edge */
   display: block;
   border-radius: 50%;
   background:
     radial-gradient(closest-side at 50% 50%,
-      rgb(124 77 255 / 0.34) 0%,
-      rgb(124 77 255 / 0.30) 40%,
-      rgb(124 77 255 / 0.18) 62%,
-      rgb(124 77 255 / 0.08) 78%,
-      rgb(124 77 255 / 0.02) 92%,
-      rgb(124 77 255 / 0) 100%),
+      color-mix(in srgb, var(--halo-champagne) 18%, transparent) 0%,
+      color-mix(in srgb, var(--halo-champagne) 15%, transparent) 40%,
+      color-mix(in srgb, var(--halo-gold) 10%, transparent) 62%,
+      color-mix(in srgb, var(--halo-gold) 5%, transparent) 78%,
+      color-mix(in srgb, var(--halo-gold) 1.5%, transparent) 92%,
+      transparent 100%),
     radial-gradient(closest-side at 64% 74%,
-      rgb(232 185 138 / 0.10) 0%,
-      rgb(232 185 138 / 0.06) 35%,
-      rgb(232 185 138 / 0.02) 70%,
-      rgb(232 185 138 / 0) 100%);
+      color-mix(in srgb, var(--halo-gold) 10%, transparent) 0%,
+      color-mix(in srgb, var(--halo-gold) 6%, transparent) 35%,
+      color-mix(in srgb, var(--halo-gold) 2%, transparent) 70%,
+      transparent 100%);
   will-change: transform, opacity;
   animation: globe-breathe 18s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
 }
@@ -47,7 +49,7 @@
   inset: 16.6%;
   display: block;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--bg, #080A12) 96%, rgb(8 10 18 / 0) 100%);
+  background: radial-gradient(closest-side, var(--bg, #0A0F14) 96%, transparent 100%);
 }
 
 /* ---- WebGL planet ---------------------------------------------------------------------- */
@@ -75,13 +77,18 @@
   border-radius: 50%;
   background:
     /* night-side city warmth */
-    radial-gradient(38% 30% at 70% 66%, rgb(232 185 138 / 0.16) 0%, rgb(232 185 138 / 0) 100%),
-    /* sunlit hemisphere, upper left */
-    radial-gradient(85% 85% at 28% 30%, #2a2f4a 0%, #171a2e 38%, #0c0e1a 64%, #080A12 100%);
+    radial-gradient(38% 30% at 70% 66%, color-mix(in srgb, var(--colors-palette-gold, #C9A227) 18%, transparent) 0%, transparent 100%),
+    /* sunlit hemisphere, upper left: emerald land light over midnight oceans */
+    radial-gradient(85% 85% at 28% 30%,
+      color-mix(in srgb, var(--colors-palette-emerald, #0B5E51) 55%, var(--colors-palette-midnight, #0E1A24)) 0%,
+      var(--colors-palette-midnight, #0E1A24) 38%,
+      color-mix(in srgb, var(--colors-palette-midnight, #0E1A24) 50%, var(--colors-palette-ink, #0A0F14)) 64%,
+      var(--colors-palette-ink, #0A0F14) 100%);
+  /* the gilded atmosphere rim */
   box-shadow:
-    0 0 6px 1px rgb(124 77 255 / 0.55),
-    0 0 48px 10px rgb(124 77 255 / 0.28),
-    0 0 140px 40px rgb(124 77 255 / 0.14);
+    0 0 6px 1px color-mix(in srgb, var(--colors-palette-champagne, #E8D8A6) 55%, transparent),
+    0 0 48px 10px color-mix(in srgb, var(--colors-palette-gold, #C9A227) 24%, transparent),
+    0 0 140px 40px color-mix(in srgb, var(--colors-palette-gold, #C9A227) 10%, transparent);
 }
 .globe--fallback .globe__fallback { display: block; }
 .globe--fallback .globe__shade { display: none; }

@@ -3,8 +3,9 @@
 //
 //   - procedural continents (value-noise fbm on the unit sphere, so no seams or poles)
 //   - ocean specular glint from the sun
-//   - night-side city lights in peach-gold (bright enough to feed the bloom pass)
-//   - a violet Rayleigh-style rim, integrated by marching the atmosphere shell
+//   - night-side city lights in gold (bright enough to feed the bloom pass)
+//   - a gold/champagne Rayleigh-style rim, integrated by marching the atmosphere shell
+//   - Art Deco palette only: midnight oceans, emerald land, gold light — no violet
 //   - soft terminator and a thin, slowly drifting cloud layer
 //
 // The ground outside the planet is pure black: the canvas is composited with
@@ -23,8 +24,11 @@ uniform float u_ldr;      // 1.0 when the target cannot hold HDR values
 const float R_PLANET = 1.0;
 const float R_ATMOS  = 1.085;
 const float H_SCALE  = 0.022;            // atmosphere scale height (in planet radii)
-const vec3  VIOLET   = vec3(0.486, 0.302, 1.0);   // --colors-palette-bloom-violet #7C4DFF
-const vec3  GOLD     = vec3(0.910, 0.725, 0.541); // --colors-palette-bloom-gold   #E8B98A
+const vec3  GOLD      = vec3(0.788, 0.635, 0.153); // --colors-palette-gold      #C9A227
+const vec3  CHAMPAGNE = vec3(0.910, 0.847, 0.651); // --colors-palette-champagne #E8D8A6
+const vec3  EMERALD   = vec3(0.043, 0.369, 0.318); // --colors-palette-emerald   #0B5E51
+const vec3  MIDNIGHT  = vec3(0.055, 0.102, 0.141); // --colors-palette-midnight  #0E1A24
+const vec3  CREAM     = vec3(0.953, 0.929, 0.875); // --colors-palette-cream     #F3EDDF
 
 // ---- noise ---------------------------------------------------------------------------
 float hash(vec3 p) {
@@ -87,9 +91,9 @@ vec4 atmosphere(vec3 ro, vec3 rd, float t0, float t1) {
     float sunlit = smoothstep(-0.22, 0.30, dot(p / r, u_sun));
     light += dens * dt * sunlit * exp(-depth * 2.2);
   }
-  // Short wavelengths scatter more: violet core, a touch bluer.
-  vec3 tint = mix(VIOLET, vec3(0.42, 0.48, 1.0), 0.25);
-  vec3 col = light * phase * tint * 3.0;
+  // Gilded rim: a gold core warming out to champagne (scaled for gold's higher luminance).
+  vec3 tint = mix(GOLD, CHAMPAGNE, 0.35);
+  vec3 col = light * phase * tint * 2.2;
   return vec4(col, exp(-depth * 2.6));
 }
 
@@ -123,37 +127,37 @@ void main() {
       float lat = abs(q.y);
 
       // surface albedo — deep, desaturated, so the light does the work
-      vec3 ocean = mix(vec3(0.010, 0.014, 0.040), vec3(0.020, 0.040, 0.085), smoothstep(-0.18, 0.0, h));
-      vec3 ground = mix(vec3(0.060, 0.055, 0.050), vec3(0.120, 0.095, 0.075), smoothstep(0.02, 0.22, h));
-      ground = mix(ground, vec3(0.040, 0.060, 0.045), 0.5 * smoothstep(0.35, 0.0, lat) * (1.0 - smoothstep(0.04, 0.14, h)));
+      vec3 ocean = mix(MIDNIGHT * 0.18, MIDNIGHT * 0.55, smoothstep(-0.18, 0.0, h));
+      vec3 ground = mix(EMERALD * 0.16, mix(EMERALD, CHAMPAGNE, 0.25) * 0.30, smoothstep(0.02, 0.22, h));
+      ground = mix(ground, EMERALD * 0.20, 0.5 * smoothstep(0.35, 0.0, lat) * (1.0 - smoothstep(0.04, 0.14, h)));
       float ice = smoothstep(0.80, 0.90, lat + 0.06 * fbm(q * 8.0));
-      vec3 albedo = mix(mix(ocean, ground, land), vec3(0.55, 0.58, 0.66), ice);
+      vec3 albedo = mix(mix(ocean, ground, land), CHAMPAGNE * 0.62, ice);
 
-      vec3 sunCol = vec3(1.0, 0.96, 0.92) * 1.9;
+      vec3 sunCol = mix(CREAM, CHAMPAGNE, 0.3) * 1.9;
       vec3 c = albedo * sunCol * max(ndl, 0.0) * day;
 
       // ocean glint (Blinn-Phong, broadened towards the limb)
       vec3 hv = normalize(u_sun - rd);
       float glint = pow(max(dot(n, hv), 0.0), 90.0) * 2.2 + pow(max(dot(n, hv), 0.0), 12.0) * 0.06;
-      c += vec3(1.0, 0.93, 0.85) * glint * (1.0 - land) * (1.0 - ice) * day;
+      c += mix(CREAM, CHAMPAGNE, 0.5) * glint * (1.0 - land) * (1.0 - ice) * day;
 
-      // clouds: a thin drifting layer, lit by day, faintly violet at night
+      // clouds: a thin drifting layer, lit by day, faintly gold at night
       float ca = u_cloud;
       vec3 cq = vec3(q.x * cos(ca) - q.z * sin(ca), q.y, q.x * sin(ca) + q.z * cos(ca));
       float cloud = smoothstep(0.56, 0.78, fbm(cq * 3.2 + vec3(0.0, 2.0, 0.0)));
-      c = mix(c, vec3(0.80, 0.82, 0.90) * 1.5 * max(ndl, 0.0) * day, cloud * 0.5);
-      c += VIOLET * cloud * 0.012 * night;
+      c = mix(c, CREAM * 0.85 * 1.5 * max(ndl, 0.0) * day, cloud * 0.5);
+      c += GOLD * cloud * 0.012 * night;
 
       // night-side city lights: clustered on low, temperate land, threaded along "roads"
       float clusters = smoothstep(0.50, 0.78, fbm(q * 9.0 + 3.0));
       float sparks = pow(noise(q * 120.0), 5.0) * 4.0 + pow(noise(q * 46.0), 3.0) * 0.8;
       float habitable = land * (1.0 - ice) * smoothstep(0.30, 0.04, h) * smoothstep(0.78, 0.45, lat);
       float cities = clusters * sparks * habitable * (1.0 - cloud * 0.7);
-      vec3 cityCol = mix(GOLD, vec3(0.788, 0.573, 0.369), 0.45); // toward --bloom-gold-deep, stays gold through ACES
+      vec3 cityCol = mix(GOLD, CHAMPAGNE, 0.30); // gold, lifted a touch so it stays gold (not orange) through ACES
       c += cityCol * cities * night * mix(1.2, 2.6, 1.0 - u_ldr);
 
       // the atmosphere itself scatters a little over the disc
-      c += VIOLET * 0.03 * pow(1.0 - view, 3.0) * day;
+      c += CHAMPAGNE * 0.022 * pow(1.0 - view, 3.0) * day;
 
       vec4 atm = atmosphere(ro, rd, max(ta.x, 0.0), tEnd);
       trans = atm.a;

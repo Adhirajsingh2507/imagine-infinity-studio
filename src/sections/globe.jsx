@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { createGlobeRenderer } from "../lib/globe/renderer.js";
 import "./globe.css";
 
-// The home hero's centrepiece: a spinning, ray-marched planet lit by the same violet and
-// peach-gold light as the rest of the site. Purely decorative (aria-hidden); the hero owns the
+// The home hero's centrepiece: a spinning, ray-marched planet tinted to the Art Deco palette —
+// midnight oceans, emerald land, gold city lights and a gold/champagne atmosphere rim. Purely decorative (aria-hidden); the hero owns the
 // words. The canvas is screen-blended, so its black ground disappears and only the light shows.
 //
 // Loop rules: DPR capped at 2, planet pass at reduced scale on small screens, paused when
