@@ -1,163 +1,438 @@
-/* Services hero — aurora light to the right of one quiet, left-set column of copy.
-   Blooms are static radial gradients (no filter: blur) that reach full transparency inside
-   their own box, so no edge or shape is ever visible. Both sit right of the copy column, so the
-   text only crosses their faint outer falloff. They drift on transform/opacity only
-   (GPU-composited), slowly, loop seamlessly (`alternate`) and stop under reduced motion. */
+/* Services hero — "Four pillars. One connected studio." Art Deco × orbita.
+   Mirrored about the vertical axis and filling the first screen under the nav: a fan crest,
+   tracked "Services" label and the poster headline sit at the centre between two stepped
+   setbacks; below, four stepped pillar plates stand on the floor of the frame with a gold
+   sunrise fanning up behind them. A faint mirrored star field and orbit sit behind it all,
+   inside a double rule with stepped corners and keystones.
+   Gold is line, type and ornament only — plates are ink, never a gold fill.
+   Motion: stately (opacity/transform) on load; nothing moves under prefers-reduced-motion. */
 
 .services-hero {
+  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
+  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
+  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
+  --midnight: var(--colors-palette-midnight);
+  --ease: var(--motion-easing);
+
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: grid;
-  align-items: center;
-  min-height: min(calc(100svh - 88px), 880px);
-  padding-block: var(--space-s) var(--space-m);
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: clamp(24px, 5svh, 64px);
+  min-height: calc(100svh - 84px);     /* the nav is 84px: fill the rest of the frame */
+  padding:
+    calc(var(--inset) + var(--step) + clamp(12px, 3svh, 40px))
+    calc(var(--inset) + var(--step) + clamp(0px, 2vw, 32px))
+    calc(var(--inset) + var(--step) + clamp(12px, 3svh, 36px));
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(ellipse 50% 46% at 50% 40%, rgb(14 26 36 / 0.95), transparent 78%),
+    radial-gradient(ellipse 62% 34% at 50% 100%, rgb(11 94 81 / 0.18), transparent 72%);
+  text-align: center;
 }
 
-/* ---- light ---------------------------------------------------------------------------- */
+/* ---- backdrop: stars, orbit, sunrise, setbacks ---------------------------------------- */
 
-.services-hero__light {
+.services-hero__backdrop {
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* Blooms spill freely above/below; sideways each is transparent at its own edge, so this
-     clip never draws a visible line. */
-  overflow-x: clip;
-  overflow-y: visible;
   pointer-events: none;
 }
 
-.services-hero__bloom {
+.services-hero__stars { position: absolute; inset: 0; }
+.services-hero__stars span {
   position: absolute;
   display: block;
-  border-radius: 50%;
-  will-change: transform, opacity;
-  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 33%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 50%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.17)) 67%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.06)) 83%,
-    rgb(var(--bloom-rgb) / 0) 100%
-  );
-  animation: services-hero-drift-a 30s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+  background: var(--champagne);
+  transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds: square corners */
 }
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): the vast field, upper right. */
-.services-hero__bloom--violet {
-  --bloom-rgb: 124 77 255;
-  --bloom-a: 0.40;
-  width: min(68%, 880px);
-  aspect-ratio: 1.15;
-  top: -24%;
-  right: -4%;
+.services-hero__orbit {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: min(124vw, 168svh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke: var(--champagne);
+  overflow: visible;
+}
+.services-hero__orbit ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.12; }
+.services-hero__orbit .services-hero__target {
+  vector-effect: non-scaling-stroke;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  opacity: 0.5;
 }
 
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): lower, warmer, fainter. */
-.services-hero__bloom--gold {
-  --bloom-rgb: 232 185 138;
-  --bloom-a: 0.22;
-  width: min(52%, 680px);
-  aspect-ratio: 1.3;
-  bottom: -20%;
-  right: 14%;
-  animation-name: services-hero-drift-b;
-  animation-duration: 38s;
+/* Sunrise: rays from the bottom centre, rising behind the pillar plates. */
+.services-hero__sunrise {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--inset) + var(--rule));
+  width: max(1800px, 170vw);
+  height: auto;
+  aspect-ratio: 2;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  fill: none;
+  stroke: var(--gold);
+  overflow: visible;
+}
+.services-hero__sunrise line { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.2; }
+.services-hero__sunrise .services-hero__ray--short { opacity: 0.11; }
+.services-hero__sunrise .services-hero__sun { vector-effect: non-scaling-stroke; stroke-width: 1.5; opacity: 0.45; }
+.services-hero__sunrise .services-hero__sun--outer { stroke: var(--champagne); stroke-width: 1; opacity: 0.25; }
+
+/* Stepped setbacks either side of the headline; the right one is the left mirrored. */
+.services-hero__setback {
+  position: absolute;
+  top: 12%;
+  height: min(54%, 440px);
+  width: auto;
+  aspect-ratio: 80 / 360;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  opacity: 0.6;
+  overflow: visible;
+}
+.services-hero__setback path { vector-effect: non-scaling-stroke; }
+.services-hero__setback .services-hero__setback-inner { stroke: var(--champagne); stroke-width: 1; opacity: 0.55; }
+.services-hero__setback--left  { left: clamp(48px, 7vw, 128px); }
+.services-hero__setback--right { right: clamp(48px, 7vw, 128px); transform: scaleX(-1); }
+
+/* ---- frame: double rule, stepped corners, keystones ----------------------------------- */
+
+.services-hero__frame {
+  position: absolute;
+  inset: var(--inset);
+  border: var(--rule) double var(--gold);
+  pointer-events: none;
 }
 
-@keyframes services-hero-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1);       opacity: 0.85; }
-  100% { transform: translate3d(-5%, 6%, 0) scale(1.08); opacity: 1; }
+/* Each corner is notched inward by one step: an ink square over the frame corner whose two
+   inner edges carry the same double rule, with a small gold jewel in the notch. */
+.services-hero__corner {
+  position: absolute;
+  width: calc(var(--step) + var(--rule));
+  height: calc(var(--step) + var(--rule));
+  background: var(--ink);
+  border: 0 double var(--gold);
+}
+.services-hero__corner::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.services-hero__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.services-hero__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.services-hero__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.services-hero__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.services-hero__corner--tl::after, .services-hero__corner--bl::after { left: 35%; }
+.services-hero__corner--tr::after, .services-hero__corner--br::after { right: 35%; }
+.services-hero__corner--tl::after, .services-hero__corner--tr::after { top: 35%; }
+.services-hero__corner--bl::after, .services-hero__corner--br::after { bottom: 35%; }
+
+.services-hero__keystone {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.services-hero__keystone--top { top: calc(-0.5 * var(--rule)); }
+.services-hero__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
+
+/* ---- head: crest · label · headline · chevrons · copy -------------------------------- */
+
+.services-hero__head {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.4svh, 28px);
+  width: min(100%, 64rem);
 }
 
-@keyframes services-hero-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04);    opacity: 1; }
-  100% { transform: translate3d(6%, -5%, 0) scale(0.96); opacity: 0.8; }
+.services-hero__crest { display: flex; justify-content: center; }
+.services-hero__fan {
+  display: block;
+  width: clamp(64px, min(6.4vw, 10svh), 116px);
+  height: auto;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  overflow: visible;
 }
+.services-hero__fan .services-hero__fan-core { fill: var(--gold); stroke: none; }
 
-/* ---- copy ----------------------------------------------------------------------------- */
-
-.services-hero__copy {
-  position: relative;
-  max-width: 42rem;
-}
-
+/* Label: wide-tracked gold caps (≈ 7:1 on midnight) between two mirrored double rules that
+   end in diamonds. The trailing tracking is cancelled so the word sits on the axis. */
 .services-hero__eyebrow {
-  margin: 0 0 1.5rem;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.28em;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 26rem);
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.78rem, 0.72rem + 0.25vw, 0.9rem);
+  letter-spacing: 0.42em;
   text-transform: uppercase;
 }
-
-/* Thin serif (--font-display via brand.css); one line per sentence, as on the mockup. */
-.services-hero__title {
-  margin: 0 0 2rem;
-  color: var(--fg);
-  font-size: clamp(2.5rem, 1.5rem + 4.4vw, 5rem);
-  line-height: 1.04;
-}
-
-.services-hero__line {
+.services-hero__eyebrow-text { margin-right: -0.42em; }
+.services-hero__eyebrow-rule {
+  position: relative;
   display: block;
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
+}
+.services-hero__eyebrow-rule::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+}
+.services-hero__eyebrow-rule:first-child::before { left: 0; transform: translate(-50%, -50%) rotate(45deg); }
+.services-hero__eyebrow-rule:last-child::before { right: 0; transform: translate(50%, -50%) rotate(45deg); }
+.services-hero__eyebrow-rule:first-child { transform-origin: 100% 50%; }
+.services-hero__eyebrow-rule:last-child { transform-origin: 0 50%; }
+
+/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Each line
+   carries a gilt gradient from champagne and gold only (both ≥ 7:1 on midnight/ink); solid
+   champagne is the fallback where background-clip: text is unsupported. */
+.services-hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.75rem, min(8.6vw, 12.5svh), 9rem);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--champagne);
+  text-wrap: balance;
+}
+.services-hero__line { display: block; color: var(--champagne); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .services-hero__line {
+    background-image: linear-gradient(180deg, var(--champagne) 0%, var(--gold) 58%, var(--champagne) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
+/* Chevron rule: a short double rule broken by a downward gold chevron. */
+.services-hero__chevrons {
+  position: relative;
+  display: block;
+  width: clamp(120px, 20%, 200px);
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
+  opacity: 0.85;
+}
+.services-hero__chevrons::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--midnight);
+  border: 2px solid var(--gold);
+  border-width: 2px 2px 0 0;
+  outline: 4px solid var(--midnight);
+  transform: translate(-50%, -75%) rotate(135deg);
+}
+
+/* Statement and lede: cream (≥ 14:1) and champagne-grey --muted (≥ 7:1) on midnight. */
 .services-hero__statement {
-  margin: 0 0 1rem;
+  margin: 0;
   max-width: 30ch;
-  color: var(--fg);
-  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
   line-height: 1.45;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.services-hero__lede {
+  margin: 0;
+  max-width: 44ch;
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(0.98rem, 0.92rem + 0.3vw, 1.125rem);
+  line-height: 1.7;
+  color: var(--muted);
   text-wrap: balance;
 }
 
-.services-hero__lede {
+/* ---- pillars: four stepped plates on the floor of the frame -------------------------- */
+
+.services-hero__pillars { width: min(100%, 60rem); }
+.services-hero__pillars ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(10px, 1.6vw, 22px);
   margin: 0;
-  max-width: 34rem;
-  /* Lighter than --muted so it holds ≥ 4.5:1 even over the brightest light it can cross. */
-  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  padding: 0;
+  list-style: none;
+}
+.services-hero__pillars li { display: flex; }
+
+/* Each plate: an ink block with a double gold rule and a stepped crown — two ink tiers on
+   its top edge, each carrying the same double rule (a small ziggurat). */
+.services-hero__pillar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  margin-top: 24px;                    /* room for the stepped crown */
+  padding: 14px 10px 12px;
+  background: var(--ink);
+  border: var(--rule) double var(--gold);
+  border-radius: 0;
+  color: var(--champagne);
+  text-decoration: none;
+  transition: background-color 400ms var(--ease), color 400ms var(--ease), transform 400ms var(--ease);
+}
+.services-hero__pillar::before,
+.services-hero__pillar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  background: var(--ink);
+  border: var(--rule) double var(--gold);
+  border-bottom: 0;
+  transform: translateX(-50%);
+  transition: background-color 400ms var(--ease);
+}
+.services-hero__pillar::before { bottom: 100%; width: 64%; height: 12px; }
+.services-hero__pillar::after  { bottom: calc(100% + 12px); width: 32%; height: 12px; }
+
+.services-hero__pillar-n {
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  margin-right: -0.12em;
+}
+.services-hero__pillar-name {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.7rem, 0.64rem + 0.22vw, 0.82rem);
+  line-height: 1.3;
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
+  text-transform: uppercase;
 }
 
-/* Copy settles in once, on load — transform/opacity, the guide's duration and easing. */
+.services-hero__pillar:hover { transform: translateY(-4px); background: var(--midnight); color: var(--fg); }
+.services-hero__pillar:hover::before,
+.services-hero__pillar:hover::after { background: var(--midnight); }
+.services-hero__pillar:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 6px;
+}
+
+/* ---- motion: stately, once on load -----------------------------------------------------
+   Armed by JS only when motion is allowed, so nothing hides without it. Frame and setbacks
+   fade, the crest drops, rules draw out from the centre, the headline rises line by line,
+   the sunrise opens and the plates rise last, mirrored pairs together. */
+
 @media (prefers-reduced-motion: no-preference) {
-  .services-hero__copy > * {
-    animation: services-hero-rise 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both;
-  }
-  .services-hero__copy > :nth-child(2) { animation-delay: 80ms; }
-  .services-hero__copy > :nth-child(3) { animation-delay: 160ms; }
-  .services-hero__copy > :nth-child(4) { animation-delay: 220ms; }
+  .services-hero--armed .services-hero__frame,
+  .services-hero--armed .services-hero__setback,
+  .services-hero--armed .services-hero__sunrise,
+  .services-hero--armed .services-hero__fan,
+  .services-hero--armed .services-hero__eyebrow-text,
+  .services-hero--armed .services-hero__line,
+  .services-hero--armed .services-hero__statement,
+  .services-hero--armed .services-hero__lede,
+  .services-hero--armed .services-hero__pillars li { opacity: 0; }
+  .services-hero--armed .services-hero__eyebrow-rule,
+  .services-hero--armed .services-hero__chevrons { transform: scaleX(0); }
+
+  .services-hero--in .services-hero__frame    { animation: services-hero-fade 1200ms var(--ease) both; }
+  .services-hero--in .services-hero__setback  { animation: services-hero-setback 1400ms var(--ease) 200ms both; }
+  .services-hero--in .services-hero__fan      { animation: services-hero-drop 1000ms var(--ease) 150ms both; }
+  .services-hero--in .services-hero__eyebrow-rule { animation: services-hero-draw 900ms var(--ease) 350ms both; }
+  .services-hero--in .services-hero__eyebrow-text { animation: services-hero-fade 900ms var(--ease) 450ms both; }
+  .services-hero--in .services-hero__line     { animation: services-hero-rise 1100ms var(--ease) both; }
+  .services-hero--in .services-hero__line:nth-child(1) { animation-delay: 550ms; }
+  .services-hero--in .services-hero__line:nth-child(2) { animation-delay: 700ms; }
+  .services-hero--in .services-hero__chevrons { animation: services-hero-draw 1000ms var(--ease) 850ms both; }
+  .services-hero--in .services-hero__statement { animation: services-hero-fade 1000ms var(--ease) 950ms both; }
+  .services-hero--in .services-hero__lede     { animation: services-hero-fade 1000ms var(--ease) 1050ms both; }
+  .services-hero--in .services-hero__sunrise  { animation: services-hero-dawn 1800ms var(--ease) 900ms both; }
+  .services-hero--in .services-hero__pillars li { animation: services-hero-rise 1000ms var(--ease) both; }
+  .services-hero--in .services-hero__pillars li:nth-child(2),
+  .services-hero--in .services-hero__pillars li:nth-child(3) { animation-delay: 1150ms; }
+  .services-hero--in .services-hero__pillars li:nth-child(1),
+  .services-hero--in .services-hero__pillars li:nth-child(4) { animation-delay: 1300ms; }
 }
 
-@keyframes services-hero-rise {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to   { opacity: 1; transform: none; }
+@keyframes services-hero-fade    { from { opacity: 0; } to { opacity: 1; } }
+@keyframes services-hero-rise    { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
+@keyframes services-hero-drop    { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes services-hero-draw    { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes services-hero-dawn    { from { opacity: 0; transform: translateX(-50%) scale(0.9); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes services-hero-setback { from { opacity: 0; } to { opacity: 0.6; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .services-hero__pillar,
+  .services-hero__pillar::before,
+  .services-hero__pillar::after { transition: none; }
+  .services-hero__pillar:hover { transform: none; }
 }
 
-/* ---- small screens -------------------------------------------------------------------- */
+/* ---- narrower laptops / tablets: setbacks give way to the headline --------------------- */
+
+@media (max-width: 1000px) {
+  .services-hero__setback { display: none; }
+}
+
+/* ---- phones (9:16): plates in a mirrored 2 × 2 -------------------------------------- */
 
 @media (max-width: 720px) {
   .services-hero {
-    align-items: end;
-    min-height: min(calc(100svh - 72px), 760px);
-    padding-block: var(--space-s) 64px;
+    min-height: calc(100svh - 84px);
+    padding-inline: calc(var(--inset) + 14px);
+    padding-block: calc(var(--inset) + var(--step) + 16px);
   }
-  /* Light sits above the copy and has faded out before it reaches the text. */
-  .services-hero__bloom--violet { width: 110%; aspect-ratio: 0.85; top: -16%; right: -10%; }
-  .services-hero__bloom--gold   { width: 90%; aspect-ratio: 0.95; bottom: auto; top: 18%; right: -6%; }
+  .services-hero__title { font-size: clamp(2.5rem, 12.5vw, 4.75rem); }
+  .services-hero__pillars ul { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+  .services-hero__eyebrow { letter-spacing: 0.34em; gap: 12px; }
+  .services-hero__eyebrow-text { margin-right: -0.34em; }
 }
 
-/* ---- reduced motion: light holds still (base.css's 0.01ms duration would flicker an
-   infinite animation, so stop it outright). ------------------------------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .services-hero__bloom,
-  .services-hero__copy > * {
-    animation: none !important;
-  }
-  .services-hero__bloom { will-change: auto; }
+@media (max-width: 400px) {
+  .services-hero__pillar-name { letter-spacing: 0.16em; margin-right: -0.16em; }
 }
