@@ -1,156 +1,313 @@
-/* About hero — aurora light behind a single quiet column of copy.
-   Blooms are static radial gradients (no filter: blur) that fade to fully transparent at their
-   own edges, so the element box is never visible and nothing reads as a shape. They drift on
-   transform/opacity only, slowly, and stop under prefers-reduced-motion. */
+/* About hero — Art Deco × orbita. A full-frame, strictly mirrored composition: double-ruled
+   frame with stepped corners and chevron keystones, a fan crowning a tall stack of poster
+   capitals, a double-rule divider drawn out from a central diamond, two mirrored text columns
+   about a double-rule spine, and behind it all thin orbit rings, a sunburst rising from the
+   bottom edge and a mirrored star field. Gold is line, type and ornament only.
+   Motion: stately (opacity/transform), ornament drawing out from the centre; off under
+   prefers-reduced-motion. */
 
 .about-hero {
+  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
+  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
+  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ease: var(--motion-easing);
+
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: grid;
-  align-items: center;
-  min-height: min(calc(100svh - 88px), 920px);
-  padding-block: var(--space-s) var(--space-m);
+  place-items: center;
+  /* Fill the frame below the sticky nav (84px laptop / 72px phone). */
+  min-height: calc(100svh - 84px);
+  padding: calc(var(--inset) + var(--step) + clamp(8px, 2svh, 40px)) calc(var(--inset) + var(--step));
+  background-color: var(--colors-palette-ink);
+  background-image:
+    radial-gradient(ellipse 60% 48% at 50% 0%, rgb(124 77 255 / 0.12), transparent 70%),
+    radial-gradient(ellipse 58% 46% at 50% 100%, rgb(11 94 81 / 0.38), transparent 72%);
 }
 
-/* ---- light ---------------------------------------------------------------------------- */
+/* ---- backdrop: stars, orbits, sunburst ----------------------------------------------- */
 
-.about-hero__light {
+.about-hero__backdrop {
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* Blooms spill freely above/below the section; horizontally they stay inside it (and are
-     fully transparent at their own edges), so this clip can never draw a visible line. */
-  overflow-x: clip;
-  overflow-y: visible;
   pointer-events: none;
 }
 
-.about-hero__bloom {
+.about-hero__stars { position: absolute; inset: 0; }
+.about-hero__stars span {
   position: absolute;
   display: block;
-  border-radius: 50%;
-  will-change: transform, opacity;
-  /* Eased falloff with many stops: avoids banding on the dark ground. Fully transparent at
-     the ellipse edge (closest-side), well inside the element box. */
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.82)) 18%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.56)) 36%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.32)) 54%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.14)) 72%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.04)) 88%,
-    rgb(var(--bloom-rgb) / 0) 100%
-  );
-  animation: about-hero-drift-a 26s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+  background: var(--champagne);
+  transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds: square corners, centred */
 }
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): the large, upper-right field, kept off the
-   copy column so body text never sits on the brightest light. */
-.about-hero__bloom--violet {
-  --bloom-rgb: 124 77 255;
-  --bloom-a: 0.42;
-  width: min(70%, 900px);
-  aspect-ratio: 1.2;
-  top: -22%;
-  right: 4%;
+.about-hero__orbits {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(118vw, 150svh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke: var(--champagne);
+  overflow: visible;
+}
+.about-hero__orbits ellipse,
+.about-hero__orbits circle {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  opacity: 0.22;
+}
+.about-hero__orbits .about-hero__orbit-faint { opacity: 0.1; }
+.about-hero__orbits .about-hero__orbit-ticks {
+  vector-effect: none;
+  stroke: var(--gold);
+  stroke-width: 7;
+  stroke-dasharray: 1.5 22;
+  opacity: 0.35;
+}
+.about-hero__orbit-spin { transform-origin: 0 0; transform-box: view-box; }
+
+.about-hero__sunburst {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(100%, 125svh);
+  transform: translateX(-50%);
+  fill: none;
+  stroke: var(--gold);
+  overflow: visible;
+}
+.about-hero__sunburst line,
+.about-hero__sunburst path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  opacity: 0.3;
+}
+.about-hero__sunburst path { opacity: 0.5; }
+.about-hero__sunburst .about-hero__sunburst-fine { stroke-dasharray: 2 8; opacity: 0.35; }
+
+/* ---- frame: double rule, stepped corners, chevron keystones --------------------------- */
+
+.about-hero__frame {
+  position: absolute;
+  inset: var(--inset);
+  border: var(--rule) double var(--gold);
+  pointer-events: none;
 }
 
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): lower, warmer, fainter. */
-.about-hero__bloom--gold {
-  --bloom-rgb: 232 185 138;
-  --bloom-a: 0.24;
-  width: min(56%, 720px);
-  aspect-ratio: 1.35;
-  bottom: -26%;
-  right: 8%;
-  animation-name: about-hero-drift-b;
-  animation-duration: 34s;
+/* Each corner is notched inward by one step: an ink square over the frame's corner whose two
+   inner edges carry the same double rule, with a small gold jewel in the notch. */
+.about-hero__corner {
+  position: absolute;
+  width: calc(var(--step) + var(--rule));
+  height: calc(var(--step) + var(--rule));
+  background: var(--colors-palette-ink);
+  border: 0 double var(--gold);
 }
-
-@keyframes about-hero-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.85; }
-  100% { transform: translate3d(-6%, 5%, 0) scale(1.08);  opacity: 1; }
+.about-hero__corner::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
 }
+.about-hero__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.about-hero__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.about-hero__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.about-hero__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.about-hero__corner--tl::after, .about-hero__corner--bl::after { left: 35%; }
+.about-hero__corner--tr::after, .about-hero__corner--br::after { right: 35%; }
+.about-hero__corner--tl::after, .about-hero__corner--tr::after { top: 35%; }
+.about-hero__corner--bl::after, .about-hero__corner--br::after { bottom: 35%; }
 
-@keyframes about-hero-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04);     opacity: 1; }
-  100% { transform: translate3d(4%, -6%, 0) scale(0.96);  opacity: 0.8; }
+/* Keystones: a doubled diamond seated on the frame line at top and bottom centre. */
+.about-hero__keystone {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--colors-palette-ink);
+  border: 2px solid var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  transform: translate(-50%, -50%) rotate(45deg);
 }
+.about-hero__keystone--top { top: calc(-0.5 * var(--rule)); }
+.about-hero__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
 
-/* ---- copy ----------------------------------------------------------------------------- */
+/* ---- content -------------------------------------------------------------------------- */
 
-.about-hero__copy {
+.about-hero__inner {
   position: relative;
-  max-width: 40rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.1svh, 30px);
+  width: 100%;
+  max-width: var(--content-width);
+  text-align: center;
 }
 
-.about-hero__eyebrow {
-  margin: 0 0 1.5rem;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+.about-hero__fan {
+  display: block;
+  width: clamp(76px, min(7vw, 11svh), 128px);
+  height: auto;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
 }
+.about-hero__fan .about-hero__fan-core { fill: var(--gold); stroke: none; }
 
+/* The headline: Anton, uppercase, set tight at poster scale (owner's decision — wide tracking
+   is for small labels only). Each line carries the gilt gradient; the solid champagne colour
+   is the fallback wherever background-clip: text is unsupported. The darkest gilt stop
+   (#8A6E14) is ≥ 4:1 on ink, comfortably over the 3:1 large-text floor. */
 .about-hero__title {
-  margin: 0 0 2rem;
-  max-width: 14ch;
-  color: var(--fg);
-  font-size: clamp(2.6rem, 1.6rem + 4.4vw, 5.25rem);
-  line-height: 1.04;
-  text-wrap: balance;
-}
-
-.about-hero__lede {
   margin: 0;
-  max-width: 34rem;
-  /* Lighter than --muted so it holds ≥ 4.5:1 even over the brightest stacked bloom. */
-  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.25rem, min(11vw, 11.8svh), 10.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--champagne);
 }
-
-.about-hero__lede + .about-hero__lede {
-  margin-top: 1rem;
+.about-hero__line {
+  display: block;
+  color: var(--champagne);
 }
-
-/* Copy settles in once, on load — transform/opacity, the guide's duration and easing. */
-@media (prefers-reduced-motion: no-preference) {
-  .about-hero__copy > * {
-    animation: about-hero-rise 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both;
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .about-hero__line {
+    background-image: var(--colors-gradients-gilt);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
-  .about-hero__copy > :nth-child(2) { animation-delay: 80ms; }
-  .about-hero__copy > :nth-child(3) { animation-delay: 160ms; }
-  .about-hero__copy > :nth-child(4) { animation-delay: 220ms; }
 }
 
-@keyframes about-hero-rise {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to   { opacity: 1; transform: none; }
+/* Divider: two double rules drawn out from a doubled central diamond. */
+.about-hero__divider {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 34rem);
+}
+.about-hero__rule {
+  display: block;
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
+}
+.about-hero__rule--left { transform-origin: right center; }
+.about-hero__rule--right { transform-origin: left center; }
+.about-hero__diamond {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.about-hero__diamond .about-hero__diamond-core { fill: var(--gold); stroke: none; }
+
+.about-hero__subtitle {
+  margin: 0;
+  max-width: 62ch;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.8rem, 0.68rem + 0.5vw, 1.06rem);
+  line-height: 1.6;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--champagne);
 }
 
-/* ---- small screens -------------------------------------------------------------------- */
+/* Two mirrored columns about a double-rule spine: left column set flush right, right column
+   flush left, so the text itself mirrors about the axis. */
+.about-hero__body {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: clamp(20px, 3vw, 44px);
+  width: min(100%, 58rem);
+  margin-top: clamp(4px, 1svh, 12px);
+}
+.about-hero__text {
+  margin: 0;
+  max-width: none;
+  font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+.about-hero__text--left { text-align: right; }
+.about-hero__text--right { text-align: left; }
+.about-hero__spine {
+  display: block;
+  width: var(--rule);
+  border-inline: 2px solid var(--gold);
+}
+
+/* ---- motion: stately, from the centre ------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-hero__frame        { animation: about-hero-fade 1200ms var(--ease) both; }
+  .about-hero__crown        { animation: about-hero-drop 1000ms var(--ease) 200ms both; }
+  .about-hero__line         { animation: about-hero-rise 1100ms var(--ease) both; }
+  .about-hero__line:nth-child(1) { animation-delay: 250ms; }
+  .about-hero__line:nth-child(2) { animation-delay: 400ms; }
+  .about-hero__line:nth-child(3) { animation-delay: 550ms; }
+  .about-hero__diamond      { animation: about-hero-jewel 900ms var(--ease) 700ms both; }
+  .about-hero__rule         { animation: about-hero-draw 1100ms var(--ease) 850ms both; }
+  .about-hero__subtitle     { animation: about-hero-rise 1000ms var(--ease) 1000ms both; }
+  .about-hero__body > *     { animation: about-hero-fade 1200ms var(--ease) 1150ms both; }
+  .about-hero__sunburst     { animation: about-hero-burst 1600ms var(--ease) 300ms both; }
+  .about-hero__orbits       { animation: about-hero-fade 1600ms var(--ease) both; }
+  .about-hero__orbit-spin   { animation: about-hero-spin 240s linear infinite; }
+}
+
+@keyframes about-hero-fade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes about-hero-rise  { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
+@keyframes about-hero-drop  { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes about-hero-draw  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes about-hero-jewel { from { opacity: 0; transform: scale(0.4) rotate(-45deg); } to { opacity: 1; transform: none; } }
+@keyframes about-hero-burst { from { opacity: 0; transform: translateX(-50%) scale(0.86); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+@keyframes about-hero-spin  { to { transform: rotate(360deg); } }
+.about-hero__sunburst { transform-origin: 50% 100%; }
+
+/* ---- phones (9:16): taller stack, single centred column ------------------------------- */
 
 @media (max-width: 720px) {
   .about-hero {
-    align-items: end;
-    min-height: min(calc(100svh - 72px), 760px);
-    padding-block: var(--space-s) 64px;
+    min-height: calc(100svh - 72px);
+    padding-inline: calc(var(--inset) + 18px);
   }
-  /* Light sits above the copy; it fades out before reaching the text. */
-  .about-hero__bloom--violet { width: 100%; aspect-ratio: 0.8; top: -18%; right: 0; }
-  .about-hero__bloom--gold   { width: 92%; aspect-ratio: 0.9; bottom: auto; top: 22%; right: 0; }
+  .about-hero__title { font-size: clamp(3rem, 16.5vw, 6.5rem); }
+  .about-hero__subtitle { max-width: 30ch; letter-spacing: 0.18em; }
+  .about-hero__body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 18px;
+  }
+  .about-hero__text,
+  .about-hero__text--left,
+  .about-hero__text--right { text-align: center; max-width: 34ch; }
+  .about-hero__spine {
+    width: 56px;
+    height: var(--rule);
+    border-inline: 0;
+    border-block: 2px solid var(--gold);
+  }
+  .about-hero__orbits { top: 34%; }
 }
 
-/* ---- reduced motion: blooms hold still (base.css's 0.01ms duration would flicker an
-   infinite animation, so stop it outright). ------------------------------------------- */
-
 @media (prefers-reduced-motion: reduce) {
-  .about-hero__bloom,
-  .about-hero__copy > * {
-    animation: none !important;
-  }
-  .about-hero__bloom { will-change: auto; }
+  .about-hero *, .about-hero__sunburst { animation: none !important; }
 }
