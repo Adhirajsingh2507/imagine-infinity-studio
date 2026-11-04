@@ -15,8 +15,10 @@ import "./opening.css";
 // Reduced motion → loader and gate, no video, straight in. navigator.webdriver → the whole
 // sequence is skipped, so automated renderers see the page itself.
 //
-// The overlay's light is the aurora ground: two huge static radial blooms (violet, peach-gold)
-// drifting on transform/opacity only, kept off the centred text.
+// Art Deco, mirrored about the vertical axis and filling the whole viewport: an ink ground with a
+// faint midnight glow and a mirrored star field, a double-ruled frame with stepped corners and
+// keystones, a gold sunburst fan crowning the centred word, and chevron rules either side of the
+// labels. Gold is line, type and ornament only. Everything decorative is aria-hidden.
 
 // soundtrack is its own task; until src/lib/soundtrack.js exists this resolves to nothing.
 const soundtrackModules = import.meta.glob("../lib/soundtrack.js", { eager: true });
@@ -40,6 +42,56 @@ function shouldSkip() {
 }
 function prefersReducedMotion() {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// Deterministic star field: generated for the left half only, then mirrored.
+const STARS = (() => {
+  let seed = 23;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const left = Array.from({ length: 12 }, () => ({
+    x: 5 + rand() * 36,
+    y: 6 + rand() * 86,
+    s: rand() < 0.2 ? 3 : rand() < 0.55 ? 2 : 1,
+    o: 0.16 + rand() * 0.34,
+  }));
+  return left.flatMap((p) => [p, { ...p, x: 100 - p.x }]);
+})();
+
+// Sunburst fan crowning the word: rays between two arcs over a solid keystone hub. Symmetric
+// about x = 60 (ray angles mirror 180° − a).
+function Fan() {
+  const rays = [15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165];
+  return (
+    <svg className="opening__fan" viewBox="0 0 120 64" focusable="false" aria-hidden="true">
+      {rays.map((deg, i) => {
+        const a = (deg * Math.PI) / 180;
+        const r1 = i % 2 ? 40 : 48;
+        return (
+          <line
+            key={deg}
+            x1={(60 + 15 * Math.cos(a)).toFixed(2)}
+            y1={(60 - 15 * Math.sin(a)).toFixed(2)}
+            x2={(60 + r1 * Math.cos(a)).toFixed(2)}
+            y2={(60 - r1 * Math.sin(a)).toFixed(2)}
+          />
+        );
+      })}
+      <path d="M 6 60 A 54 54 0 0 1 114 60" />
+      <path d="M 46 60 A 14 14 0 0 1 74 60 Z" className="opening__fan-core" />
+      <path d="M 0 61 H 120" />
+    </svg>
+  );
+}
+
+// Double rule with a centre diamond and chevrons pointing in at it, mirrored.
+function Rule() {
+  return (
+    <svg className="opening__rule" viewBox="0 0 240 16" focusable="false" aria-hidden="true">
+      <path d="M 0 6 H 100 M 0 10 H 100 M 140 6 H 240 M 140 10 H 240" />
+      <path d="M 104 3 L 109 8 L 104 13 M 136 3 L 131 8 L 136 13" />
+      <path d="M 120 2 L 126 8 L 120 14 L 114 8 Z" className="opening__rule-gem" />
+    </svg>
+  );
 }
 
 export default function Opening() {
@@ -246,10 +298,24 @@ export default function Opening() {
       aria-modal="true"
       aria-label="Imagine Infinity Studio — opening"
     >
-      {/* The ground and its light. Decorative, static gradients that drift on transform. */}
-      <div className="opening__light" aria-hidden="true">
-        <span className="opening__bloom opening__bloom--violet" />
-        <span className="opening__bloom opening__bloom--gold" />
+      {/* Ground, star field and the stepped double-ruled frame. Decorative. */}
+      <div className="opening__ground" aria-hidden="true">
+        <div className="opening__stars">
+          {STARS.map((p, i) => (
+            <span
+              key={i}
+              style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.s, height: p.s, opacity: p.o }}
+            />
+          ))}
+        </div>
+        <div className="opening__frame">
+          <span className="opening__corner opening__corner--tl" />
+          <span className="opening__corner opening__corner--tr" />
+          <span className="opening__corner opening__corner--bl" />
+          <span className="opening__corner opening__corner--br" />
+          <span className="opening__keystone opening__keystone--top" />
+          <span className="opening__keystone opening__keystone--bottom" />
+        </div>
       </div>
 
       {/* Mounted from the start so it buffers during the loader; shown on the intro stage. */}
@@ -276,6 +342,7 @@ export default function Opening() {
 
       {stage === "loader" && (
         <div className={`opening__panel opening__loader${panelOut ? " is-out" : ""}`}>
+          <Fan />
           <p className="opening__word">AN&nbsp;IDEA TAKES&nbsp;SHAPE</p>
           <div
             className="opening__bar"
@@ -289,6 +356,7 @@ export default function Opening() {
           </div>
           <p className="opening__meta">
             <span>Imagine Infinity Studio</span>
+            <span className="opening__dot" aria-hidden="true">·</span>
             <span>
               Entering orbit · <span className="opening__pct">{pct}</span>%
             </span>
@@ -298,10 +366,12 @@ export default function Opening() {
 
       {(stage === "gate" || stage === "intro") && (
         <div className="opening__panel opening__gate" onKeyDown={trapGate} inert={stage !== "gate"}>
+          <Fan />
           <h2 className="opening__word">IMAGINE&nbsp;INFINITY</h2>
+          <Rule />
           <p className="opening__sub">An idea takes shape — best experienced with sound.</p>
           <button ref={enterRef} type="button" className="opening__enter" onClick={() => enter(true)}>
-            Enter
+            <span className="opening__enter-text">Enter</span>
           </button>
           <button ref={mutedRef} type="button" className="opening__muted" onClick={() => enter(false)}>
             Enter without sound
