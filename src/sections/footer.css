@@ -1,215 +1,395 @@
-/* Global footer — a calm close to every page.
-   One very wide violet horizon rising from below the page edge and a faint peach-gold field to
-   the right. Blooms are static radial gradients (no filter: blur), transparent at their own
-   edges, drifting on transform/opacity only, and holding still under prefers-reduced-motion.
-   The brightest light sits low and centre-right, below the text; text colours are chosen to
-   hold ≥ 4.5:1 even over the brightest point of either bloom. */
+/* Global footer — Art Deco × orbita closing frame, mirrored about the vertical axis.
+   A ziggurat-stepped double rule along the top with a keystone; a half sunburst rising from the
+   bottom edge; one thin orbit with target brackets; a mirrored star field. Centred content: fan
+   crown, poster wordmark in gilt (solid champagne fallback), line, flanked tagline, page links
+   and social row in tracked caps, a jewelled double rule and the copyright.
+   Gold is line, type and ornament only. Text: cream ≈ 17:1, gold ≈ 7.6:1, --muted ≈ 10:1 on ink.
+   Motion: stately (opacity/transform) from the centre; none under prefers-reduced-motion. */
 
 .footer {
+  --step: clamp(14px, 2vw, 26px);      /* ziggurat step height */
+  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
+  --ease: var(--motion-easing);
+  --track: 0.28em;
+
   position: relative;
   isolation: isolate;
-  overflow: clip; /* blooms are transparent before the edges, so the clip never draws a line */
-  padding-block: var(--space-m) var(--space-s);
-  padding-inline: clamp(16px, 4vw, 32px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* Fill the frame: the footer is the last full screen of every page. */
+  min-height: 100svh;
+  padding: calc(var(--step) * 3 + clamp(28px, 6svh, 72px)) var(--gutter) clamp(20px, 3.5svh, 40px);
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(ellipse 58% 42% at 50% 100%, rgb(11 94 81 / 0.38), transparent 72%),
+    radial-gradient(ellipse 40% 30% at 50% 46%, rgb(14 26 36 / 0.9), transparent 75%);
   color: var(--fg);
+  text-align: center;
 }
 
-/* ---- light ---------------------------------------------------------------------------- */
+/* ---- backdrop: stars, setting sunburst, orbit ----------------------------------------- */
 
-.footer__light {
+.footer__backdrop {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
 
-.footer__bloom {
+.footer__stars { position: absolute; inset: 0; }
+.footer__stars span {
   position: absolute;
   display: block;
-  border-radius: 50%;
-  will-change: transform, opacity;
-  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 34%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 52%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.16)) 70%,
-    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.05)) 86%,
-    rgb(var(--bloom-rgb) / 0) 100%
-  );
-  animation: footer-drift-a 34s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+  background: var(--champagne);
+  transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds: square corners */
 }
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): centred below the footer, so only its soft
-   upper half shows — light over a horizon. */
-.footer__bloom--horizon {
-  --bloom-rgb: 124 77 255;
-  --bloom-a: 0.34;
-  left: 2%;
-  width: 96%;
-  aspect-ratio: 2.6;
-  bottom: -62%;
+.footer__sunset-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(118vw, 170svh);
+  aspect-ratio: 2;
+  transform: translateX(-50%);
+}
+.footer__sunset {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--gold);
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+.footer__sunset line,
+.footer__sunset path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  opacity: 0.24;
+}
+.footer__sunset .footer__ray--short { opacity: 0.14; }
+.footer__sunset path { opacity: 0.4; }
+.footer__sunset .footer__ring-fine { stroke-dasharray: 2 7; opacity: 0.5; }
+
+.footer__orbit {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 22%;
+  width: 92%;
+  height: clamp(60px, 14svh, 160px);
+  fill: none;
+  stroke: var(--champagne);
+  overflow: visible;
+  transform-origin: 50% 50%;
+}
+.footer__orbit ellipse {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1;
+  opacity: 0.18;
 }
 
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): right, faint and warm. */
-.footer__bloom--gold {
-  --bloom-rgb: 232 185 138;
-  --bloom-a: 0.14;
-  width: min(48%, 560px);
-  aspect-ratio: 1.2;
-  right: -4%;
-  bottom: -20%;
-  animation-name: footer-drift-b;
-  animation-duration: 42s;
+/* orbita-style target brackets at the orbit's two extremes, mirrored. */
+.footer__target {
+  --b: 1.5px;
+  --l: 8px;
+  position: absolute;
+  bottom: calc(22% + clamp(60px, 14svh, 160px) / 2);
+  width: 26px;
+  height: 26px;
+  opacity: 0.7;
+  background:
+    linear-gradient(var(--gold), var(--gold)) left top / var(--l) var(--b),
+    linear-gradient(var(--gold), var(--gold)) left top / var(--b) var(--l),
+    linear-gradient(var(--gold), var(--gold)) right top / var(--l) var(--b),
+    linear-gradient(var(--gold), var(--gold)) right top / var(--b) var(--l),
+    linear-gradient(var(--gold), var(--gold)) left bottom / var(--l) var(--b),
+    linear-gradient(var(--gold), var(--gold)) left bottom / var(--b) var(--l),
+    linear-gradient(var(--gold), var(--gold)) right bottom / var(--l) var(--b),
+    linear-gradient(var(--gold), var(--gold)) right bottom / var(--b) var(--l);
+  background-repeat: no-repeat;
+  translate: -50% 50%;
+}
+.footer__target--left  { left: 4%; }
+.footer__target--right { left: 96%; }
+
+/* ---- crest: ziggurat double rule along the top edge ----------------------------------- */
+
+.footer__crest {
+  position: absolute;
+  inset: 12px 0 auto;
+  height: calc(var(--step) * 3 + var(--rule));
+  pointer-events: none;
 }
 
-@keyframes footer-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1, 1);         opacity: 0.85; }
-  100% { transform: translate3d(-3%, -5%, 0) scale(1.05, 1.1); opacity: 1; }
+/* Each tier is an ink block whose top and sides carry the double rule; its ink fill hides the
+   wider tier's rule beneath it, so the line reads as one continuous stepped edge. */
+.footer__crest-rule {
+  position: absolute;
+  bottom: 0;
+  background: var(--ink);
+  border: 0 double var(--gold);
+  border-top-width: var(--rule);
+  transform-origin: 50% 50%;
+}
+.footer__crest-rule--outer {
+  left: 0;
+  right: 0;
+  height: calc(var(--step) + var(--rule));
+  background: transparent;
+}
+.footer__crest-rule--mid {
+  left: 30%;
+  right: 30%;
+  height: calc(var(--step) * 2 + var(--rule));
+  border-inline-width: var(--rule);
+}
+.footer__crest-rule--inner {
+  left: 42%;
+  right: 42%;
+  height: calc(var(--step) * 3 + var(--rule));
+  border-inline-width: var(--rule);
+}
+/* Hide the lower half of each tier so only its stepped top edge and risers show. */
+.footer__crest-rule--mid,
+.footer__crest-rule--inner { border-bottom: 0; }
+
+.footer__keystone {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--rule) / 2);
+  width: 14px;
+  height: 14px;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
-@keyframes footer-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1);       opacity: 1; }
-  100% { transform: translate3d(-6%, -4%, 0) scale(0.94); opacity: 0.7; }
-}
-
-/* ---- layout --------------------------------------------------------------------------- */
+/* ---- content -------------------------------------------------------------------------- */
 
 .footer__inner {
-  max-width: var(--max-width);
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(22px, 4.2svh, 52px);
+  width: 100%;
+  max-width: var(--content-width);
   margin-inline: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas:
-    "brand nav social"
-    "legal legal legal";
-  gap: clamp(40px, 6vw, 80px) clamp(24px, 4vw, 64px);
-  align-items: start;
 }
 
-.footer__brand  { grid-area: brand; }
-.footer__nav    { grid-area: nav; }
-.footer__social { grid-area: social; }
-.footer__legal  { grid-area: legal; }
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.8svh, 20px);
+  margin-top: auto;
+}
 
-/* ---- brand ---------------------------------------------------------------------------- */
+.footer__fan {
+  display: block;
+  width: clamp(64px, min(6vw, 9svh), 104px);
+  height: auto;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.footer__fan .footer__fan-core { fill: var(--gold); stroke: none; }
 
+/* Poster wordmark in Anton: solid champagne first, gilt where background-clip:text works. */
 .footer__wordmark {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15em 0.45em;
-  margin: 0 0 1.5rem;
+  justify-content: center;
+  align-items: center;
+  gap: 0 0.22em;
+  max-width: none;
+  margin: 0;
   font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
-  line-height: 1.08;
-  letter-spacing: 0.04em;
+  font-weight: 400;
+  font-size: clamp(2.75rem, 1.2rem + 7.4vw, 8.75rem);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
+  color: var(--champagne);
 }
-
+.footer__word { display: inline-block; padding-block: 0.04em; }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .footer__word {
+    background-image: var(--colors-gradients-gilt);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
 .footer__infinity {
-  color: var(--colors-palette-bloom-gold, #E8B98A);
+  color: var(--gold);
   font-family: var(--font-body);
   font-weight: 300;
-}
-
-.footer__line,
-.footer__tagline {
-  margin: 0;
-  max-width: 34rem;
+  font-size: 0.62em;
 }
 
 .footer__line {
-  /* Lighter than --muted so it holds ≥ 4.5:1 over the brightest light. */
-  color: color-mix(in srgb, var(--fg) 82%, var(--bg));
-  font-size: 1rem;
+  max-width: 40rem;
+  margin: 0;
+  color: var(--fg);
+  font-size: clamp(0.95rem, 0.88rem + 0.3vw, 1.125rem);
+  letter-spacing: 0.04em;
 }
 
+/* Tagline: tracked gold caps between mirrored double rules that end in chevrons. */
 .footer__tagline {
-  margin-top: 0.5rem;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.125rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  width: min(100%, 36rem);
+  max-width: none;
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(0.72rem, 0.66rem + 0.28vw, 0.875rem);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--gold);
 }
+.footer__tagline-text { margin-right: calc(-1 * var(--track)); white-space: nowrap; }
+.footer__flank {
+  position: relative;
+  display: block;
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
+  transform-origin: 100% 50%;
+}
+.footer__flank--right { transform-origin: 0% 50%; }
+.footer__flank::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: solid var(--gold);
+  border-width: 2px 2px 0 0;
+}
+.footer__flank--left::after  { right: -2px; transform: translateY(-50%) rotate(45deg); }
+.footer__flank--right::after { left: -2px;  transform: translateY(-50%) rotate(-135deg); }
 
 /* ---- links ---------------------------------------------------------------------------- */
 
-.footer__list,
-.footer__social {
-  display: grid;
-  gap: 0.75rem;
+.footer__nav { width: 100%; }
+
+.footer__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px clamp(14px, 2.4vw, 36px);
+  max-width: none;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-.footer__link {
-  display: inline-flex;
+.footer__row li {
+  display: flex;
   align-items: center;
-  gap: 0.4em;
-  min-height: 32px;
-  color: color-mix(in srgb, var(--fg) 88%, var(--bg));
-  text-decoration: none;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  gap: clamp(14px, 2.4vw, 36px);
+  max-width: none;
+}
+/* Small gold diamonds between items. */
+.footer__row li + li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+  transform: rotate(45deg);
 }
 
-.footer__link:hover {
-  color: var(--fg);
-  transform: translateX(2px);
-}
-
-.footer__link:focus-visible {
-  outline: 2px solid var(--colors-palette-bloom-gold, #E8B98A);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
-.footer__link[aria-current="page"] {
-  color: var(--fg);
-  text-decoration: underline;
-  text-decoration-color: var(--colors-palette-bloom-gold, #E8B98A);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.5em;
-}
-
-.footer__arrow {
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-}
-
+.footer__link,
 .footer__soon {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  color: color-mix(in srgb, var(--fg) 74%, var(--bg));
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+  justify-content: center;
+  min-height: 44px;
+  font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+  font-weight: 600;
+  letter-spacing: var(--track);
   text-transform: uppercase;
 }
 
+.footer__link {
+  gap: 0.5em;
+  padding-left: var(--track); /* balances the trailing tracking so labels sit centred */
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 4px double transparent;
+}
+.footer__link:hover { color: var(--gold); transform: translateY(-2px); }
+.footer__link:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 4px;
+  border-radius: 0;
+}
+.footer__link[aria-current="page"] {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+.footer__arrow { color: var(--gold); letter-spacing: 0; }
+
+.footer__soon {
+  flex-direction: column;
+  gap: 2px;
+  padding-left: var(--track);
+  color: var(--muted);
+  line-height: 1.2;
+}
 .footer__soon-note {
-  letter-spacing: 0.08em;
-  text-transform: none;
+  font-size: 0.66rem;
   font-weight: 400;
-  white-space: pre;
+  letter-spacing: 0.16em;
+  color: var(--muted);
 }
 
-/* ---- legal ---------------------------------------------------------------------------- */
+/* ---- base: jewelled double rule and copyright ----------------------------------------- */
+
+.footer__base {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2svh, 20px);
+  width: 100%;
+  margin-top: auto;
+}
+.footer__base-rule {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
+}
+.footer__base-rule::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
 
 .footer__legal {
-  margin: 0;
   max-width: none;
-  padding-top: 1.5rem;
-  border-top: var(--border) solid color-mix(in srgb, var(--line) 18%, transparent);
-  color: color-mix(in srgb, var(--fg) 74%, var(--bg));
+  margin: 0;
+  color: var(--muted);
   font-size: 0.8125rem;
+  letter-spacing: 0.08em;
 }
 
 .visually-hidden {
@@ -224,36 +404,68 @@
   border: 0;
 }
 
-/* ---- small screens -------------------------------------------------------------------- */
+/* ---- phones: tall 9:16 stack ---------------------------------------------------------- */
 
-@media (max-width: 860px) {
-  .footer__inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "brand brand"
-      "nav social"
-      "legal legal";
-  }
+@media (max-width: 600px) {
+  .footer { --track: 0.24em; }
+  .footer__crest-rule--mid   { left: 22%; right: 22%; }
+  .footer__crest-rule--inner { left: 38%; right: 38%; }
+  .footer__row { flex-direction: column; gap: 0; }
+  .footer__row li + li::before { display: none; }
+  .footer__row--social { flex-direction: row; gap: 4px 20px; }
+  .footer__target--left  { left: 6%; }
+  .footer__target--right { left: 94%; }
 }
 
-@media (max-width: 480px) {
-  .footer {
-    padding-block: var(--space-s) 48px;
-  }
-  .footer__inner {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "brand" "nav" "social" "legal";
-  }
-  .footer__bloom--horizon { aspect-ratio: 1.2; bottom: -30%; }
-  .footer__bloom--gold    { width: 80%; right: -10%; }
+@media (max-width: 380px) {
+  .footer__row--social { flex-direction: column; }
 }
 
-/* ---- reduced motion: light holds still ------------------------------------------------ */
+/* ---- stately reveal (armed by JS only when motion is allowed) ------------------------- */
+
+.footer[data-reveal] .footer__crest-rule,
+.footer[data-reveal] .footer__keystone,
+.footer[data-reveal] .footer__sunset,
+.footer[data-reveal] .footer__orbit,
+.footer[data-reveal] .footer__flank,
+.footer[data-reveal] .footer__base-rule,
+.footer[data-reveal] .footer__inner > *,
+.footer[data-reveal] .footer__brand > * {
+  transition:
+    opacity 1200ms var(--ease),
+    transform 1200ms var(--ease);
+}
+
+.footer[data-reveal="pending"] .footer__crest-rule,
+.footer[data-reveal="pending"] .footer__base-rule,
+.footer[data-reveal="pending"] .footer__flank { transform: scaleX(0); }
+.footer[data-reveal="pending"] .footer__keystone { opacity: 0; transform: translate(-50%, -50%) rotate(45deg) scale(0.4); }
+.footer[data-reveal="pending"] .footer__sunset { opacity: 0; transform: scale(0.86); }
+.footer[data-reveal="pending"] .footer__orbit { opacity: 0; transform: scaleX(0.6); }
+.footer[data-reveal="pending"] .footer__brand > *,
+.footer[data-reveal="pending"] .footer__inner > :not(.footer__brand):not(.footer__base) { opacity: 0; transform: translateY(18px); }
+.footer[data-reveal="pending"] .footer__legal { opacity: 0; }
+
+/* Stagger: ornament from the centre first, then content top to bottom. */
+.footer[data-reveal="in"] .footer__crest-rule--inner { transition-delay: 0ms; }
+.footer[data-reveal="in"] .footer__crest-rule--mid   { transition-delay: 150ms; }
+.footer[data-reveal="in"] .footer__crest-rule--outer { transition-delay: 300ms; }
+.footer[data-reveal="in"] .footer__keystone          { transition-delay: 450ms; }
+.footer[data-reveal="in"] .footer__sunset            { transition-delay: 200ms; transition-duration: 1800ms; }
+.footer[data-reveal="in"] .footer__orbit             { transition-delay: 400ms; transition-duration: 1600ms; }
+.footer[data-reveal="in"] .footer__crown             { transition-delay: 300ms; }
+.footer[data-reveal="in"] .footer__wordmark          { transition-delay: 450ms; }
+.footer[data-reveal="in"] .footer__line              { transition-delay: 600ms; }
+.footer[data-reveal="in"] .footer__tagline           { transition-delay: 700ms; }
+.footer[data-reveal="in"] .footer__flank             { transition-delay: 850ms; }
+.footer[data-reveal="in"] .footer__nav               { transition-delay: 850ms; }
+.footer[data-reveal="in"] .footer__row--social       { transition-delay: 1000ms; }
+.footer[data-reveal="in"] .footer__base-rule         { transition-delay: 1100ms; }
+.footer[data-reveal="in"] .footer__legal             { transition-delay: 1300ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer__bloom {
-    animation: none !important;
-    will-change: auto;
-  }
+  .footer *,
+  .footer *::before,
+  .footer *::after { transition: none !important; }
   .footer__link:hover { transform: none; }
 }
