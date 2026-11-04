@@ -1,166 +1,177 @@
-/* Selected work — a quiet copy column beside an image-led portfolio wall, under two enormous,
-   faint section blooms. Every light is a static radial gradient (no filter: blur), fully
-   transparent at its own edge, moving on transform/opacity only and holding still under
-   prefers-reduced-motion. The brightest light lives inside each tile's frame; each tile's
-   label sits on the frame's near-opaque dark floor, and the copy column sits where the section
-   blooms are faintest, so contrast never depends on a bloom (body ≥ 9:1, labels ≥ 6:1). */
+/* Selected work — Art Deco × orbita.
+   A full-frame, mirrored gallery wall: a double-ruled section frame with stepped (notched)
+   corners, a faint gold sunburst rising from behind the centre, a fan-crowned poster heading
+   (Anton, tight — owner's decision) closed by a chevron double rule, then the wall — one tall
+   lead frame under a stepped, fan-topped pediment, flanked by two stacked frames on each side —
+   and a single centred button between two double rules.
+   Every frame: a double gold rule, an inner stepped hairline rule, a midnight panel holding a
+   stepped-corner image placeholder with sunburst line work. Gold is line, type and ornament
+   only. Contrast: gold on midnight ≈ 7:1, champagne ≈ 12:1, cream ≈ 15:1, ink on gold ≈ 8:1.
+   Motion: stately, once — ornament draws out from the centre, the lead frame rises, then both
+   wings together. Hover/focus lifts a frame 6px. Nothing moves under prefers-reduced-motion. */
 
 .selected-work {
+  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
+  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
+  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
+  --midnight: var(--colors-palette-midnight);
+  --ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
+  --dur: 400ms;
+
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 2.22fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: end;
-  padding-block: var(--space-m);
+  place-items: center;
+  min-height: 100svh;                  /* fill the 16:9 / 9:16 frame */
+  padding: calc(var(--inset) + var(--step) + clamp(24px, 5svh, 64px))
+           calc(var(--inset) + var(--step) + clamp(0px, 2vw, 32px));
+  background-color: var(--ink);
+  background-image: radial-gradient(ellipse 70% 60% at 50% 55%, rgb(14 26 36 / 0.95), transparent 80%);
+  text-align: center;
 }
 
-/* ---- section light ---------------------------------------------------------------------- */
+/* ---- backdrop: sunburst rising from behind the lead frame ------------------------------ */
 
-.selected-work__light {
+.selected-work__backdrop {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  overflow-x: clip;
-  overflow-y: visible;
+  z-index: -2;
   pointer-events: none;
 }
 
-/* Shared eased falloff (many stops: no banding on the dark ground, no defined rim). */
-.selected-work__bloom,
-.selected-work__glow {
+.selected-work__sunburst {
   position: absolute;
+  inset: 0;
   display: block;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--rgb) / calc(var(--a) * 1)) 0%,
-    rgb(var(--rgb) / calc(var(--a) * 0.84)) 16%,
-    rgb(var(--rgb) / calc(var(--a) * 0.6)) 34%,
-    rgb(var(--rgb) / calc(var(--a) * 0.36)) 52%,
-    rgb(var(--rgb) / calc(var(--a) * 0.16)) 70%,
-    rgb(var(--rgb) / calc(var(--a) * 0.05)) 86%,
-    rgb(var(--rgb) / 0) 100%
+  background: repeating-conic-gradient(
+    from -0.3deg at 50% 62%,
+    rgb(201 162 39 / 0.13) 0deg 0.6deg,
+    transparent 0.6deg 7.5deg
   );
+  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 62%, #000 0%, rgb(0 0 0 / 0.4) 45%, transparent 85%);
+          mask-image: radial-gradient(ellipse 70% 65% at 50% 62%, #000 0%, rgb(0 0 0 / 0.4) 45%, transparent 85%);
 }
 
-.selected-work__bloom {
-  will-change: transform, opacity;
-  animation: selected-work-drift-a 40s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+/* ---- section frame: double rule, stepped corners --------------------------------------- */
+
+.selected-work__frame {
+  position: absolute;
+  inset: var(--inset);
+  z-index: -1;
+  border: var(--rule) double var(--gold);
+  pointer-events: none;
 }
 
-/* Violet (--colors-palette-bloom-violet #7C4DFF): enormous, rising behind the wall. */
-.selected-work__bloom--violet {
-  --rgb: 124 77 255;
-  --a: 0.32;
-  right: 0;
-  width: 80%;
-  aspect-ratio: 1.6;
-  bottom: -20%;
+.selected-work__corner {
+  position: absolute;
+  width: calc(var(--step) + var(--rule));
+  height: calc(var(--step) + var(--rule));
+  background: var(--ink);
+  border: 0 double var(--gold);
 }
+.selected-work__corner::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.selected-work__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.selected-work__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.selected-work__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.selected-work__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.selected-work__corner--tl::after, .selected-work__corner--bl::after { left: 35%; }
+.selected-work__corner--tr::after, .selected-work__corner--br::after { right: 35%; }
+.selected-work__corner--tl::after, .selected-work__corner--tr::after { top: 35%; }
+.selected-work__corner--bl::after, .selected-work__corner--br::after { bottom: 35%; }
 
-/* Peach-gold (--colors-palette-bloom-gold #E8B98A): a faint warm wash low at left, beneath
-   (not behind) the copy column. */
-.selected-work__bloom--gold {
-  --rgb: 232 185 138;
-  --a: 0.12;
-  left: 0;
-  width: min(48%, 580px);
-  aspect-ratio: 1.2;
-  bottom: -30%;
-  animation-name: selected-work-drift-b;
-  animation-duration: 48s;
-}
+/* ---- shared SVG line work -------------------------------------------------------------- */
 
-@keyframes selected-work-drift-a {
-  0%   { transform: translate3d(0, 0, 0) scale(1);         opacity: 0.85; }
-  100% { transform: translate3d(-4%, -3%, 0) scale(1.06);  opacity: 1; }
+.selected-work svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
-@keyframes selected-work-drift-b {
-  0%   { transform: translate3d(0, 0, 0) scale(1.04);      opacity: 1; }
-  100% { transform: translate3d(6%, -4%, 0) scale(0.95);   opacity: 0.75; }
-}
+.selected-work .selected-work__fan { stroke: var(--champagne); stroke-width: 1; }
+.selected-work .selected-work__jewel { fill: var(--gold); stroke: none; }
 
-/* ---- copy column ------------------------------------------------------------------------ */
+/* ---- heading --------------------------------------------------------------------------- */
+
+.selected-work__inner {
+  display: grid;
+  justify-items: center;
+  gap: clamp(32px, 6svh, 72px);
+  width: 100%;
+  max-width: var(--content-width, 1140px);
+}
 
 .selected-work__head {
-  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2.2svh, 22px);
+}
+
+.selected-work__head-fan {
+  width: clamp(140px, 16vw, 200px);
+  height: auto;
 }
 
 .selected-work__eyebrow {
-  margin: 0 0 1.5rem;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
+  margin: 0;
+  max-width: none;
+  color: var(--gold);                /* 7:1 on ink */
+  font-family: var(--font-body);
   font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.28em;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.32em;
+  margin-right: -0.32em;             /* optical centring of tracked caps */
   text-transform: uppercase;
 }
 
 .selected-work__title {
   margin: 0;
-  max-width: 11ch;
-  color: var(--fg);
-  font-size: clamp(2.25rem, 1.5rem + 2vw, 3.25rem);
-  line-height: 1.05;
+  max-width: 16ch;
+  color: var(--champagne);           /* solid colour: 12:1 on ink */
+  font-size: clamp(2.75rem, 1.4rem + 5.2vw, 6.5rem);
+  /* font-family, weight, tight tracking and line-height come from brand.css (owner). */
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
-/* The mockup's short gold rule — a line of light, fading at both ends (no hard edge). */
 .selected-work__rule {
-  display: block;
-  width: 56px;
-  height: 1px;
-  margin: 2rem 0;
-  background: linear-gradient(
-    90deg,
-    rgb(232 185 138 / 0.9) 0%,
-    rgb(232 185 138 / 0.6) 60%,
-    rgb(232 185 138 / 0) 100%
-  );
+  width: clamp(180px, 26vw, 320px);
+  height: auto;
 }
 
 .selected-work__body {
-  margin: 0 0 2rem;
-  max-width: 30ch;
-  color: color-mix(in srgb, var(--fg) 78%, var(--bg));
-  font-size: 1rem;
+  margin: 0;
+  max-width: 44ch;
+  color: var(--fg);                  /* cream: 15:1 on ink */
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.7;
+  text-wrap: balance;
 }
 
-.selected-work__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: 44px;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-.selected-work__cta:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.selected-work__cta:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; border-radius: 4px; }
+/* ---- the wall: lead in the centre, mirrored wings -------------------------------------- */
 
-.selected-work__arrow,
-.selected-work__tile-arrow {
-  width: 1em;
-  height: 1em;
-  flex: none;
-  transition: transform 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
-}
-.selected-work__cta:hover .selected-work__arrow,
-.selected-work__cta:focus-visible .selected-work__arrow,
-.selected-work__tile:hover .selected-work__tile-arrow,
-.selected-work__tile:focus-visible .selected-work__tile-arrow {
-  transform: translate3d(2px, -2px, 0);
-}
-
-/* ---- wall ------------------------------------------------------------------------------- */
-
-/* Three columns, two rows: the first project leads, one wider column two rows tall. */
 .selected-work__wall {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
-  grid-auto-rows: clamp(220px, 20vw, 264px);
-  gap: clamp(12px, 1.6vw, 20px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas:
+    "l1 lead r1"
+    "l2 lead r2";
+  gap: clamp(16px, 2.2vw, 32px);
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -168,319 +179,281 @@
 
 .selected-work__item {
   display: flex;
-  max-width: none;
+  flex-direction: column;
   min-width: 0;
+  max-width: none;
 }
-.selected-work__item--1 { grid-row: span 2; }
+.selected-work__item--lead { grid-area: lead; }
+.selected-work__item--l1 { grid-area: l1; }
+.selected-work__item--l2 { grid-area: l2; }
+.selected-work__item--r1 { grid-area: r1; }
+.selected-work__item--r2 { grid-area: r2; }
 
-/* A whole tile is one link; the frame is the image, the label sits on its dark floor. */
+/* The pediment: its base is exactly the frame's width and sits on the frame's top rule. */
+.selected-work__crown {
+  width: 100%;
+  height: auto;
+  margin-bottom: -2px;
+}
+.selected-work .selected-work__crown-ground { fill: var(--ink); stroke: none; }
+
+/* A whole frame is one link. Double gold rule, inner stepped hairline rule, midnight panel. */
 .selected-work__tile {
   position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid rgb(241 243 250 / 0.07);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shape-shadow, 0 24px 80px rgba(8, 10, 18, 0.7));
+  align-items: center;
+  gap: clamp(12px, 1.8svh, 18px);
+  padding: clamp(18px, 2.4svh, 26px) clamp(16px, 1.6vw, 24px);
+  border: var(--rule) double var(--gold);
+  background: rgb(14 26 36 / 0.92);  /* midnight panel — the ground, not a gold fill */
   color: var(--fg);
   text-decoration: none;
+  transition: transform var(--dur) var(--ease);
 }
-.selected-work__tile:focus-visible {
-  outline: 2px solid var(--fg);
-  outline-offset: 4px;
-}
-
-.selected-work__media {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  overflow: hidden;
-  background: linear-gradient(180deg, #0B0D18 0%, #0A0C16 60%, var(--surface) 100%);
-}
-
-/* Hover: the light inside the frame leans in slowly (composited transform only). */
-.selected-work__scene {
-  position: absolute;
-  inset: -6%;
-  transition: transform 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
-}
-.selected-work__tile:hover .selected-work__scene,
-.selected-work__tile:focus-visible .selected-work__scene {
-  transform: scale(1.04);
-}
-
-/* The frame's dark floor: the label always reads on near-solid surface. */
-.selected-work__media::after {
+.selected-work__tile::before,
+.selected-work__tile::after {
   content: "";
   position: absolute;
-  inset: auto 0 0 0;
-  height: 58%;
-  background: linear-gradient(
-    180deg,
-    rgb(16 19 34 / 0) 0%,
-    rgb(16 19 34 / 0.5) 30%,
-    rgb(16 19 34 / 0.88) 60%,
-    rgb(16 19 34 / 0.97) 82%,
-    rgb(16 19 34 / 1) 100%
-  );
   pointer-events: none;
+  border: 1px solid rgb(232 216 166 / 0.34);
+}
+.selected-work__tile::before { inset: 6px 14px; }
+.selected-work__tile::after  { inset: 14px 6px; }
+.selected-work__tile > * { position: relative; z-index: 1; }
+
+.selected-work__tile:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 5px;
 }
 
-.selected-work__caption {
-  position: absolute;
-  z-index: 1;
-  top: 14px;
-  left: clamp(16px, 1.6vw, 22px);
-  max-width: calc(100% - 2 * clamp(16px, 1.6vw, 22px));
+/* ---- placeholder image frame: stepped gold frame, sunburst line work ------------------- */
+
+.selected-work__media {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  padding: 0 0 10px;
   overflow: hidden;
-  /* The caption sits high in the frame where the glows are; its own near-opaque ground keeps
-     it ≥ 6:1 at the brightest point of any light behind it. */
-  padding: 0.3em 0.7em;
-  border-radius: 999px;
-  background: rgb(8 10 18 / 0.78);
-  color: color-mix(in srgb, var(--muted) 80%, var(--fg));
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
+  border: 4px double rgb(201 162 39 / 0.75);
+  background: var(--ink);
+  clip-path: polygon(
+    0 10px, 10px 10px, 10px 0,
+    calc(100% - 10px) 0, calc(100% - 10px) 10px, 100% 10px,
+    100% calc(100% - 10px), calc(100% - 10px) calc(100% - 10px), calc(100% - 10px) 100%,
+    10px 100%, 10px calc(100% - 10px), 0 calc(100% - 10px)
+  );
+}
+/* The lead frame is tall: its image grows to fill the column. */
+.selected-work__tile--lead .selected-work__media {
+  flex: 1;
+  min-height: clamp(260px, 38svh, 460px);
+  aspect-ratio: auto;
+}
+
+.selected-work__burst {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from -0.4deg at 50% 78%,
+    rgb(232 216 166 / 0.16) 0deg 0.8deg,
+    transparent 0.8deg 10deg
+  );
+  -webkit-mask-image: radial-gradient(ellipse 80% 90% at 50% 78%, #000, transparent 75%);
+          mask-image: radial-gradient(ellipse 80% 90% at 50% 78%, #000, transparent 75%);
+  opacity: 0.7;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.selected-work__media-fan {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 40%;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+.selected-work__tile--lead .selected-work__media-fan { width: 52%; top: 52%; }
+
+.selected-work__caption {
+  position: relative;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  color: var(--champagne);           /* 13:1 on ink */
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
+/* ---- label ----------------------------------------------------------------------------- */
+
 .selected-work__label {
-  position: relative;
-  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "index index"
-    "name  arrow"
-    "disc  arrow";
-  align-items: end;
-  column-gap: 0.75rem;
-  margin-top: auto;
-  padding: 0 clamp(16px, 1.6vw, 22px) clamp(16px, 1.6vw, 20px);
+  justify-items: center;
+  gap: 0.35rem;
 }
 
 .selected-work__index {
-  grid-area: index;
-  margin-bottom: 0.35rem;
-  color: var(--muted);
+  color: var(--gold);                /* 7:1 on midnight */
   font-size: 0.75rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.4em;
+  margin-right: -0.4em;
 }
 
 .selected-work__name {
-  grid-area: name;
-  color: var(--fg);
+  color: var(--champagne);
   font-family: var(--font-display);
-  font-size: clamp(1.125rem, 0.95rem + 0.5vw, 1.375rem);
-  font-weight: 300;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.125rem, 0.85rem + 0.7vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  margin-right: -0.12em;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
-.selected-work__item--1 .selected-work__name {
-  font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem);
+.selected-work__tile--lead .selected-work__name {
+  font-size: clamp(1.5rem, 1rem + 1.4vw, 2.25rem);
 }
 
 .selected-work__discipline {
-  grid-area: disc;
-  margin-top: 0.25rem;
-  overflow: hidden;
-  color: color-mix(in srgb, var(--fg) 72%, var(--bg));
+  color: var(--muted);               /* ≥ 7:1 on midnight */
   font-size: 0.8125rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-.selected-work__tile-arrow {
-  grid-area: arrow;
-  align-self: end;
-  margin-bottom: 0.2rem;
-  color: var(--colors-palette-bloom-gold, #E8B98A);
+/* ---- foot: one centred button between two double rules --------------------------------- */
+
+.selected-work__foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 2vw, 28px);
+  width: min(100%, 720px);
 }
 
-/* ---- per-tile light ------------------------------------------------------------------- */
-
-.selected-work__glow--velvet,
-.selected-work__glow--g2,
-.selected-work__glow--key,
-.selected-work__glow--halo,
-.selected-work__glow--screen {
-  will-change: transform, opacity;
+.selected-work__foot-rule {
+  display: block;
+  height: 6px;
+  border-block: 2px solid var(--gold);
 }
 
-/* 01 Sajawat Jewellery — gold glints over deep violet velvet. */
-.selected-work__glow--velvet {
-  --rgb: 124 77 255;
-  --a: 0.5;
-  left: -15%;
-  top: 0;
-  width: 130%;
-  aspect-ratio: 1.4;
-  animation: selected-work-sway 18s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+/* Builds on theme.css's .button: a small gold plate with ink type (≈ 8:1), square corners. */
+.selected-work__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  outline: 1px solid var(--gold);
+  outline-offset: 4px;               /* a second rule: the button is double-framed too */
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.selected-work__glow--g1,
-.selected-work__glow--g2,
-.selected-work__glow--g3 {
-  --rgb: 232 185 138;
-  --a: 0.75;
-  aspect-ratio: 1;
+.selected-work__cta:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 6px;
 }
-.selected-work__glow--g1 { left: 22%; top: 20%; width: 14%; --a: 0.55; }
-.selected-work__glow--g2 { left: 42%; top: 26%; width: 22%;
-  animation: selected-work-glint 8s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate; }
-.selected-work__glow--g3 { left: 66%; top: 16%; width: 11%; --a: 0.5; }
-
-/* 02 Nav Shristi — a warm portrait key light from the side, a violet rim behind. */
-.selected-work__glow--key {
-  --rgb: 232 185 138;
-  --a: 0.5;
-  left: 0;
-  top: -6%;
-  width: 78%;
-  aspect-ratio: 0.9;
-  animation: selected-work-sway 14s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
-}
-.selected-work__glow--rim {
-  --rgb: 124 77 255;
-  --a: 0.5;
-  right: -18%;
-  top: 4%;
-  width: 72%;
-  aspect-ratio: 0.9;
+.selected-work .selected-work__arrow {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  stroke: currentColor;
+  transition: transform var(--dur) var(--ease);
 }
 
-/* 03 Website projects — the glow of a screen turned in 3D space. */
-.selected-work__glow--screen {
-  --rgb: 124 77 255;
-  --a: 0.68;
-  left: 26%;
-  top: 0;
-  width: 64%;
-  aspect-ratio: 1.3;
-  border-radius: 38%;
-  transform: perspective(500px) rotateY(-30deg) rotateX(8deg);
-  animation: selected-work-screen 16s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+@media (hover: hover) {
+  .selected-work__tile:hover { transform: translate3d(0, -6px, 0); }
+  .selected-work__tile:hover .selected-work__burst { opacity: 1; }
+  .selected-work__cta:hover { background: var(--champagne); border-color: var(--champagne); }
+  .selected-work__cta:hover .selected-work__arrow { transform: translate3d(2px, -2px, 0); }
 }
-.selected-work__glow--glint {
-  --rgb: 232 185 138;
-  --a: 0.3;
-  left: 16%;
-  top: 6%;
-  width: 28%;
-  aspect-ratio: 0.5;
-  transform: rotate(-14deg);
-}
-.selected-work__glow--fill {
-  --rgb: 124 77 255;
-  --a: 0.3;
-  left: -28%;
-  bottom: 4%;
-  width: 90%;
-  aspect-ratio: 1.3;
+.selected-work__tile:focus-visible { transform: translate3d(0, -6px, 0); }
+.selected-work__tile:focus-visible .selected-work__burst { opacity: 1; }
+
+/* ---- reveal (JS sets data-reveal only when motion is allowed) ------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .selected-work[data-reveal] :is(.selected-work__head-fan, .selected-work__eyebrow, .selected-work__title, .selected-work__rule, .selected-work__body, .selected-work__item, .selected-work__foot) {
+    transition:
+      opacity calc(var(--dur) * 2.5) var(--ease),
+      transform calc(var(--dur) * 2.5) var(--ease);
+  }
+  .selected-work[data-reveal="pending"] :is(.selected-work__head-fan, .selected-work__eyebrow, .selected-work__title, .selected-work__body, .selected-work__item) {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  .selected-work[data-reveal="pending"] :is(.selected-work__rule, .selected-work__foot) {
+    opacity: 0;
+    transform: scaleX(0);            /* draws out from the centre */
+  }
+  .selected-work[data-reveal="done"] .selected-work__eyebrow { transition-delay: 80ms; }
+  .selected-work[data-reveal="done"] .selected-work__title { transition-delay: 160ms; }
+  .selected-work[data-reveal="done"] .selected-work__rule { transition-delay: 360ms; }
+  .selected-work[data-reveal="done"] .selected-work__body { transition-delay: 440ms; }
+  /* Lead first, then both wings together — the motion stays symmetrical. */
+  .selected-work[data-reveal="done"] .selected-work__item--lead { transition-delay: 560ms; }
+  .selected-work[data-reveal="done"] .selected-work__item--wing { transition-delay: 800ms; }
+  .selected-work[data-reveal="done"] .selected-work__foot { transition-delay: 1000ms; }
 }
 
-/* 04 Ornate.Aura and 05 AI — a soft violet ring (aura / agent halo). */
-.selected-work__glow--halo {
-  left: 18%;
-  top: -10%;
-  width: 64%;
-  aspect-ratio: 1;
-  background: radial-gradient(
-    closest-side,
-    rgb(124 77 255 / 0.1) 0%,
-    rgb(124 77 255 / 0.16) 22%,
-    rgb(124 77 255 / 0.32) 42%,
-    rgb(124 77 255 / 0.42) 56%,
-    rgb(124 77 255 / 0.32) 68%,
-    rgb(124 77 255 / 0.16) 80%,
-    rgb(124 77 255 / 0.05) 91%,
-    rgb(124 77 255 / 0) 100%
-  );
-  animation: selected-work-breathe 11s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
-}
-.selected-work__glow--warm {
-  --rgb: 232 185 138;
-  --a: 0.4;
-  left: 32%;
-  top: 8%;
-  width: 36%;
-  aspect-ratio: 1;
-}
-.selected-work__glow--core {
-  --rgb: 232 185 138;
-  --a: 0.5;
-  left: 39%;
-  top: 10%;
-  width: 22%;
-  aspect-ratio: 1;
-}
-.selected-work__glow--n1,
-.selected-work__glow--n2 {
-  --rgb: 124 77 255;
-  --a: 0.7;
-  width: 14%;
-  aspect-ratio: 1;
-}
-.selected-work__glow--n1 { left: 6%; top: 28%; }
-.selected-work__glow--n2 { right: 8%; top: 22%; --rgb: 232 185 138; --a: 0.45; width: 10%; }
-
-@keyframes selected-work-sway {
-  0%   { transform: translate3d(0, 0, 0) scale(1);      opacity: 0.8; }
-  100% { transform: translate3d(4%, 3%, 0) scale(1.06); opacity: 1; }
-}
-@keyframes selected-work-glint {
-  0%   { transform: scale(0.8);  opacity: 0.45; }
-  100% { transform: scale(1.15); opacity: 1; }
-}
-@keyframes selected-work-breathe {
-  0%   { transform: scale(0.97); opacity: 0.85; }
-  100% { transform: scale(1.04); opacity: 1; }
-}
-@keyframes selected-work-screen {
-  0%   { transform: perspective(500px) rotateY(-30deg) rotateX(8deg); opacity: 0.85; }
-  100% { transform: perspective(500px) rotateY(-22deg) rotateX(5deg) translate3d(-3%, 2%, 0); opacity: 1; }
-}
-
-/* ---- smaller screens -------------------------------------------------------------------- */
+/* ---- tablets: lead across the top, two mirrored pairs below --------------------------- */
 
 @media (max-width: 1024px) {
-  .selected-work {
-    grid-template-columns: 1fr;
-    align-items: start;
+  .selected-work__wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "lead lead"
+      "l1   r1"
+      "l2   r2";
   }
-  .selected-work__title { max-width: 16ch; }
-  .selected-work__body { max-width: 44ch; }
-  .selected-work__wall { grid-auto-rows: clamp(220px, 30vw, 264px); }
-  .selected-work__bloom--violet { width: 100%; }
+  .selected-work__item--lead {
+    width: min(100%, 560px);
+    justify-self: center;
+  }
+  .selected-work__tile--lead .selected-work__media {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
 }
+
+/* ---- phones: one tall column, every frame centred ------------------------------------- */
 
 @media (max-width: 640px) {
-  .selected-work { padding-block: var(--space-s); }
   .selected-work__wall {
-    grid-template-columns: 1fr;
-    grid-auto-rows: 240px;
+    grid-template-columns: minmax(0, 26rem);
+    grid-template-areas: none;
+    justify-content: center;
+    gap: clamp(24px, 4svh, 36px);
   }
-  .selected-work__item--1 { grid-row: span 1; }
-  .selected-work__item--1 .selected-work__name { font-size: 1.375rem; }
-  .selected-work__bloom--violet { width: 100%; aspect-ratio: 0.6; bottom: 0; }
-  .selected-work__bloom--gold   { width: 90%; }
+  .selected-work__item { grid-area: auto !important; }
+  .selected-work__item--lead { width: 100%; }
+  .selected-work__tile--lead .selected-work__media { aspect-ratio: 4 / 5; }
+  .selected-work__foot { grid-template-columns: minmax(16px, 1fr) auto minmax(16px, 1fr); }
 }
 
-/* ---- reduced motion: everything holds still (base.css's 0.01ms duration would flicker an
-   infinite animation, so stop it outright). -------------------------------------------- */
+@media (max-width: 400px) {
+  .selected-work { padding-inline: calc(var(--inset) + 14px); }
+  .selected-work__eyebrow { letter-spacing: 0.22em; margin-right: -0.22em; }
+  .selected-work__cta { letter-spacing: 0.16em; padding-inline: 1em; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .selected-work__bloom,
-  .selected-work__glow {
-    animation: none !important;
-    will-change: auto !important;
-  }
-  .selected-work__scene,
-  .selected-work__arrow,
-  .selected-work__tile-arrow {
+  .selected-work :is(.selected-work__head-fan, .selected-work__eyebrow, .selected-work__title, .selected-work__rule, .selected-work__body, .selected-work__item, .selected-work__foot, .selected-work__tile, .selected-work__arrow) {
+    opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
