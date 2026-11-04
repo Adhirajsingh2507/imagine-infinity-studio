@@ -13,9 +13,11 @@ import HomeCta from "../sections/home-cta.jsx";
 // outside <main>, ahead of everything else; it unmounts to a hidden node once the site is in
 // (and is skipped entirely under navigator.webdriver).
 //
-// The ground and the aurora light come from styles/theme.css + styles/brand.css (body
-// background) and each section's own static blooms; the page adds no decoration of its own.
-// The only <h1> lives in home-hero.
+// Art Deco: each section brings its own mirrored composition (double-ruled stepped frames,
+// fan / chevron / sunburst ornament, faint mirrored star field) over the ink ground from
+// styles/theme.css + styles/brand.css; the page adds no decoration of its own.
+// The only <h1> lives in home-hero; pillars, selected-work, difference and home-cta use <h2>
+// and below.
 export default function HomePage() {
   return (
     <>
