@@ -1,0 +1,86 @@
+# Imagine Infinity Studio — decisions & build log
+
+Every decision the owner has made, and what is being built from it. Agents: these decisions
+override older guidance anywhere else in the repo (including the "aurora" look in CLAUDE.md
+history). When something here is marked **PROPOSED**, it is waiting for the owner — do not build
+it as final.
+
+Last updated: 2026-11-04.
+
+---
+
+## 1. Visual theme — redesign (started 2026-11-04)
+
+The first build (aurora: violet/peach blooms, thin serif) was rejected by the owner as "looking
+very bad". The redesign:
+
+| Topic | Decision |
+|---|---|
+| Theme | **Art Deco** (Weave design guide `art-deco`), blended evenly with the feel of **orbita.bar** (space, orbit lines, huge condensed poster type). |
+| Palette | Art Deco: midnight `#0E1A24`, ink `#0A0F14`, gold `#C9A227`, champagne `#E8D8A6`, emerald `#0B5E51`, cream `#F3EDDF` — **plus violet `#7C4DFF` as a subtle accent only**. Gold is for line, type and ornament, never a large flat fill. |
+| Display font | **Anton** (free, SIL Open Font License; a look-alike of orbita's Druk). Self-hosted. |
+| Body font | **Inter Tight** (free, SIL OFL). Self-hosted. |
+| Heading style | Big headlines: uppercase condensed, set **tight**. Wide letter-spacing only on small labels/eyebrows. |
+| Layout | **Art Deco everywhere**: centred, mirrored, symmetrical; stepped frames, double rules, fan/chevron/sunburst ornament. |
+| Full frame | **Use the whole 16:9 (laptop) and 9:16 (phone) frame — no unused pixels.** Compositions fill the screen edge to edge in both orientations. |
+| Pillars | **One uniform Art Deco treatment for all four pillars first** (individual identities may come later). |
+| Corners & depth | Square or stepped corners only, no soft shadows. |
+| Copy | Unchanged — `content/site-copy.md` stays the source of truth. |
+| Optimisation | Must be optimised for **both phones and laptops**. |
+
+## 2. Home hero — the Earth film
+
+| Topic | Decision |
+|---|---|
+| Format | **Pre-rendered film**, rendered in **Blender (Cycles, true ray tracing)** on the owner's laptop. |
+| Look | **Realistic** Earth (no halftone). Real lighting: sun, atmosphere scattering, ocean reflection, terrain, clouds with shadows. |
+| Sequence | 1) Wide shot: the sun shining on the spinning Earth → 2) the sun leaves frame; whole Earth up front, spinning, closer → 3) zoom: all of India → 4) zoom: West Bengal → 5) zoom: Kolkata (final). |
+| Playback | **Stage clips** (one short clip per stage, played when the visitor scrolls to that stage) on **both phones and laptops**. |
+| Renders | Two versions: **16:9 for laptops, 9:16 for phones**; each device downloads only its own. AV1 + H.264, and a still frame for reduced motion / slow connections. |
+| Size budget | Phones **4–8 MB**, laptops **10–20 MB**. |
+| Opening | The existing opening (loader → enter gate → intro video with music) **still plays first**, then the site with the film. |
+| Text | **One line per stage**, taken from the draft's copy (see §4, PROPOSED). |
+| Highlight | **India, West Bengal and Kolkata** are marked and **glow** with a **translucent orange-yellowish tint**; **roads in black, highlighted**. |
+| Boundary | India's **official boundary (Survey of India)**, including all of Jammu & Kashmir, Ladakh and Arunachal Pradesh. |
+| Ashoka Chakra | **Black**, at **India's centre**, with **text floating around it** (from the draft's copy — §4, PROPOSED). |
+| Roads by zoom | India: national highways · West Bengal: state highways · Kolkata: main city roads. Source: OpenStreetMap — needs the credit "© OpenStreetMap contributors" (owner agreed; footer). |
+| Final frame | **The whole city with Howrah, about 30 km across.** |
+| Imagery | **Landsat** (public domain) for the West Bengal / Kolkata zooms; NASA Blue Marble / Black Marble (public domain) for the Earth. |
+| Rendering | Blender 5.2.3 installed in `~/apps` (no system install). **Long renders run only when the owner says so** — not now. Remind the owner when the scene is ready to render. |
+
+## 3. Process
+
+| Topic | Decision |
+|---|---|
+| Theme restyle | Through **Weave** (new run with the `art-deco` style; design gate for owner approval). |
+| Branch | All redesign work on **`theme/art-deco`**, with Vercel preview links. `main` (which auto-deploys production) is untouched until the owner approves. |
+| Questions | Always ask the owner on edge cases or preferences — never assume. |
+
+## 4. Copy for the film — PROPOSED (waiting for owner approval)
+
+The draft has no copy written for the Earth stages, so these lines are taken from the draft's
+existing copy:
+
+| Stage | Line |
+|---|---|
+| 1 · Sun and spinning Earth | The next version of your business starts here. |
+| 2 · Whole Earth, up front | Not built to follow the curve. Built to move beyond it. |
+| 3 · India + Ashoka Chakra | Four pillars. Infinite possibilities. |
+| 4 · West Bengal | Everything starts somewhere. |
+| 5 · Kolkata | Your next big move starts with an idea. — Kolkata, India |
+
+Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISATION · AI**.
+
+## 5. Reminders
+
+- [ ] Remind the owner to start the long Blender render when the scene and the low-quality
+      preview are approved.
+- [ ] Owner to approve the §4 copy.
+
+## 6. Build log
+
+- 2026-11-03 → 04 — First build (aurora theme) through Weave run `run-1793704845605`; merged to
+  `main` (93c9da8) and live at https://imagine-infinity-studio.vercel.app. Owner rejected the look.
+- 2026-11-04 — Redesign decisions above recorded. Branch `theme/art-deco` created. Blender 5.2.3 LTS
+  installed to `~/apps` (checksum verified). Anton + Inter Tight added to `styles/fonts/` (OFL
+  licences alongside). CLAUDE.md and `weave.brief` switched to the Art Deco rules.
