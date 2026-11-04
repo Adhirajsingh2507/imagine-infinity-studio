@@ -1,38 +1,104 @@
-/* Floating sound toggle. A quiet round control over the page's light — no bloom of its own.
-   Its ground is near-opaque base so the icon holds contrast over the brightest bloom
-   (fg on ~#0B0C18 ≈ 17:1; the 1px ring is a soft edge, not a hard rule). Motion is
-   transform/opacity only, on the aurora's duration and easing. */
+/* Floating sound toggle — Art Deco. A small square plaque: ink ground, a double gold rule,
+   stepped gold corner brackets set just outside it, and a mirrored five-line "fan" of gold
+   bars as the icon. Square corners only, no shadow, no gold fill. Gold (#C9A227) on ink
+   (#0A0F14) ≈ 8.3:1. Motion is transform/opacity only, on the guide's stately easing. */
 
 .soundtrack {
   position: fixed;
-  left: calc(env(safe-area-inset-left, 0px) + clamp(14px, 3vw, 28px));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(14px, 3vw, 28px));
+  left: calc(env(safe-area-inset-left, 0px) + clamp(16px, 3vw, 32px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(16px, 3vw, 32px));
   z-index: 60; /* above the sticky nav (50), below the opening overlay */
   pointer-events: none;
 }
 
 .soundtrack__toggle {
+  --st-gold: var(--accent, #C9A227);
+  --st-ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
+  --st-dur: 400ms;
+
   pointer-events: auto;
+  position: relative;
   display: inline-grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  min-height: 48px;
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
   padding: 0;
-  border-radius: 999px;
-  border: var(--border, 1px) solid rgb(241 243 250 / 0.16);
-  background: rgb(8 10 18 / 0.78);
-  color: var(--fg);
-  box-shadow: var(--shape-shadow, 0 24px 80px rgba(8, 10, 18, 0.7));
+  border: 4px double var(--st-gold); /* the double rule */
+  border-radius: 0;
+  background: rgb(10 15 20 / 0.9); /* ink, near-opaque over any bloom behind it */
+  color: var(--st-gold);
+  box-shadow: none;
   cursor: pointer;
-  opacity: 0.82;
+  opacity: 0.86;
   transition:
-    opacity var(--motion-duration, 600ms) var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)),
-    transform var(--motion-duration, 600ms) var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+    opacity var(--st-dur) var(--st-ease),
+    transform var(--st-dur) var(--st-ease);
+}
+
+/* Stepped corner brackets, 5px outside the plaque: two-step "L"s at all four corners,
+   mirrored on both axes. Drawn with gradients, so no fill — line only. */
+.soundtrack__toggle::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  --st-l: 10px; /* bracket arm */
+  --st-s: 5px;  /* inner step */
+  background:
+    /* outer arms */
+    linear-gradient(var(--st-gold), var(--st-gold)) top left / var(--st-l) 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) top left / 1px var(--st-l),
+    linear-gradient(var(--st-gold), var(--st-gold)) top right / var(--st-l) 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) top right / 1px var(--st-l),
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom left / var(--st-l) 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom left / 1px var(--st-l),
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom right / var(--st-l) 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom right / 1px var(--st-l);
+  background-repeat: no-repeat;
+  opacity: 0.55;
+  transform: scale(0.94);
+  transition:
+    opacity var(--st-dur) var(--st-ease),
+    transform var(--st-dur) var(--st-ease);
+}
+
+/* The inner step of each corner: a second, smaller L tucked inside the first. */
+.soundtrack__toggle::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--st-gold), var(--st-gold)) top left / 5px 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) top left / 1px 5px,
+    linear-gradient(var(--st-gold), var(--st-gold)) top right / 5px 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) top right / 1px 5px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom left / 5px 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom left / 1px 5px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom right / 5px 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom right / 1px 5px;
+  background-repeat: no-repeat;
+  opacity: 0.55;
+  transition: opacity var(--st-dur) var(--st-ease);
 }
 
 .soundtrack__toggle:hover,
+.soundtrack__toggle:focus-visible,
 .soundtrack__toggle.is-playing {
+  opacity: 1;
+}
+
+.soundtrack__toggle:hover::before,
+.soundtrack__toggle:focus-visible::before,
+.soundtrack__toggle.is-playing::before {
+  opacity: 1;
+  transform: none;
+}
+
+.soundtrack__toggle:hover::after,
+.soundtrack__toggle:focus-visible::after,
+.soundtrack__toggle.is-playing::after {
   opacity: 1;
 }
 
@@ -41,54 +107,76 @@
 }
 
 .soundtrack__toggle:focus-visible {
-  outline: 2px solid var(--colors-palette-bloom-gold, #E8B98A);
-  outline-offset: 3px;
-  opacity: 1;
+  outline: 2px solid var(--colors-palette-champagne, #E8D8A6);
+  outline-offset: 12px; /* clear of the corner brackets */
 }
 
-/* ---- icon: four 1.5px lines -------------------------------------------------------- */
+/* ---- icon: five thin gold lines, mirrored like a fan ------------------------------- */
 
 .soundtrack__bars {
   display: flex;
   align-items: center;
   gap: 3px;
-  height: 16px;
+  height: 18px;
 }
 
 .soundtrack__bars > span {
   display: block;
   width: 1.5px;
-  height: 16px;
-  border-radius: 1px;
+  height: 18px;
   background: currentColor;
-  transform: scaleY(0.18);
+  transform: scaleY(0.16);
   transform-origin: center;
-  transition: transform var(--motion-duration, 600ms) var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+  transition: transform var(--st-dur) var(--st-ease);
 }
 
-/* Playing: resting heights, then a slow drift that loops seamlessly (0% = 100%). */
-.is-playing .soundtrack__bars > span:nth-child(1) { transform: scaleY(0.45); }
-.is-playing .soundtrack__bars > span:nth-child(2) { transform: scaleY(0.9); }
-.is-playing .soundtrack__bars > span:nth-child(3) { transform: scaleY(0.6); }
-.is-playing .soundtrack__bars > span:nth-child(4) { transform: scaleY(0.75); }
+/* Playing: a symmetric fan of resting heights, tallest at the centre. */
+.is-playing .soundtrack__bars > span:nth-child(1),
+.is-playing .soundtrack__bars > span:nth-child(5) { transform: scaleY(0.4); }
+.is-playing .soundtrack__bars > span:nth-child(2),
+.is-playing .soundtrack__bars > span:nth-child(4) { transform: scaleY(0.7); }
+.is-playing .soundtrack__bars > span:nth-child(3) { transform: scaleY(1); }
 
+/* A slow, stately breath. Mirrored pairs share timing, so the icon stays symmetrical. */
 @media (prefers-reduced-motion: no-preference) {
-  .is-playing .soundtrack__bars > span {
-    animation: soundtrack-drift 1.6s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite;
+  .is-playing .soundtrack__bars > span:nth-child(3) {
+    animation: soundtrack-centre 2.4s var(--st-ease) infinite;
   }
-  .is-playing .soundtrack__bars > span:nth-child(2) { animation-duration: 1.9s; animation-delay: -0.4s; }
-  .is-playing .soundtrack__bars > span:nth-child(3) { animation-duration: 1.4s; animation-delay: -0.9s; }
-  .is-playing .soundtrack__bars > span:nth-child(4) { animation-duration: 2.2s; animation-delay: -0.2s; }
+  .is-playing .soundtrack__bars > span:nth-child(2),
+  .is-playing .soundtrack__bars > span:nth-child(4) {
+    animation: soundtrack-mid 2.4s var(--st-ease) -0.6s infinite;
+  }
+  .is-playing .soundtrack__bars > span:nth-child(1),
+  .is-playing .soundtrack__bars > span:nth-child(5) {
+    animation: soundtrack-outer 2.4s var(--st-ease) -1.2s infinite;
+  }
 }
 
-@keyframes soundtrack-drift {
-  0%,
-  100% { transform: scaleY(0.3); }
-  50% { transform: scaleY(1); }
+@keyframes soundtrack-centre {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.55); }
+}
+@keyframes soundtrack-mid {
+  0%, 100% { transform: scaleY(0.7); }
+  50% { transform: scaleY(0.35); }
+}
+@keyframes soundtrack-outer {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(0.2); }
+}
+
+@media (max-width: 480px) {
+  .soundtrack__toggle {
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .soundtrack__toggle,
+  .soundtrack__toggle::before,
+  .soundtrack__toggle::after,
   .soundtrack__bars > span {
     transition: none;
     animation: none;
