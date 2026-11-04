@@ -1,14 +1,17 @@
 import { useEffect, useRef } from "react";
 import "./pillars.css";
 
-// Home · Section 2 — Four pillars. "Home creates curiosity."
-// The mockup's row of four image-led cards, each with a small numbered label and an arrow.
-// No photos have been supplied yet, so each card's image is a labelled placeholder frame lit
-// in that pillar's own visual language — Marketing: a cinematic key light and anamorphic
-// streak; Website & CRM: the glow of a screen turned in 3D space; Optimisation: points of
-// discovery across a dark field; AI: a halo around a core with connected nodes. All of it is
-// light (static radial gradients drifting on transform/opacity), the only decorative device.
-// Cards lean toward a fine pointer (3D-feeling tilt + parallax light); still otherwise.
+// Home · Section 2 — Four pillars. Art Deco × orbita.
+// Literally four pillars: each is an identical column — a stepped capital crowned by a fan, a
+// double-ruled shaft holding the image frame and copy, and a stepped plinth. One uniform
+// treatment (owner's decision); the pillars differ by number, title and copy only. The two
+// inner pillars stand higher than the two outer ones, so the colonnade is mirrored about the
+// vertical axis. The heading is crowned by a fan and closed by a chevron double rule; a faint
+// sunburst rises behind it. On reveal the ornament draws out from the centre, the inner pair
+// rises first and the outer pair follows together. Hover/focus lifts a pillar and lights its fan.
+//
+// No photos yet: each shaft holds a labelled placeholder frame (stepped gold frame, sunburst
+// line work, a caption naming what goes there).
 const PILLARS = [
   {
     id: "marketing",
@@ -19,7 +22,6 @@ const PILLARS = [
     href: "services.html#svc-marketing",
     media: "cinematic campaign footage and motion graphics",
     caption: "Campaign footage",
-    lights: ["key", "streak", "fill"],
   },
   {
     id: "website-crm",
@@ -30,7 +32,6 @@ const PILLARS = [
     href: "services.html#svc-website-crm",
     media: "an interactive 3D website and CRM interface",
     caption: "3D interface preview",
-    lights: ["screen", "glint", "fill"],
   },
   {
     id: "optimisation",
@@ -41,7 +42,6 @@ const PILLARS = [
     href: "services.html#svc-optimisation",
     media: "a visualised network of search and discovery",
     caption: "Discovery network",
-    lights: ["field", "p1", "p2", "p3", "p4", "p5", "p6"],
   },
   {
     id: "ai",
@@ -52,124 +52,163 @@ const PILLARS = [
     href: "services.html#svc-ai",
     media: "an AI agent and its connected workflows",
     caption: "AI agent demo",
-    lights: ["halo", "core", "n1", "n2"],
   },
 ];
 
+// Half sunburst: rays from the centre of a base line.
+function fanRays(cx, cy, r0, r1, count) {
+  let d = "";
+  for (let i = 0; i <= count; i++) {
+    const a = Math.PI - (Math.PI * i) / count;
+    d +=
+      `M${(cx + r0 * Math.cos(a)).toFixed(2)} ${(cy - r0 * Math.sin(a)).toFixed(2)}` +
+      `L${(cx + r1 * Math.cos(a)).toFixed(2)} ${(cy - r1 * Math.sin(a)).toFixed(2)}`;
+  }
+  return d;
+}
+
+const HEAD_RAYS = fanRays(100, 60, 12, 56, 18);
+const CAPITAL_RAYS = fanRays(120, 52, 12, 34, 10);
+const MEDIA_RAYS = fanRays(60, 56, 10, 40, 12);
+
+// Stepped capital: three tiers stepping in to a fan, drawn as two parallel outlines (a double
+// rule). Its base is exactly the shaft's width so it sits on the shaft's top rule.
+function Capital() {
+  return (
+    <svg className="pillars__capital" viewBox="0 0 240 72" aria-hidden="true" focusable="false">
+      <path className="pillars__capital-ground" d="M0 72V60H20V48H44V36H196V48H220V60H240V72Z" />
+      <path d="M0 71V59H19V47H43V35H197V47H221V59H240" />
+      <path d="M6 71V65H25V53H49V41H191V53H215V65H234" />
+      <path className="pillars__fan" d={CAPITAL_RAYS} />
+      <path className="pillars__fan pillars__fan--arc" d="M108 52A12 12 0 0 1 132 52" />
+      <path className="pillars__jewel" d="M120 2L124 6L120 10L116 6Z" />
+    </svg>
+  );
+}
+
+// Stepped plinth: three widening rules under the shaft.
+function Plinth() {
+  return (
+    <svg className="pillars__plinth" viewBox="0 0 240 24" aria-hidden="true" focusable="false">
+      <path d="M0 1H240M-8 9H248M-16 17H256" />
+      <path className="pillars__plinth-thin" d="M-8 12H248M-16 20H256" />
+    </svg>
+  );
+}
+
+function ChevronRule({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 200 16" aria-hidden="true" focusable="false">
+      <path d="M0 6H78M0 10H78M122 6H200M122 10H200" />
+      <path d="M82 2L88 8L82 14M90 2L96 8L90 14M118 2L112 8L118 14M110 2L104 8L110 14" />
+      <path className="pillars__jewel" d="M100 4L104 8L100 12L96 8Z" />
+    </svg>
+  );
+}
+
 export default function Pillars() {
-  const listRef = useRef(null);
+  const ref = useRef(null);
 
-  // Tilt: cards lean toward a fine pointer. Only writes four custom properties per card, once
-  // per animation frame; the transform itself is composited. Off for touch and reduced motion.
+  // Content is visible by default; the hidden starting state applies only once JS has marked
+  // the section as observable and motion is allowed.
   useEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof window === "undefined" || !window.matchMedia) return;
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let pending = null;
-
-    const apply = () => {
-      frame = 0;
-      if (!pending) return;
-      const { card, x, y } = pending;
-      pending = null;
-      card.style.setProperty("--tilt-x", `${(y * -7).toFixed(2)}deg`);
-      card.style.setProperty("--tilt-y", `${(x * 9).toFixed(2)}deg`);
-      card.style.setProperty("--light-x", x.toFixed(3));
-      card.style.setProperty("--light-y", y.toFixed(3));
-    };
-
-    const onMove = (e) => {
-      if (!fine.matches || reduce.matches || e.pointerType !== "mouse") return;
-      const card = e.target.closest?.(".pillars__card");
-      if (!card || !list.contains(card)) return;
-      const r = card.getBoundingClientRect();
-      const x = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
-      const y = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
-      card.dataset.tilt = "on";
-      pending = { card, x, y };
-      if (!frame) frame = requestAnimationFrame(apply);
-    };
-
-    const onLeave = (e) => {
-      const card = e.target.closest?.(".pillars__card");
-      if (!card || card.contains(e.relatedTarget)) return;
-      if (pending?.card === card) pending = null;
-      card.dataset.tilt = "off";
-      for (const p of ["--tilt-x", "--tilt-y", "--light-x", "--light-y"]) card.style.removeProperty(p);
-    };
-
-    list.addEventListener("pointermove", onMove, { passive: true });
-    list.addEventListener("pointerout", onLeave, { passive: true });
-    return () => {
-      list.removeEventListener("pointermove", onMove);
-      list.removeEventListener("pointerout", onLeave);
-      if (frame) cancelAnimationFrame(frame);
-    };
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    el.dataset.reveal = "pending";
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          el.dataset.reveal = "done";
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.1 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return (
-    <section id="pillars" data-design-node="pillars" className="pillars" aria-labelledby="pillars-title">
-      <div className="pillars__light" aria-hidden="true">
-        <span className="pillars__bloom pillars__bloom--violet" />
-        <span className="pillars__bloom pillars__bloom--gold" />
+    <section
+      ref={ref}
+      id="pillars"
+      data-design-node="pillars"
+      className="pillars"
+      aria-labelledby="pillars-title"
+    >
+      <div className="pillars__backdrop" aria-hidden="true">
+        <span className="pillars__sunburst" />
       </div>
 
-      <header className="pillars__head">
-        <p className="pillars__eyebrow">Four pillars. Infinite possibilities.</p>
-        <h2 id="pillars-title" className="pillars__title">
-          Everything your business needs to move forward.
-        </h2>
-      </header>
+      <div className="pillars__frame" aria-hidden="true">
+        <span className="pillars__corner pillars__corner--tl" />
+        <span className="pillars__corner pillars__corner--tr" />
+        <span className="pillars__corner pillars__corner--bl" />
+        <span className="pillars__corner pillars__corner--br" />
+      </div>
 
-      <ol className="pillars__list" ref={listRef}>
-        {PILLARS.map((p, i) => (
-          <li key={p.id} className="pillars__item">
-            <article className={`pillars__card pillars__card--${p.id}`} aria-labelledby={`pillars-${p.id}`}>
-              <figure className="pillars__media media-placeholder" aria-label={`Image coming soon: ${p.media}`}>
-                <span className="pillars__scene" aria-hidden="true">
-                  {p.lights.map((l) => (
-                    <span key={l} className={`pillars__glow pillars__glow--${l}`} />
-                  ))}
-                </span>
-                <figcaption className="pillars__caption" aria-hidden="true">
-                  {p.caption} · soon
-                </figcaption>
-              </figure>
+      <div className="pillars__inner">
+        <header className="pillars__head">
+          <svg className="pillars__head-fan" viewBox="0 0 200 64" aria-hidden="true" focusable="false">
+            <path className="pillars__fan" d={HEAD_RAYS} />
+            <path className="pillars__fan" d="M88 60A12 12 0 0 1 112 60" />
+            <path d="M0 60H200M24 63H176" />
+          </svg>
+          <p className="pillars__eyebrow">Four pillars. Infinite possibilities.</p>
+          <h2 id="pillars-title" className="pillars__title">
+            Everything your business needs to move forward.
+          </h2>
+          <ChevronRule className="pillars__rule" />
+        </header>
 
-              <div className="pillars__body">
-                <span className="pillars__index" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")} /
-                </span>
-                <h3 id={`pillars-${p.id}`} className="pillars__name">
-                  {p.title}
-                </h3>
-                <p className="pillars__tagline">{p.tagline}</p>
-                <p className="pillars__text">{p.body}</p>
-                <a className="pillars__link" href={p.href}>
-                  {p.cta}
-                  <svg
-                    className="pillars__arrow"
-                    viewBox="0 0 16 16"
-                    width="16"
-                    height="16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M5 11L11 5M6 5h5v5" />
-                  </svg>
-                </a>
-              </div>
-            </article>
-          </li>
-        ))}
-      </ol>
+        <ol className="pillars__list">
+          {PILLARS.map((p, i) => (
+            <li key={p.id} className={`pillars__item pillars__item--${i < 1 || i > 2 ? "outer" : "inner"}`}>
+              <article className="pillars__pillar" aria-labelledby={`pillars-${p.id}`}>
+                <Capital />
+                <div className="pillars__shaft">
+                  <span className="pillars__index" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 id={`pillars-${p.id}`} className="pillars__name">
+                    {p.title}
+                  </h3>
+                  <ChevronRule className="pillars__divider" />
+
+                  <figure className="pillars__media media-placeholder" aria-label={`Image coming soon: ${p.media}`}>
+                    <span className="pillars__media-burst" aria-hidden="true" />
+                    <svg className="pillars__media-fan" viewBox="0 0 120 60" aria-hidden="true" focusable="false">
+                      <path className="pillars__fan" d={MEDIA_RAYS} />
+                      <path d="M50 56A10 10 0 0 1 70 56M8 58H112" />
+                    </svg>
+                    <figcaption className="pillars__caption" aria-hidden="true">
+                      {p.caption} · soon
+                    </figcaption>
+                  </figure>
+
+                  <p className="pillars__tagline">{p.tagline}</p>
+                  <p className="pillars__text">{p.body}</p>
+                  <a className="pillars__link" href={p.href}>
+                    {p.cta}
+                    <svg
+                      className="pillars__arrow"
+                      viewBox="0 0 16 16"
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M5 11L11 5M6 5h5v5" />
+                    </svg>
+                  </a>
+                </div>
+                <Plinth />
+              </article>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
