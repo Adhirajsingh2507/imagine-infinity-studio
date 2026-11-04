@@ -1,0 +1,628 @@
+/* Services · 02 — Website & CRM. Copy left, a frame of floating 3D interface planes right, the
+   three things we build below, then the closing line and one action. Section light: two
+   enormous static radial blooms (no filter: blur), each fully transparent at its own edge. The
+   brightest light sits behind the frame, never behind body text; the group cards sit on a
+   near-opaque surface so their contrast never depends on a bloom. Everything moves on
+   transform/opacity only and holds still under reduced motion. */
+
+.svc-web {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--space-m);
+  /* The sticky nav (~84px) must not cover the section when reached via #svc-website-crm. */
+  scroll-margin-top: 96px;
+}
+
+/* ---- section light -------------------------------------------------------------------- */
+
+.svc-web__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Blooms fade out before the sides, so this clip never draws a line. */
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+.svc-web__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  /* Eased falloff with many stops: no banding on the dark ground, no defined rim. */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 34%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 52%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.16)) 70%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.05)) 86%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: svc-web-drift-a 42s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): vast, behind the frame. */
+.svc-web__bloom--violet {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.3;
+  width: min(76%, 940px);
+  aspect-ratio: 1.1;
+  top: -8%;
+  right: -14%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): faint, low, under the third card. */
+.svc-web__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.1;
+  width: min(60%, 760px);
+  aspect-ratio: 1.5;
+  bottom: 2%;
+  right: -10%;
+  animation-name: svc-web-drift-b;
+  animation-duration: 50s;
+}
+
+/* `alternate` makes each loop seamless: it eases out and back along the same path. */
+@keyframes svc-web-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.85; }
+  100% { transform: translate3d(-5%, 5%, 0) scale(1.06);  opacity: 1; }
+}
+
+@keyframes svc-web-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.03);   opacity: 1; }
+  100% { transform: translate3d(-6%, -4%, 0) scale(0.96); opacity: 0.75; }
+}
+
+/* ---- intro: copy + 3D frame ----------------------------------------------------------- */
+
+.svc-web__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(40px, 6vw, 96px);
+}
+
+.svc-web__copy {
+  max-width: 34rem;
+}
+
+.svc-web__eyebrow {
+  margin: 0 0 1.5rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.svc-web__index {
+  margin-right: 0.6em;
+  color: color-mix(in srgb, var(--muted) 85%, var(--fg));
+  letter-spacing: 0.14em;
+}
+
+/* Thin serif (--font-display via brand.css); one line per phrase, as on the mockup. */
+.svc-web__title {
+  margin: 0 0 1.75rem;
+  color: var(--fg);
+  font-size: clamp(2.125rem, 1.35rem + 3vw, 3.75rem);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.svc-web__lede {
+  margin: 0;
+  max-width: 36rem;
+  /* Lighter than --muted so it holds ≥ 4.5:1 over the brightest light it can cross (~8:1). */
+  color: color-mix(in srgb, var(--fg) 86%, var(--bg));
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* The placeholder frame: dark product-screenshot ground, lit from inside. */
+.svc-web__media {
+  --tilt-x: 0;
+  --tilt-y: 0;
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius, 16px);
+  background: linear-gradient(180deg, #0B0D18 0%, #0A0C16 62%, var(--surface) 100%);
+  box-shadow:
+    0 24px 80px rgb(8 10 18 / 0.7),
+    inset 0 0 0 var(--border, 1px) rgb(241 243 250 / 0.06);
+}
+
+.svc-web__scene {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
+}
+
+/* Light behind the planes: violet core, a warm edge — soft fields, never discs. */
+.svc-web__backlight {
+  position: absolute;
+  display: block;
+  inset: -10% -10% 0;
+  background:
+    radial-gradient(closest-side at 58% 46%,
+      rgb(124 77 255 / 0.34) 0%, rgb(124 77 255 / 0.2) 30%,
+      rgb(124 77 255 / 0.07) 62%, rgb(124 77 255 / 0) 100%),
+    radial-gradient(40% 36% at 80% 72%,
+      rgb(232 185 138 / 0.16) 0%, rgb(232 185 138 / 0.06) 50%, rgb(232 185 138 / 0) 100%);
+  will-change: opacity;
+  animation: svc-web-glow 14s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+@keyframes svc-web-glow {
+  0%   { opacity: 0.75; }
+  100% { opacity: 1; }
+}
+
+/* The stage drifts on its own; the stack inside turns towards the pointer. Two layers so the
+   two motions never fight over one transform. */
+.svc-web__stage {
+  position: absolute;
+  inset: 13% 9% 15%;
+  transform-style: preserve-3d;
+  animation: svc-web-float 18s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+@keyframes svc-web-float {
+  0%   { transform: rotateX(2deg) rotateY(-4deg) translate3d(0, 0, 0); }
+  100% { transform: rotateX(-2deg) rotateY(4deg) translate3d(0, -2%, 0); }
+}
+
+.svc-web__stack {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform:
+    rotateX(calc(14deg - var(--tilt-y) * 8deg))
+    rotateY(calc(-22deg + var(--tilt-x) * 12deg))
+    rotateZ(2deg);
+}
+
+.svc-web__plane {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  /* Glass: dark surface, a hairline edge, light from behind showing through. */
+  background: linear-gradient(160deg, rgb(26 30 52 / 0.78) 0%, rgb(16 19 34 / 0.86) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(241 243 250 / 0.09),
+    0 30px 70px rgb(8 10 18 / 0.55);
+  backface-visibility: hidden;
+}
+
+.svc-web__plane i {
+  display: block;
+  font-style: normal;
+}
+
+/* Website: back, largest. */
+.svc-web__plane--site {
+  inset: -4% 30% 30% -2%;
+  transform: translate3d(0, 0, -70px);
+}
+
+.svc-web__chrome {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 11%;
+  padding: 0 4%;
+  border-bottom: 1px solid rgb(241 243 250 / 0.06);
+}
+
+.svc-web__chrome i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(241 243 250 / 0.18);
+}
+
+.svc-web__url {
+  display: block;
+  flex: 0 1 46%;
+  height: 34%;
+  margin-left: 6%;
+  border-radius: 999px;
+  background: rgb(241 243 250 / 0.06);
+}
+
+/* The website's own hero: a small aurora — the light, not a new device. */
+.svc-web__hero-light {
+  position: absolute;
+  display: block;
+  inset: 11% 0 30%;
+  background:
+    radial-gradient(50% 60% at 30% 40%, rgb(124 77 255 / 0.45) 0%, rgb(124 77 255 / 0) 100%),
+    radial-gradient(40% 50% at 72% 55%, rgb(232 185 138 / 0.3) 0%, rgb(232 185 138 / 0) 100%);
+}
+
+.svc-web__line,
+.svc-web__pill {
+  position: absolute;
+  display: block;
+  left: 8%;
+  border-radius: 999px;
+}
+
+.svc-web__line { height: 3.4%; background: rgb(241 243 250 / 0.22); }
+.svc-web__line--title { bottom: 21%; width: 52%; height: 5%; background: rgb(241 243 250 / 0.32); }
+.svc-web__line--short { bottom: 14%; width: 34%; }
+
+.svc-web__pill {
+  bottom: 5%;
+  width: 18%;
+  height: 5.5%;
+  border: 1px solid rgb(232 185 138 / 0.6);
+}
+
+/* CRM dashboard: middle, offset right. */
+.svc-web__plane--crm {
+  inset: 24% -2% 4% 34%;
+  display: grid;
+  grid-template-columns: 16% 1fr;
+  grid-template-rows: 30% 1fr;
+  gap: 6%;
+  padding: 5%;
+  transform: translate3d(0, 0, 0);
+}
+
+.svc-web__side {
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12%;
+  padding-top: 4%;
+}
+
+.svc-web__side i {
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(241 243 250 / 0.12);
+}
+
+.svc-web__side i:first-child {
+  background: rgb(124 77 255 / 0.7);
+}
+
+.svc-web__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8%;
+}
+
+.svc-web__tiles i {
+  border-radius: 8px;
+  background: rgb(241 243 250 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(241 243 250 / 0.06);
+}
+
+.svc-web__tiles i:first-child {
+  background: linear-gradient(150deg, rgb(124 77 255 / 0.35), rgb(124 77 255 / 0.06));
+}
+
+.svc-web__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6%;
+  padding-top: 4%;
+  border-bottom: 1px solid rgb(241 243 250 / 0.1);
+}
+
+.svc-web__bars i {
+  flex: 1;
+  height: var(--h);
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, rgb(124 77 255 / 0.75) 0%, rgb(124 77 255 / 0.12) 100%);
+  transform-origin: bottom;
+  animation: svc-web-bar 7s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+.svc-web__bars i:nth-child(2n) { animation-delay: -2.3s; }
+.svc-web__bars i:nth-child(3n) { animation-delay: -4.6s; }
+.svc-web__bars i:last-child {
+  background: linear-gradient(180deg, rgb(232 185 138 / 0.85) 0%, rgb(232 185 138 / 0.14) 100%);
+}
+
+@keyframes svc-web-bar {
+  0%   { transform: scaleY(0.82); }
+  100% { transform: scaleY(1); }
+}
+
+/* Pipeline: front, small, closest to the viewer. */
+.svc-web__plane--pipe {
+  inset: 58% 50% -2% 4%;
+  padding: 4.5%;
+  transform: translate3d(0, 0, 90px);
+  background: linear-gradient(160deg, rgb(30 33 58 / 0.86) 0%, rgb(16 19 34 / 0.92) 100%);
+}
+
+.svc-web__cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7%;
+  height: 100%;
+}
+
+.svc-web__col {
+  display: flex;
+  flex-direction: column;
+  gap: 9%;
+  padding-top: 12%;
+  border-top: 2px solid rgb(241 243 250 / 0.12);
+}
+
+.svc-web__col:last-child { border-top-color: rgb(232 185 138 / 0.55); }
+
+.svc-web__col i {
+  flex: 0 0 18%;
+  border-radius: 5px;
+  background: rgb(241 243 250 / 0.07);
+}
+
+/* The slot the lead lands in: an empty, faintly outlined place. */
+.svc-web__col .svc-web__slot {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgb(241 243 250 / 0.06);
+}
+
+/* One lead travels New → Contacted → Won and back, eased; transform only. A step is one column
+   plus one gap: the gap is 7% of the grid, a column (91% / 3 ≈ 28.7%) — so 7 / 28.7 ≈ 24.4%. */
+.svc-web__col .svc-web__lead {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(120deg, rgb(232 185 138 / 0.85), rgb(232 185 138 / 0.4));
+  box-shadow: 0 0 22px rgb(232 185 138 / 0.35);
+  animation: svc-web-lead 12s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+@keyframes svc-web-lead {
+  0%, 18%   { transform: translate3d(0, 0, 0); }
+  42%, 58%  { transform: translate3d(124.4%, 0, 0); }
+  82%, 100% { transform: translate3d(248.8%, 0, 0); }
+}
+
+/* Under the pointer the stage stops drifting so the turn reads as a response, not noise. */
+.svc-web__media.is-tilting .svc-web__stage {
+  animation-play-state: paused;
+}
+
+.svc-web__caption {
+  position: absolute;
+  z-index: 1;
+  left: clamp(16px, 2vw, 24px);
+  right: clamp(16px, 2vw, 24px);
+  bottom: 14px;
+  overflow: hidden;
+  /* Over the frame's dark floor (the pipeline plane sits left, the caption runs under it at
+     most along its shadow): ~6:1. */
+  color: color-mix(in srgb, var(--muted) 92%, var(--fg));
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-align: right;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---- what we build -------------------------------------------------------------------- */
+
+.svc-web__build {
+  margin-top: clamp(64px, 9vw, 128px);
+}
+
+.svc-web__subtitle {
+  margin: 0 0 2rem;
+  color: color-mix(in srgb, var(--muted) 85%, var(--fg));
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.svc-web__groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.svc-web__group-item {
+  display: flex;
+  max-width: none;
+}
+
+/* theme.css gives <article> a muted 1px border and 80px padding; soften both. The surface is
+   near-opaque so body text never sits on bloom light (text ≥ 10:1). */
+.svc-web__group {
+  flex: 1;
+  padding: clamp(24px, 2.6vw, 36px);
+  background: rgb(16 19 34 / 0.82);
+  border: var(--border, 1px) solid rgb(241 243 250 / 0.08);
+  border-radius: var(--radius, 16px);
+}
+
+.svc-web__group-index {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+}
+
+.svc-web__group-title {
+  margin: 0 0 1.25rem;
+  color: var(--fg);
+  font-family: var(--font-display, var(--font-heading));
+  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.svc-web__list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.svc-web__list li {
+  position: relative;
+  padding-left: 1.1rem;
+  color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* A soft point of violet light as the bullet — the light, not a new device. */
+.svc-web__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(124 77 255 / 0.95), rgb(124 77 255 / 0));
+}
+
+/* ---- close ---------------------------------------------------------------------------- */
+
+.svc-web__close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem 3rem;
+  margin-top: clamp(48px, 6vw, 80px);
+}
+
+.svc-web__statement {
+  margin: 0;
+  max-width: 40rem;
+  color: color-mix(in srgb, var(--fg) 86%, var(--bg));
+  font-family: var(--font-display, var(--font-heading));
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.45;
+}
+
+/* The mockup's outlined action (as services-cta): theme.css gives .button aurora's teal fill;
+   override with a thin peach-gold edge and light text (≥ 15:1 on the ground). */
+.svc-web__action {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.6em;
+  background: rgb(8 10 18 / 0.35);
+  border: var(--border, 1px) solid var(--colors-palette-bloom-gold, #E8B98A);
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 0.85em 1.75em;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 18px 60px rgb(232 185 138 / 0.12);
+}
+
+.svc-web__action:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.svc-web__action:hover .svc-web__arrow {
+  transform: translate3d(2px, -2px, 0);
+}
+
+.svc-web__action:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.svc-web__arrow {
+  width: 1em;
+  height: 1em;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  transition: transform 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1));
+}
+
+/* Content rises in once as it enters (scroll-driven where supported, static otherwise). */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .svc-web__copy > *,
+    .svc-web__media,
+    .svc-web__group-item,
+    .svc-web__close > * {
+      animation: svc-web-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 60%;
+    }
+  }
+}
+
+@keyframes svc-web-rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- smaller screens ------------------------------------------------------------------ */
+
+@media (max-width: 960px) {
+  .svc-web__groups { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 820px) {
+  .svc-web {
+    padding-block: var(--space-s);
+    scroll-margin-top: 80px;
+  }
+  .svc-web__intro { grid-template-columns: minmax(0, 1fr); }
+  .svc-web__media { aspect-ratio: 16 / 11; }
+  /* Light moves down behind the frame, below the copy. */
+  .svc-web__bloom--violet { width: 130%; aspect-ratio: 1; top: 14%; right: -40%; }
+  .svc-web__bloom--gold   { width: 120%; right: -50%; }
+  .svc-web__close { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 560px) {
+  .svc-web__action { white-space: normal; }
+}
+
+/* ---- reduced motion: light and planes hold still (base.css's 0.01ms duration would flicker
+   an infinite animation, so stop it outright). The lead rests in the "won" column. -------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-web__bloom,
+  .svc-web__backlight,
+  .svc-web__stage,
+  .svc-web__bars i,
+  .svc-web__lead,
+  .svc-web__copy > *,
+  .svc-web__media,
+  .svc-web__group-item,
+  .svc-web__close > * {
+    animation: none !important;
+  }
+  .svc-web__col .svc-web__lead { transform: translate3d(248.8%, 0, 0); }
+  .svc-web__bloom,
+  .svc-web__backlight { will-change: auto; }
+  .svc-web__action,
+  .svc-web__arrow { transition: none; }
+  .svc-web__action:hover,
+  .svc-web__action:hover .svc-web__arrow { transform: none; }
+}
