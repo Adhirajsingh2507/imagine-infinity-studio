@@ -1,0 +1,151 @@
+/* Work hero — one quiet, left-set column of copy on a dark ground lit from the right.
+   Blooms are static radial gradients (no filter: blur) with an eased many-stop falloff that
+   reaches full transparency inside its own box, so no rim, band or shape is ever visible.
+   The violet field sits upper right, the peach-gold glow lower right and fainter; the copy
+   only crosses their outer falloff. They drift on transform/opacity only (GPU-composited),
+   slowly, loop seamlessly (`alternate`) and stop under reduced motion. */
+
+.work-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: min(calc(100svh - 88px), 820px);
+  padding-block: var(--space-s) var(--space-m);
+}
+
+/* ---- light ---------------------------------------------------------------------------- */
+
+.work-hero__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Blooms spill freely above/below; sideways each is transparent at its own edge, so this
+     clip never draws a visible line (and the page never scrolls sideways). */
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+.work-hero__bloom {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 1)) 0%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.84)) 16%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.6)) 33%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.36)) 50%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.17)) 67%,
+    rgb(var(--bloom-rgb) / calc(var(--bloom-a) * 0.06)) 83%,
+    rgb(var(--bloom-rgb) / 0) 100%
+  );
+  animation: work-hero-drift-a 34s var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate;
+}
+
+/* Violet (--colors-palette-bloom-violet #7C4DFF): the vast field, upper right. */
+.work-hero__bloom--violet {
+  --bloom-rgb: 124 77 255;
+  --bloom-a: 0.38;
+  width: min(72%, 920px);
+  aspect-ratio: 1.2;
+  top: -30%;
+  right: -10%;
+}
+
+/* Peach-gold (--colors-palette-bloom-gold #E8B98A): lower right, warmer, fainter. */
+.work-hero__bloom--gold {
+  --bloom-rgb: 232 185 138;
+  --bloom-a: 0.2;
+  width: min(48%, 620px);
+  aspect-ratio: 1.25;
+  bottom: -26%;
+  right: 4%;
+  animation-name: work-hero-drift-b;
+  animation-duration: 42s;
+}
+
+@keyframes work-hero-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.85; }
+  100% { transform: translate3d(-6%, 5%, 0) scale(1.07);  opacity: 1; }
+}
+
+@keyframes work-hero-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1.03);     opacity: 1; }
+  100% { transform: translate3d(-5%, -6%, 0) scale(0.95); opacity: 0.8; }
+}
+
+/* ---- copy ----------------------------------------------------------------------------- */
+
+.work-hero__copy {
+  position: relative;
+  max-width: 40rem;
+}
+
+.work-hero__eyebrow {
+  margin: 0 0 1.5rem;
+  color: var(--colors-palette-bloom-gold, #E8B98A);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+/* Thin serif (--font-display via brand.css). */
+.work-hero__title {
+  margin: 0 0 2rem;
+  max-width: 14ch;
+  color: var(--fg);
+  font-size: clamp(2.5rem, 1.5rem + 4.4vw, 5rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.work-hero__lede {
+  margin: 0;
+  max-width: 32rem;
+  /* Lighter than --muted so it holds ≥ 4.5:1 even over the brightest light it can cross. */
+  color: color-mix(in srgb, var(--fg) 84%, var(--bg));
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* Copy settles in once, on load — transform/opacity, the guide's duration and easing. */
+@media (prefers-reduced-motion: no-preference) {
+  .work-hero__copy > * {
+    animation: work-hero-rise 600ms var(--motion-easing, cubic-bezier(0.37, 0, 0.63, 1)) both;
+  }
+  .work-hero__copy > :nth-child(2) { animation-delay: 80ms; }
+  .work-hero__copy > :nth-child(3) { animation-delay: 160ms; }
+}
+
+@keyframes work-hero-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- small screens -------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  .work-hero {
+    align-items: end;
+    min-height: min(calc(100svh - 72px), 700px);
+    padding-block: var(--space-s) 64px;
+  }
+  /* Light sits above the copy and has faded out before it reaches the text. */
+  .work-hero__bloom--violet { width: 115%; aspect-ratio: 0.85; top: -18%; right: -20%; }
+  .work-hero__bloom--gold   { width: 85%; aspect-ratio: 0.95; bottom: auto; top: 16%; right: -12%; }
+}
+
+/* ---- reduced motion: light holds still (base.css's 0.01ms duration would flicker an
+   infinite animation, so stop it outright). ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .work-hero__bloom,
+  .work-hero__copy > * {
+    animation: none !important;
+  }
+  .work-hero__bloom { will-change: auto; }
+}
