@@ -1,5 +1,5 @@
 /* The Difference — "Not built to follow the curve." Art Deco × orbita, full frame.
-   A double-ruled frame with stepped corners and diamond keystones; behind it a mirrored star
+   A double-ruled frame with stepped corners and four-point-star keystones; behind it a mirrored star
    field and the curve itself — a great double arc low in the frame with a sunburst rising from
    its apex. Centred: a chevron crown, two lines of poster capitals, a double-rule divider, the
    tracked-caps subtitle, two mirrored columns about a spine, and the three disciplines as a
@@ -83,6 +83,8 @@
   height: 6px;
   background: var(--gold);
   transform: rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 .difference__step--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
 .difference__step--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
@@ -112,6 +114,12 @@
   outline: 2px solid var(--gold);
   outline-offset: 2px;
   transform: translate(-50%, -50%) rotate(45deg);
+  /* the logo's four-point star (decisions §1b) */
+  background: var(--gold);
+  border: 0;
+  outline: 0;
+  clip-path: var(--deco-star);
+  scale: 1.4;
 }
 .difference__keystone--top { top: calc(-0.5 * var(--rule)); }
 .difference__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }

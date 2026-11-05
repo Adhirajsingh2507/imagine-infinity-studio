@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./selected-work.css";
+import { starPath } from "../lib/ornament.js";
 
 // Home · Section 3 — Selected work. Art Deco × orbita.
 // A mirrored gallery wall: one tall lead frame in the centre, crowned with a stepped,
@@ -82,7 +83,7 @@ function ChevronRule({ className }) {
     <svg className={className} viewBox="0 0 200 16" aria-hidden="true" focusable="false">
       <path d="M0 6H78M0 10H78M122 6H200M122 10H200" />
       <path d="M82 2L88 8L82 14M90 2L96 8L90 14M118 2L112 8L118 14M110 2L104 8L110 14" />
-      <path className="selected-work__jewel" d="M100 4L104 8L100 12L96 8Z" />
+      <path className="selected-work__jewel" d={starPath(100, 8, 5)} />
     </svg>
   );
 }
@@ -96,7 +97,7 @@ function Crown() {
       <path d="M8 71V67H33V55H65V45H175V55H207V67H232" />
       <path className="selected-work__fan" d={CROWN_RAYS} />
       <path className="selected-work__fan" d="M106 64A14 14 0 0 1 134 64" />
-      <path className="selected-work__jewel" d="M120 4L125 9L120 14L115 9Z" />
+      <path className="selected-work__jewel" d={starPath(120, 9, 6.2)} />
     </svg>
   );
 }

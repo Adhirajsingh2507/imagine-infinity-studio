@@ -129,7 +129,7 @@ export default function WorkHero() {
         <Towers side="right" />
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, diamond keystones top and bottom. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
       <div className="work-hero__frame" aria-hidden="true">
         <span className="work-hero__corner work-hero__corner--tl" />
         <span className="work-hero__corner work-hero__corner--tr" />

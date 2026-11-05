@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./svc-marketing.css";
+import { starPath } from "../lib/ornament.js";
 
 // Services · 01 — Marketing. The uniform Art Deco pillar treatment (shared with svc-ai), mirrored
 // about the vertical axis. Head: a fan crest, a tracked "01 · Marketing" label between double
@@ -133,7 +134,7 @@ function Frame({ x, y, w }) {
     <g className={`svc-mkt__node svc-mkt__node--w${w}`} transform={`translate(${x} ${y})`}>
       <rect x="-44" y="-34" width="88" height="68" className="svc-mkt__node-plate" />
       <rect x="-37" y="-27" width="74" height="54" className="svc-mkt__node-inner" />
-      <path d="M 0 -9 L 9 0 L 0 9 L -9 0 Z" className="svc-mkt__node-jewel" />
+      <path d={starPath(0, 0, 11.2)} className="svc-mkt__node-jewel" />
     </g>
   );
 }
@@ -282,7 +283,7 @@ export default function SvcMarketing() {
         </div>
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, diamond keystones top and bottom. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
       <div className="svc-mkt__frame" aria-hidden="true">
         <span className="svc-mkt__corner svc-mkt__corner--tl" />
         <span className="svc-mkt__corner svc-mkt__corner--tr" />

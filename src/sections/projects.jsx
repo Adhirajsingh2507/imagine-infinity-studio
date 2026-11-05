@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import "./projects.css";
+import { starPath } from "../lib/ornament.js";
 
 // Work · Projects — Art Deco × orbita.
 // A full-frame, mirrored gallery inside a double-ruled frame with stepped corners. The heading
@@ -93,7 +94,7 @@ function ChevronRule({ className }) {
     <svg className={className} viewBox="0 0 200 16" aria-hidden="true" focusable="false">
       <path d="M0 6H78M0 10H78M122 6H200M122 10H200" />
       <path d="M82 2L88 8L82 14M90 2L96 8L90 14M118 2L112 8L118 14M110 2L104 8L110 14" />
-      <path className="projects__jewel" d="M100 4L104 8L100 12L96 8Z" />
+      <path className="projects__jewel" d={starPath(100, 8, 5)} />
     </svg>
   );
 }
@@ -106,7 +107,7 @@ function Crown() {
       <path d="M40 27V17H59V7H141V17H160V27" />
       <path d="M46 27V21H65V11H135V21H154V27" />
       <path className="projects__fan" d={fanRays(100, 27, 4, 13, 8)} />
-      <path className="projects__jewel" d="M100 0L103 3L100 6L97 3Z" />
+      <path className="projects__jewel" d={starPath(100, 3, 3)} />
     </svg>
   );
 }

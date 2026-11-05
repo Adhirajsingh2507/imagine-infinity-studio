@@ -146,7 +146,7 @@ export default function Founder() {
         </svg>
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, diamond keystones top and bottom. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
       <div className="founder__frame" aria-hidden="true">
         <span className="founder__corner founder__corner--tl" />
         <span className="founder__corner founder__corner--tr" />

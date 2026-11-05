@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./opening.css";
+import { starPath } from "../lib/ornament.js";
 
 // Opening (CLAUDE.md · Shared components · opening; ported from content/old-site-intro.txt).
 // Home page only, on every load: loader → enter gate → intro video → site.
@@ -83,13 +84,13 @@ function Fan() {
   );
 }
 
-// Double rule with a centre diamond and chevrons pointing in at it, mirrored.
+// Double rule with a centre four-point star and chevrons pointing in at it, mirrored.
 function Rule() {
   return (
     <svg className="opening__rule" viewBox="0 0 240 16" focusable="false" aria-hidden="true">
       <path d="M 0 6 H 100 M 0 10 H 100 M 140 6 H 240 M 140 10 H 240" />
       <path d="M 104 3 L 109 8 L 104 13 M 136 3 L 131 8 L 136 13" />
-      <path d="M 120 2 L 126 8 L 120 14 L 114 8 Z" className="opening__rule-gem" />
+      <path d={starPath(120, 8, 7.5)} className="opening__rule-gem" />
     </svg>
   );
 }

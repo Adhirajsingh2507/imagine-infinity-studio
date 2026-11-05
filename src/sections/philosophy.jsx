@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./philosophy.css";
+import { starPath } from "../lib/ornament.js";
 
 // About · Our philosophy — Art Deco.
 // A mirrored composition filling the frame: a fan crowns the poster heading, a chevron double
@@ -67,7 +68,7 @@ function ChevronRule({ className }) {
     <svg className={className} viewBox="0 0 200 16" aria-hidden="true" focusable="false">
       <path d="M0 6H78M0 10H78M122 6H200M122 10H200" />
       <path d="M82 2L88 8L82 14M90 2L96 8L90 14M118 2L112 8L118 14M110 2L104 8L110 14" />
-      <path className="philosophy__jewel" d="M100 4L104 8L100 12L96 8Z" />
+      <path className="philosophy__jewel" d={starPath(100, 8, 5)} />
     </svg>
   );
 }

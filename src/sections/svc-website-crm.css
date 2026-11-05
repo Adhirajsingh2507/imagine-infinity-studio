@@ -73,6 +73,8 @@
   height: 6px;
   background: var(--gold);
   transform: rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 .svc-web__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
 .svc-web__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
@@ -93,6 +95,12 @@
   outline: 2px solid var(--gold);
   outline-offset: 2px;
   transform: translate(-50%, -50%) rotate(45deg);
+  /* the logo's four-point star (decisions §1b) */
+  background: var(--gold);
+  border: 0;
+  outline: 0;
+  clip-path: var(--deco-star);
+  scale: 1.4;
 }
 .svc-web__keystone--top { top: calc(-0.5 * var(--rule)); }
 .svc-web__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
@@ -170,9 +178,9 @@
   border: 2px solid var(--gold);
 }
 .svc-web__eyebrow-rule:first-child::before,
-.svc-web__subtitle-rule:first-child::before { left: 0; transform: translate(-50%, -50%) rotate(45deg); }
+.svc-web__subtitle-rule:first-child::before { left: 0; transform: translate(-50%, -50%) rotate(45deg); background: var(--gold); border: 0; clip-path: var(--deco-star); scale: 1.5; }
 .svc-web__eyebrow-rule:last-child::before,
-.svc-web__subtitle-rule:last-child::before { right: 0; transform: translate(50%, -50%) rotate(45deg); }
+.svc-web__subtitle-rule:last-child::before { right: 0; transform: translate(50%, -50%) rotate(45deg); background: var(--gold); border: 0; clip-path: var(--deco-star); scale: 1.5; }
 .svc-web__eyebrow-rule:first-child,
 .svc-web__subtitle-rule:first-child { transform-origin: 100% 50%; }
 .svc-web__eyebrow-rule:last-child,
@@ -331,7 +339,7 @@
   fill: var(--gold);
   stroke: none;
   opacity: 0;
-  transform: translate(352px, 300px) rotate(45deg);
+  transform: translate(352px, 300px);
 }
 
 /* Caption: small tracked champagne caps on midnight (≈ 12:1), on the frame's floor. */
@@ -384,10 +392,10 @@
   28%      { opacity: 0.35; }
 }
 @keyframes svc-web-lead {
-  0%   { opacity: 0; transform: translate(352px, 300px) rotate(45deg); }
+  0%   { opacity: 0; transform: translate(352px, 300px); }
   4%   { opacity: 1; }
-  22%  { opacity: 1; transform: translate(436px, 300px) rotate(45deg); }
-  28%, 100% { opacity: 0; transform: translate(436px, 300px) rotate(45deg); }
+  22%  { opacity: 1; transform: translate(436px, 300px); }
+  28%, 100% { opacity: 0; transform: translate(436px, 300px); }
 }
 @keyframes svc-web-hub {
   0%, 30%, 100% { opacity: 1; }
@@ -503,6 +511,12 @@
   border: 2px solid var(--gold);
   outline: 3px solid var(--ink);
   transform: translate(-50%, -50%) rotate(45deg);
+  /* the logo's four-point star (decisions §1b) */
+  background: var(--gold);
+  border: 0;
+  outline: 0;
+  clip-path: var(--deco-star);
+  scale: 1.4;
 }
 
 /* Items: centred, each separated from the next by a small gold diamond; cream-82% on ink
@@ -534,6 +548,8 @@
   background: var(--gold);
   transform: rotate(45deg);
   opacity: 0.8;
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 
 @media (hover: hover) {

@@ -103,7 +103,7 @@
   max-width: none;
 }
 
-/* A small gold diamond between neighbouring links. */
+/* A small gold star between neighbouring links. */
 .nav__item + .nav__item::before {
   content: "";
   flex: none;
@@ -111,6 +111,8 @@
   height: 4px;
   background: var(--gold);
   transform: rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 
 .nav__link {
@@ -177,6 +179,8 @@
   margin-top: -3px;
   background: var(--gold);
   transform: rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 .nav__cta::before { left: -6px; }
 .nav__cta::after { right: -6px; }
@@ -373,6 +377,8 @@
     margin-block: 2px;
     background: var(--gold);
     transform: rotate(45deg);
+    clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+    scale: 1.5;
   }
 
   .nav__link {

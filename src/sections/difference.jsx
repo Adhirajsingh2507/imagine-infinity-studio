@@ -62,7 +62,7 @@ function Chevrons() {
       <path d="M8 30 L40 6 L72 30" />
       <path d="M8 48 L40 24 L72 48" />
       <path d="M8 66 L40 42 L72 66" className="difference__chevron-faint" />
-      <path d="M40 0 L44 4 L40 8 L36 4 Z" className="difference__chevron-jewel" />
+      <path d={starPath(40, 4, 5)} className="difference__chevron-jewel" />
     </svg>
   );
 }

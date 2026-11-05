@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import Globe from "./globe.jsx";
-import { infinityPath } from "../lib/ornament.js";
+import { infinityPath, starPath } from "../lib/ornament.js";
 import "./home-hero.css";
 
 // Home · Section 1 — Hero. "Home creates curiosity." Art Deco × orbita, mirrored about the
@@ -87,19 +87,11 @@ function Sunburst() {
       {/* Double halo: the gilt ring at the limb and a finer ring outside it. */}
       <circle r="214" className="home-hero__halo" />
       <circle r="226" className="home-hero__halo home-hero__halo--outer" />
-      {/* Eight-point stud ring between the halo and the rays. */}
+      {/* Ring of eight four-point stars between the halo and the rays. */}
       {Array.from({ length: 8 }, (_, i) => {
         const a = (i * 45 * Math.PI) / 180;
         return (
-          <rect
-            key={i}
-            x={(231 * Math.cos(a) - 3).toFixed(2)}
-            y={(231 * Math.sin(a) - 3).toFixed(2)}
-            width="6"
-            height="6"
-            className="home-hero__stud"
-            transform={`rotate(45 ${(231 * Math.cos(a)).toFixed(2)} ${(231 * Math.sin(a)).toFixed(2)})`}
-          />
+          <path key={i} d={starPath(231 * Math.cos(a), 231 * Math.sin(a), 6)} className="home-hero__stud" />
         );
       })}
     </svg>
@@ -220,7 +212,7 @@ export default function HomeHero() {
         </div>
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, diamond keystones top and bottom. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
       <div className="home-hero__frame" aria-hidden="true">
         <span className="home-hero__corner home-hero__corner--tl" />
         <span className="home-hero__corner home-hero__corner--tr" />
@@ -259,7 +251,7 @@ export default function HomeHero() {
             business processes smarter.
           </p>
           {/* "Marketing × Website & CRM × Optimisation × AI" — the separators are drawn by CSS
-              (gold diamonds) so screen readers hear a plain list, not "times". */}
+              (gold four-point stars) so screen readers hear a plain list, not "times". */}
           <ul className="home-hero__pillars" aria-label="What we do">
             <li>Marketing</li>
             <li>Website &amp; CRM</li>

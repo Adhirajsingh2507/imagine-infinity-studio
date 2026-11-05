@@ -142,7 +142,7 @@ export default function ServicesHero() {
         <Setback side="right" />
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, diamond keystones top and bottom. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
       <div className="services-hero__frame" aria-hidden="true">
         <span className="services-hero__corner services-hero__corner--tl" />
         <span className="services-hero__corner services-hero__corner--tr" />

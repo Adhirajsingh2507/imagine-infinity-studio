@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./svc-website-crm.css";
+import { starPath } from "../lib/ornament.js";
 
 // Services · 02 — Website & CRM. The uniform Art Deco pillar treatment (shared with svc-marketing,
 // svc-optimisation and svc-ai), mirrored about the vertical axis: only number, copy, board and
@@ -138,7 +139,7 @@ function Connector() {
       {[372, 392, 412].map((x, i) => (
         <path key={x} d={`M ${x} 290 L ${x + 10} 300 L ${x} 310`} className={`svc-web__chev svc-web__chev--${i + 1}`} />
       ))}
-      <rect x="-6" y="-6" width="12" height="12" className="svc-web__lead" />
+      <path d={starPath(0, 0, 10.6)} className="svc-web__lead" />
     </g>
   );
 }
@@ -195,7 +196,7 @@ function Board() {
         {/* Chrome: a double rule and three diamonds on the axis. */}
         <path d="M 452 140 H 748 M 452 144 H 748" className="svc-web__ui svc-web__ui--strong" />
         {[582, 600, 618].map((x) => (
-          <rect key={x} x={x - 3} y="123" width="6" height="6" transform={`rotate(45 ${x} 126)`} className="svc-web__pip" />
+          <path key={x} d={starPath(x, 126, 5.3)} className="svc-web__pip" />
         ))}
         {/* Hero: a sunburst fan on the hero floor. */}
         <g className="svc-web__hero">
@@ -312,7 +313,7 @@ export default function SvcWebsiteCrm() {
         </div>
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, diamond keystones top and bottom. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
       <div className="svc-web__frame" aria-hidden="true">
         <span className="svc-web__corner svc-web__corner--tl" />
         <span className="svc-web__corner svc-web__corner--tr" />

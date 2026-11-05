@@ -169,6 +169,12 @@
   outline: 2px solid var(--gold);
   outline-offset: 2px;
   transform: translate(-50%, -50%) rotate(45deg);
+  /* the logo's four-point star (decisions §1b) */
+  background: var(--gold);
+  border: 0;
+  outline: 0;
+  clip-path: var(--deco-star);
+  scale: 1.4;
 }
 
 /* ---- content -------------------------------------------------------------------------- */
@@ -275,13 +281,15 @@
   gap: clamp(14px, 2.4vw, 36px);
   max-width: none;
 }
-/* Small gold diamonds between items. */
+/* Small gold stars between items. */
 .footer__row li + li::before {
   content: "";
   width: 5px;
   height: 5px;
   background: var(--gold);
   transform: rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 
 .footer__link,
@@ -356,6 +364,12 @@
   background: var(--ink);
   border: 2px solid var(--gold);
   transform: translate(-50%, -50%) rotate(45deg);
+  /* the logo's four-point star (decisions §1b) */
+  background: var(--gold);
+  border: 0;
+  outline: 0;
+  clip-path: var(--deco-star);
+  scale: 1.4;
 }
 
 .footer__legal {

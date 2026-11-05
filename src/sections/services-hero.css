@@ -136,6 +136,8 @@
   height: 6px;
   background: var(--gold);
   transform: rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 .services-hero__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
 .services-hero__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
@@ -156,6 +158,12 @@
   outline: 2px solid var(--gold);
   outline-offset: 2px;
   transform: translate(-50%, -50%) rotate(45deg);
+  /* the logo's four-point star (decisions §1b) */
+  background: var(--gold);
+  border: 0;
+  outline: 0;
+  clip-path: var(--deco-star);
+  scale: 1.4;
 }
 .services-hero__keystone--top { top: calc(-0.5 * var(--rule)); }
 .services-hero__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
@@ -215,8 +223,8 @@
   background: var(--ink);
   border: 2px solid var(--gold);
 }
-.services-hero__eyebrow-rule:first-child::before { left: 0; transform: translate(-50%, -50%) rotate(45deg); }
-.services-hero__eyebrow-rule:last-child::before { right: 0; transform: translate(50%, -50%) rotate(45deg); }
+.services-hero__eyebrow-rule:first-child::before { left: 0; transform: translate(-50%, -50%) rotate(45deg); background: var(--gold); border: 0; clip-path: var(--deco-star); scale: 1.5; }
+.services-hero__eyebrow-rule:last-child::before { right: 0; transform: translate(50%, -50%) rotate(45deg); background: var(--gold); border: 0; clip-path: var(--deco-star); scale: 1.5; }
 .services-hero__eyebrow-rule:first-child { transform-origin: 100% 50%; }
 .services-hero__eyebrow-rule:last-child { transform-origin: 0 50%; }
 

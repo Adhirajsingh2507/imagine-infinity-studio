@@ -88,6 +88,8 @@
   height: 6px;
   background: var(--gold);
   transform: rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 .projects__corner--tl, .projects__panel__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
 .projects__corner--tr, .projects__panel__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
@@ -261,6 +263,8 @@
   height: 7px;
   background: var(--gold);
   transform: translateX(-50%) rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 .projects__filter:focus-visible {
   outline: 2px solid var(--champagne);
@@ -427,6 +431,8 @@
   vertical-align: middle;
   background: var(--gold);
   transform: rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 .projects__pillar { color: var(--champagne); }
 

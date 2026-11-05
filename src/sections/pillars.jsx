@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./pillars.css";
+import { starPath } from "../lib/ornament.js";
 
 // Home · Section 2 — Four pillars. Art Deco × orbita.
 // Literally four pillars: each is an identical column — a stepped capital crowned by a fan, a
@@ -81,7 +82,7 @@ function Capital() {
       <path d="M6 71V65H25V53H49V41H191V53H215V65H234" />
       <path className="pillars__fan" d={CAPITAL_RAYS} />
       <path className="pillars__fan pillars__fan--arc" d="M108 52A12 12 0 0 1 132 52" />
-      <path className="pillars__jewel" d="M120 2L124 6L120 10L116 6Z" />
+      <path className="pillars__jewel" d={starPath(120, 6, 5)} />
     </svg>
   );
 }
@@ -101,7 +102,7 @@ function ChevronRule({ className }) {
     <svg className={className} viewBox="0 0 200 16" aria-hidden="true" focusable="false">
       <path d="M0 6H78M0 10H78M122 6H200M122 10H200" />
       <path d="M82 2L88 8L82 14M90 2L96 8L90 14M118 2L112 8L118 14M110 2L104 8L110 14" />
-      <path className="pillars__jewel" d="M100 4L104 8L100 12L96 8Z" />
+      <path className="pillars__jewel" d={starPath(100, 8, 5)} />
     </svg>
   );
 }

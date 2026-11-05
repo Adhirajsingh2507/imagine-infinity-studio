@@ -170,7 +170,7 @@ export default function HomeCta() {
         <Sunrise />
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, diamond keystones top and bottom. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
       <div className="home-cta__frame" aria-hidden="true">
         <span className="home-cta__corner home-cta__corner--tl" />
         <span className="home-cta__corner home-cta__corner--tr" />

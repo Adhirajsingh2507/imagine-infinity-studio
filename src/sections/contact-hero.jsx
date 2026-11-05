@@ -110,7 +110,7 @@ export default function ContactHero() {
         </svg>
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, doubled-diamond keystone on top. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystone on top. */}
       <div className="contact-hero__frame" aria-hidden="true">
         <span className="contact-hero__corner contact-hero__corner--tl" />
         <span className="contact-hero__corner contact-hero__corner--tr" />

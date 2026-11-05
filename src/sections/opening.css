@@ -1,7 +1,7 @@
 /* Opening — loader → enter gate → intro video, laid over the home page on every load.
    Art Deco, mirrored about the vertical axis and filling the whole viewport (16:9 and 9:16):
    an ink ground with a faint midnight glow and a mirrored star field; a double-ruled gold frame
-   with stepped corners and diamond keystones; a sunburst fan crowning the centred word; a double
+   with stepped corners and four-point-star keystones; a sunburst fan crowning the centred word; a double
    rule with inward chevrons under the gate's title. Gold is line, type and ornament only — the
    one gold area is the 1px progress rule.
    Contrast on ink #0A0F14: gold #C9A227 ≈ 8.1:1, champagne #E8D8A6 ≈ 14:1, --muted #C8BFA6 ≥ 7:1.
@@ -85,6 +85,8 @@
   height: 6px;
   background: var(--gold);
   transform: rotate(45deg);
+  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  scale: 1.5;
 }
 .opening__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
 .opening__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
@@ -105,6 +107,12 @@
   outline: 2px solid var(--gold);
   outline-offset: 2px;
   transform: translate(-50%, -50%) rotate(45deg);
+  /* the logo's four-point star (decisions §1b) */
+  background: var(--gold);
+  border: 0;
+  outline: 0;
+  clip-path: var(--deco-star);
+  scale: 1.4;
 }
 .opening__keystone--top { top: calc(-0.5 * var(--rule)); }
 .opening__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }

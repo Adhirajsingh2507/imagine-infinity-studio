@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./svc-ai.css";
+import { starPath } from "../lib/ornament.js";
 
 // Services · 04 — AI. Art Deco × orbita, mirrored about the vertical axis.
 // Head: a fan crest, a tracked "04 · AI" label between double rules, the poster headline and a
@@ -108,7 +109,7 @@ function Node({ x, y, w }) {
     <g className={`svc-ai__node svc-ai__node--w${w}`} transform={`translate(${x} ${y})`}>
       <rect x="-24" y="-24" width="48" height="48" className="svc-ai__node-plate" />
       <rect x="-18" y="-18" width="36" height="36" className="svc-ai__node-inner" />
-      <path d="M 0 -9 L 9 0 L 0 9 L -9 0 Z" className="svc-ai__node-jewel" />
+      <path d={starPath(0, 0, 11.2)} className="svc-ai__node-jewel" />
     </g>
   );
 }
@@ -159,7 +160,7 @@ function Switchboard() {
         <path d="M 0 -84 L 84 0 L 0 84 L -84 0 Z" className="svc-ai__hub-outer" />
         <path d="M 0 -74 L 74 0 L 0 74 L -74 0 Z" className="svc-ai__hub-outer" />
         <path d="M 0 -52 L 52 0 L 0 52 L -52 0 Z" className="svc-ai__hub-mid" />
-        <path d="M 0 -26 L 26 0 L 0 26 L -26 0 Z" className="svc-ai__hub-core" />
+        <path d={starPath(0, 0, 32.5)} className="svc-ai__hub-core" />
       </g>
     </svg>
   );
@@ -225,7 +226,7 @@ export default function SvcAi() {
         </div>
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, diamond keystones top and bottom. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
       <div className="svc-ai__frame" aria-hidden="true">
         <span className="svc-ai__corner svc-ai__corner--tl" />
         <span className="svc-ai__corner svc-ai__corner--tr" />

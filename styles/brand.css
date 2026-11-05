@@ -22,6 +22,11 @@
   --accent: var(--colors-palette-gold);
   --on-accent: var(--colors-palette-ink);
 
+  /* The logo's four-point star (content/decisions.md §1b) as a clip for the deco jewels. The
+     jewels are squares turned 45°, so the star's tips sit on the box corners and come out
+     upright. */
+  --deco-star: polygon(0 0, 25% 12.4%, 50% 16.5%, 75% 12.4%, 100% 0, 87.6% 25%, 83.5% 50%, 87.6% 75%, 100% 100%, 75% 87.6%, 50% 83.5%, 25% 87.6%, 0 100%, 12.4% 75%, 16.5% 50%, 12.4% 25%);
+
   /* Text measure inside full-bleed sections (sections fill the frame; text stays readable). */
   --content-width: 1140px;
   --gutter: clamp(16px, 4vw, 48px);

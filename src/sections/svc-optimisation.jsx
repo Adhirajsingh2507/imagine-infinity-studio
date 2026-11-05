@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./svc-optimisation.css";
+import { starPath } from "../lib/ornament.js";
 
 // Services · 03 — Optimisation. The uniform Art Deco pillar treatment (shared with svc-marketing
 // and svc-ai), mirrored about the vertical axis: only number, copy, board and plates differ.
@@ -118,7 +119,7 @@ function Query({ x, y, w }) {
     <g className={`svc-opt__node svc-opt__node--w${w}`} transform={`translate(${x} ${y})`}>
       <path d="M 0 -26 L 26 0 L 0 26 L -26 0 Z" className="svc-opt__node-plate" />
       <path d="M 0 -19 L 19 0 L 0 19 L -19 0 Z" className="svc-opt__node-inner" />
-      <rect x="-5" y="-5" width="10" height="10" className="svc-opt__node-jewel" />
+      <path d={starPath(0, 0, 8)} className="svc-opt__node-jewel" />
     </g>
   );
 }
@@ -155,7 +156,7 @@ function Network() {
           <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />
         ))}
         {dots.map(([x, y], i) => (
-          <rect key={i} x={x - 3} y={y - 3} width="6" height="6" transform={`rotate(45 ${x} ${y})`} className="svc-opt__web-dot" />
+          <path key={i} d={starPath(x, y, 5.3)} className="svc-opt__web-dot" />
         ))}
       </g>
 
@@ -187,7 +188,7 @@ function Network() {
           d="M -40 -26 V -40 H -26 M 26 -40 H 40 V -26 M 40 26 V 40 H 26 M -26 40 H -40 V 26"
           className="svc-opt__hub-brackets"
         />
-        <path d="M 0 -22 L 22 0 L 0 22 L -22 0 Z" className="svc-opt__hub-core" />
+        <path d={starPath(0, 0, 27.5)} className="svc-opt__hub-core" />
       </g>
     </svg>
   );
@@ -268,7 +269,7 @@ export default function SvcOptimisation() {
         </div>
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, diamond keystones top and bottom. */}
+      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
       <div className="svc-opt__frame" aria-hidden="true">
         <span className="svc-opt__corner svc-opt__corner--tl" />
         <span className="svc-opt__corner svc-opt__corner--tr" />
