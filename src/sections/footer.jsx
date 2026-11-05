@@ -5,7 +5,7 @@ import "./footer.css";
 // Art Deco × orbita, strictly mirrored about the vertical axis: a ziggurat-stepped double rule
 // across the top with a keystone, a half sunburst rising from the bottom edge like a setting
 // sun, one thin orbit with target brackets, a mirrored star field. Centred: fan crown, the
-// wordmark at poster scale in gilt (solid champagne fallback), the line and tagline between
+// owner's logo at poster scale (original white), the line and tagline between
 // mirrored chevron flanks, the five page links and the social row in tracked caps, then a
 // double rule and the copyright.
 //
@@ -67,7 +67,7 @@ function Sunset() {
   );
 }
 
-// Fan crowning the wordmark: ribs under two arcs and a solid keystone.
+// Fan crowning the logo: ribs under two arcs and a solid keystone.
 function Fan() {
   const ribs = [20, 40, 60, 80, 100, 120, 140, 160];
   return (
@@ -149,11 +149,15 @@ export default function Footer({ current } = {}) {
           <div className="footer__crown" aria-hidden="true">
             <Fan />
           </div>
-          <p className="footer__wordmark">
-            <span className="footer__word">Imagine</span>
-            <span className="footer__infinity" aria-hidden="true">∞</span>
-            <span className="footer__word">Infinity Studio</span>
-          </p>
+          <img
+            className="footer__logo"
+            src="/assets/logo.webp"
+            alt="Imagine Infinity Studio"
+            width="800"
+            height="341"
+            loading="lazy"
+            decoding="async"
+          />
           <p className="footer__line">Marketing. Digital Experiences. Discoverability. AI.</p>
           <p className="footer__tagline">
             <span className="footer__flank footer__flank--left" aria-hidden="true" />

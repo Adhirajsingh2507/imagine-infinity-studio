@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import Globe from "./globe.jsx";
+import { infinityPath } from "../lib/ornament.js";
 import "./home-hero.css";
 
 // Home · Section 1 — Hero. "Home creates curiosity." Art Deco × orbita, mirrored about the
@@ -108,7 +109,7 @@ function Sunburst() {
 function Orbit() {
   return (
     <svg className="home-hero__orbit" viewBox="-500 -500 1000 1000" focusable="false" aria-hidden="true">
-      <ellipse rx="490" ry="96" />
+      <path d={infinityPath(0, 0, 490, 100)} className="home-hero__ribbon" />
       <path d="M -500 -14 v -10 h 10 M -500 14 v 10 h 10 M -480 -24 h 10 v 10 M -480 24 h 10 v -10" className="home-hero__target" />
       <path d="M 500 -14 v -10 h -10 M 500 14 v 10 h -10 M 480 -24 h -10 v 10 M 480 24 h -10 v -10" className="home-hero__target" />
     </svg>

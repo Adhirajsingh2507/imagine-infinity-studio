@@ -1,4 +1,5 @@
 import "./about-hero.css";
+import { infinityPath, starPath } from "../lib/ornament.js";
 
 // About page hero — Art Deco × orbita. One full-frame, strictly mirrored composition:
 // a double-ruled frame with stepped corners, a fan crowning the headline, thin orbit rings,
@@ -71,9 +72,9 @@ function Divider({ className = "" }) {
   return (
     <div className={`about-hero__divider ${className}`}>
       <span className="about-hero__rule about-hero__rule--left" />
-      <svg className="about-hero__diamond" viewBox="0 0 28 28" focusable="false">
-        <path d="M14 1 L27 14 L14 27 L1 14 Z" />
-        <path d="M14 7 L21 14 L14 21 L7 14 Z" className="about-hero__diamond-core" />
+      <svg className="about-hero__diamond" viewBox="0 0 56 28" focusable="false">
+        <path d={infinityPath(28, 14, 26, 9)} />
+        <path d={starPath(28, 14, 9)} className="about-hero__diamond-core" />
       </svg>
       <span className="about-hero__rule about-hero__rule--right" />
     </div>

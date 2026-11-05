@@ -283,7 +283,7 @@
   stroke: var(--champagne);
   overflow: visible;
 }
-.home-hero__orbit ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.2; }
+.home-hero__orbit .home-hero__ribbon { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.3; }
 .home-hero__orbit .home-hero__target {
   vector-effect: non-scaling-stroke;
   stroke: var(--gold);

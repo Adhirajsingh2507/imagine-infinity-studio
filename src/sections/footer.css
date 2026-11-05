@@ -1,7 +1,7 @@
 /* Global footer — Art Deco × orbita closing frame, mirrored about the vertical axis.
    A ziggurat-stepped double rule along the top with a keystone; a half sunburst rising from the
    bottom edge; one thin orbit with target brackets; a mirrored star field. Centred content: fan
-   crown, poster wordmark in gilt (solid champagne fallback), line, flanked tagline, page links
+   crown, the logo at poster scale, line, flanked tagline, page links
    and social row in tracked caps, a jewelled double rule and the copyright.
    Gold is line, type and ornament only. Text: cream ≈ 17:1, gold ≈ 7.6:1, --muted ≈ 10:1 on ink.
    Motion: stately (opacity/transform) from the centre; none under prefers-reduced-motion. */
@@ -203,37 +203,11 @@
 }
 .footer__fan .footer__fan-core { fill: var(--gold); stroke: none; }
 
-/* Poster wordmark in Anton: solid champagne first, gilt where background-clip:text works. */
-.footer__wordmark {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0 0.22em;
-  max-width: none;
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.75rem, 1.2rem + 7.4vw, 8.75rem);
-  line-height: 0.92;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: var(--champagne);
-}
-.footer__word { display: inline-block; padding-block: 0.04em; }
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .footer__word {
-    background-image: var(--colors-gradients-gilt);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-.footer__infinity {
-  color: var(--gold);
-  font-family: var(--font-body);
-  font-weight: 300;
-  font-size: 0.62em;
+/* The owner's logo at poster scale, original white (content/decisions.md §1b). */
+.footer__logo {
+  display: block;
+  width: clamp(240px, 22vw + 120px, 560px);
+  height: auto;
 }
 
 .footer__line {
@@ -454,7 +428,7 @@
 .footer[data-reveal="in"] .footer__sunset            { transition-delay: 200ms; transition-duration: 1800ms; }
 .footer[data-reveal="in"] .footer__orbit             { transition-delay: 400ms; transition-duration: 1600ms; }
 .footer[data-reveal="in"] .footer__crown             { transition-delay: 300ms; }
-.footer[data-reveal="in"] .footer__wordmark          { transition-delay: 450ms; }
+.footer[data-reveal="in"] .footer__logo              { transition-delay: 450ms; }
 .footer[data-reveal="in"] .footer__line              { transition-delay: 600ms; }
 .footer[data-reveal="in"] .footer__tagline           { transition-delay: 700ms; }
 .footer[data-reveal="in"] .footer__flank             { transition-delay: 850ms; }

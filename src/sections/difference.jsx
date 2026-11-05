@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import "./difference.css";
+import { infinityPath, starPath } from "../lib/ornament.js";
 
 // Home · Section 4 — The Difference. Art Deco × orbita, one full-frame mirrored composition.
 // The "curve" is drawn literally: a great double-ruled arc low in the frame, with a column of
@@ -70,9 +71,9 @@ function Divider() {
   return (
     <div className="difference__divider" aria-hidden="true">
       <span className="difference__rule difference__rule--left" />
-      <svg className="difference__diamond" viewBox="0 0 28 28" focusable="false">
-        <path d="M14 1 L27 14 L14 27 L1 14 Z" />
-        <path d="M14 7 L21 14 L14 21 L7 14 Z" className="difference__diamond-core" />
+      <svg className="difference__diamond" viewBox="0 0 56 28" focusable="false">
+        <path d={infinityPath(28, 14, 26, 9)} />
+        <path d={starPath(28, 14, 9)} className="difference__diamond-core" />
       </svg>
       <span className="difference__rule difference__rule--right" />
     </div>

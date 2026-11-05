@@ -1,5 +1,5 @@
 /* Global nav — Art Deco, mirrored about the vertical axis.
-   Laptop: Home · Services · Work | emblem + wordmark | About · Contact · Start a Project, the
+   Laptop: Home · Services · Work | logo | About · Contact · Start a Project, the
    two link groups in equal columns so the emblem sits on the page's centre line. Below the bar
    a double gold rule (fading out symmetrically toward both edges) steps up into a chevron
    pediment under the emblem. Gold is line, type and ornament only; the bar's ground is ink.
@@ -48,7 +48,7 @@
   align-items: center;
 }
 
-/* ---- brand: emblem over a tracked wordmark, centred ------------------------------------ */
+/* ---- brand: the logo, centred ------------------------------------ */
 
 .nav__brand {
   grid-row: 1;
@@ -63,43 +63,13 @@
   text-decoration: none;
 }
 
-/* The logo file is a 1600² square with the lockup centred on black. A wide, short window
-   crops onto the lockup and sepia tints it gold (the guide's gold duotone). The logo's own
-   black stays as a small plaque, framed by a double gold rule like a cartouche. */
-.nav__emblem {
-  display: block;
-  width: 88px;
-  height: 34px;
-  overflow: hidden;
-  background: #000;
-  border: 3px double var(--gold);
-}
+/* The owner's logo (content/decisions.md §1b): white lockup with the faint ∞ ribbon, on
+   transparency, in its original colours. */
 .nav__logo {
   display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-  object-fit: cover;
-  transform: scale(1.22);
-  filter: sepia(1) saturate(2.2) hue-rotate(-4deg) brightness(1.05);
+  width: auto;
+  height: 62px;
 }
-
-.nav__wordmark {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  font-size: 0.625rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--champagne);
-  /* tracking trails the last letter: pad the start by the same amount to stay centred */
-  padding-inline-start: 0.3em;
-}
-.nav__infinity { color: var(--gold); letter-spacing: 0.3em; }
-.nav__chev { color: var(--gold); letter-spacing: 0; font-weight: 400; }
 
 /* ---- links: two mirrored groups -------------------------------------------------------- */
 
@@ -419,10 +389,7 @@
 }
 
 @media (max-width: 480px) {
-  .nav__emblem { width: 76px; height: 30px; }
-  .nav__wordmark { font-size: 0.5625rem; letter-spacing: 0.2em; padding-inline-start: 0.2em; gap: 0.4em; }
-  .nav__infinity { letter-spacing: 0.2em; }
-  .nav__chev { display: none; }
+  .nav__logo { height: 48px; }
 }
 
 /* Short landscape phones: let the panel scroll (its notched corners would be clipped). */

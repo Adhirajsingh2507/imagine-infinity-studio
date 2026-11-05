@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import "./nav.css";
+import { starPath } from "../lib/ornament.js";
 
 // Global nav (CLAUDE.md · Shared components · nav) — Art Deco, mirrored about the centre.
 //
 // Laptop: three columns of equal outer width — Home · Services · Work on the left, the emblem
-// and IMAGINE ∞ INFINITY STUDIO wordmark at the centre, About · Contact · "Start a Project ↗" on
-// the right. Beneath the bar runs a double gold rule that steps up into a chevron pediment
+// and IMAGINE INFINITY STUDIO logo at the centre, About · Contact · "Start a Project ↗" on
+// the right — the logo is the owner's own lockup, white on transparent. Beneath the bar runs a double gold rule that steps up into a chevron pediment
 // under the emblem. Phone/tablet: the emblem stays centred, the menu toggle on the right is
 // balanced by a fan of the same size on the left, and the links open in a centred
 // stepped-frame panel. The CTA lives in the right-hand list so one <nav> holds every link.
@@ -125,21 +126,7 @@ export default function Nav({ current } = {}) {
         </span>
 
         <a className="nav__brand" href="index.html" aria-label="Imagine Infinity Studio — home">
-          <span className="nav__emblem">
-            <img
-              className="nav__logo"
-              src="/assets/Logo.jpeg"
-              alt="Imagine Infinity Studio"
-              width="1600"
-              height="1600"
-              decoding="async"
-            />
-          </span>
-          <span className="nav__wordmark" aria-hidden="true">
-            <span className="nav__chev">‹</span>
-            Imagine <span className="nav__infinity">∞</span> Infinity Studio
-            <span className="nav__chev">›</span>
-          </span>
+          <img className="nav__logo" src="/assets/logo.webp" alt="Imagine Infinity Studio" width="800" height="341" />
         </a>
 
         <button
@@ -193,7 +180,7 @@ export default function Nav({ current } = {}) {
             <path d="M0 9.5 H30 V6.5 H42 V3.5 H52 L60 0.8 L68 3.5 H78 V6.5 H90 V9.5 H120" />
             <path d="M0 12.5 H32 V9.5 H44 V6.5 H54 L60 4.4 L66 6.5 H76 V9.5 H88 V12.5 H120" />
           </g>
-          <path d="M60 8 L62.2 10.2 L60 12.4 L57.8 10.2 Z" fill="currentColor" />
+          <path d={starPath(60, 9.6, 3.6)} fill="currentColor" stroke="none" />
         </svg>
         <span className="nav__rule" />
       </div>

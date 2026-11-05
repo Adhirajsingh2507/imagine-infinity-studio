@@ -208,7 +208,7 @@
 .about-hero__rule--right { transform-origin: left center; }
 .about-hero__diamond {
   display: block;
-  width: 22px;
+  width: 44px;
   height: 22px;
   fill: none;
   stroke: var(--gold);

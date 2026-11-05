@@ -185,7 +185,7 @@
 .difference__rule--right { transform-origin: left center; }
 .difference__diamond {
   display: block;
-  width: 22px;
+  width: 44px;
   height: 22px;
   fill: none;
   stroke: var(--gold);
@@ -315,7 +315,7 @@
   .difference[data-reveal="pending"] .difference__subtitle,
   .difference[data-reveal="pending"] .difference__body > * { opacity: 0; transform: translateY(12px); }
   .difference[data-reveal="pending"] .difference__rule { transform: scaleX(0); }
-  .difference[data-reveal="pending"] .difference__diamond { opacity: 0; transform: scale(0.4) rotate(-45deg); }
+  .difference[data-reveal="pending"] .difference__diamond { opacity: 0; transform: scaleX(0.2); }
   .difference[data-reveal="pending"] .difference__roofline { opacity: 0; transform: scaleX(0.6); }
   .difference[data-reveal="pending"] .difference__tile { opacity: 0; transform: translateY(24px); }
   .difference[data-reveal="pending"] .difference__curve { opacity: 0; transform: translateY(6%); }

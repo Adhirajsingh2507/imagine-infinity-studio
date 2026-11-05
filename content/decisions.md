@@ -28,6 +28,15 @@ very bad". The redesign:
 | Copy | Unchanged — `content/site-copy.md` stays the source of truth. |
 | Optimisation | Must be optimised for **both phones and laptops**. |
 
+## 1b. Logo and ∞ symbol (owner, 2026-11-05)
+
+| Topic | Decision |
+|---|---|
+| Source | `assets/Logo.jpeg` — the only logo file. A transparent cut-out is made from it (white artwork, the black background turned into transparency; ∞ ribbon kept in its original faint grey). |
+| Colour | **Original** white/silver — not recoloured gold. |
+| Where | 1) **Bigger and cleaner in the nav and footer** (the real logo, not the small boxed version). 2) **The ∞ ribbon as a recurring Art Deco ornament** — hero, section dividers and frames; the logo's four-point star as the diamond on rules. |
+| When | **After** the Art Deco Weave run is approved, as a follow-up on `theme/art-deco`, with a preview link. |
+
 ## 2. Home hero — the Earth film
 
 | Topic | Decision |
@@ -86,3 +95,5 @@ Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISA
 - 2026-11-04 — Redesign decisions above recorded. Branch `theme/art-deco` created. Blender 5.2.3 LTS
   installed to `~/apps` (checksum verified). Anton + Inter Tight added to `styles/fonts/` (OFL
   licences alongside). CLAUDE.md and `weave.brief` switched to the Art Deco rules.
+- 2026-11-04 — Art Deco Weave run `run-1793778608973` started (design gate approved). 8 steps merged (about-hero, contact-hero, difference, enquiry, contact page, footer, founder, globe gold re-tint). Paused at `low-confidence:1`: Claude subscription usage limit reached during `home-cta`. Resume after reset with `bash <scratchpad>/autoapprove4.sh run-1793778608973:low-confidence:1` (approve re-runs unfinished nodes). Weave DB backup: `.agent/state.db.before-art-deco`.
+- 2026-11-06 — Art Deco run `run-1793778608973` approved (h1 policy gate waived as a client-render false positive; pre-release approved by the owner) and fast-forwarded into `theme/art-deco`. Logo pass 1 (§1b): `assets/logo.webp` (800 px transparent cut-out of the original) in the nav and at poster scale in the footer; `src/lib/ornament.js` gives the ∞ ribbon and four-point star — the ribbon replaces the hero's orbit ellipse and, with the star at its crossing, the diamonds on the About and Difference dividers; the star replaces the nav pediment's diamond. Remaining CSS diamond keystones on frames: pass 2.
