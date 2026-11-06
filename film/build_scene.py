@@ -31,7 +31,10 @@ STAGES = {
 LENS, SENSOR = 35.0, 36.0
 SAFE = math.atan(SENSOR / 2 / LENS * 1080 / 1920)  # half-angle of the centre 1080 square
 
-INDIA = tuple(META["india_centroid"])   # (lon, lat)
+INDIA = tuple(META["india_centroid"])   # (lon, lat) camera aim for the India shot
+# The chakra is locked to the centre of the frame (owner, 2026-11-06): each frame it sits where
+# the camera's centre ray meets a shell just above the clouds (7 km), facing the camera.
+CHAKRA_ALT = 0.015
 WB = (87.85, 24.35)                     # centre of West Bengal's extent
 KOL = (88.33, 22.57)                    # Kolkata + Howrah frame centre
 SUN_LONLAT = (118.0, -23.0)             # subsolar point (December, ~10 am in Kolkata)
@@ -417,7 +420,13 @@ def tangent_matrix(lonlat, alt):
     return m
 
 
-def chakra(parent):
+def no_shadow(ob):
+    """An overlay, not a real object: it must not darken the ground (the doubled chakra)."""
+    for vis in ("shadow", "diffuse", "glossy", "transmission"):
+        setattr(ob, "visible_" + vis, False)
+
+
+def chakra():
     """Ashoka Chakra (24 spokes), black, floating above India's centre, with the ring text."""
     import bmesh
     mat = bpy.data.materials.new("Chakra")
@@ -462,10 +471,12 @@ def chakra(parent):
     bm.to_mesh(me)
     ob = bpy.data.objects.new("Chakra", me)
     bpy.context.collection.objects.link(ob)
-    sol = ob.modifiers.new("thick", "SOLIDIFY"); sol.thickness = 0.012
+    sol = ob.modifiers.new("thick", "SOLIDIFY"); sol.thickness = 0.004
     ob.data.materials.append(mat)
-    ob.matrix_world = tangent_matrix(INDIA, 0.07)
-    ob.parent = parent
+    rig = bpy.data.objects.new("ChakraRig", None)  # moved per frame by bake()
+    bpy.context.collection.objects.link(rig)
+    ob.parent = rig
+    no_shadow(ob)
 
     # Ring text: the four services, one letter object each, laid clockwise round the wheel
     # with every letter's top pointing outward (reads upright across the top of the ring).
@@ -484,16 +495,25 @@ def chakra(parent):
     bpy.context.view_layer.update()
     adv = [max(o.dimensions.x, size * 0.32) + size * 0.10 for o in letters]
     scale = 2 * math.pi * ring_r / sum(adv)  # stretch spacing to close the circle exactly
-    base = tangent_matrix(INDIA, 0.07)
     acc = 0.0
     for o, w in zip(letters, adv):
         ang = math.pi / 2 - (acc + w / 2) * scale / ring_r  # start at the top, run clockwise
         acc += w
-        local = Matrix.Translation((ring_r * math.cos(ang), ring_r * math.sin(ang), 0)) @ Matrix.Rotation(ang - math.pi / 2, 4, "Z")
-        o.matrix_world = base @ local
-        o.parent = parent
-    t = letters
-    return ob, t
+        o.matrix_basis = Matrix.Translation((ring_r * math.cos(ang), ring_r * math.sin(ang), 0)) @ Matrix.Rotation(ang - math.pi / 2, 4, "Z")
+        o.parent = rig
+        no_shadow(o)
+    return rig
+
+
+def chakra_matrix(pos, fwd):
+    """Where the camera's centre ray meets the chakra shell; India's centre if it misses."""
+    r = R + CHAKRA_ALT
+    b = pos.dot(fwd)
+    disc = b * b - (pos.dot(pos) - r * r)
+    if disc < 0:
+        return tangent_matrix(INDIA, CHAKRA_ALT)
+    hit = pos + fwd * (-b - math.sqrt(disc))
+    return tangent_matrix((math.degrees(math.atan2(hit.y, hit.x)), math.degrees(math.asin(hit.z / r))), CHAKRA_ALT)
 
 
 def sun_disc():
@@ -529,7 +549,7 @@ def compositor(sc):
     tree.links.new(gl.outputs[0], go.inputs[0])
 
 
-def bake(sc, earth, cam, mats):
+def bake(sc, earth, cam, rig, mats):
     values = {}
     for m in mats:
         for nd in m.node_tree.nodes:
@@ -556,6 +576,9 @@ def bake(sc, earth, cam, mats):
         cam.data.clip_start = max(alt * 0.05, 0.0005)
         cam.data.clip_end = 20000
         cam.data.keyframe_insert("clip_start", frame=f)
+        rig.matrix_world = chakra_matrix(pos, fwd)
+        rig.keyframe_insert("location", frame=f)
+        rig.keyframe_insert("rotation_euler", frame=f)
         for k, v in fades(f).items():
             for sock in values.get(k, []):
                 sock.default_value = v
@@ -588,7 +611,7 @@ def main():
     atmo = sphere("Atmosphere", R + 90 * KM, atmo_m, 6)
     for vis in ("shadow", "diffuse", "glossy", "transmission", "volume_scatter"):
         setattr(atmo, "visible_" + vis, False)  # camera-only glow
-    chakra_ob, ring = chakra(earth)
+    rig = chakra()
     sun_disc()
     cd = bpy.data.cameras.new("Cam")
     cd.lens, cd.sensor_width, cd.sensor_fit = LENS, SENSOR, "HORIZONTAL"
@@ -596,7 +619,7 @@ def main():
     sc.collection.objects.link(cam)
     sc.camera = cam
     compositor(sc)
-    bake(sc, earth, cam, [earth_m, cloud_m, atmo_m, bpy.data.materials["Chakra"]])
+    bake(sc, earth, cam, rig, [earth_m, cloud_m, atmo_m, bpy.data.materials["Chakra"]])
     sc["stages"] = json.dumps(STAGES)
     (HERE / "data/stages.json").write_text(json.dumps(STAGES))
     out = HERE / "data/earth_film.blend"
