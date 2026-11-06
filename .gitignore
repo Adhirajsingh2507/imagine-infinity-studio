@@ -5,3 +5,5 @@ dist/
 .mcp.json
 .claude/
 .vercel
+film/data/
+film/render/
