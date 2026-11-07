@@ -106,7 +106,7 @@ what goes there. Never use stock photos, external URLs or invented client result
   → a static CSS gradient planet. The canvas is decorative: `aria-hidden="true"`.
 - **nav**: logo (`assets/Logo.jpeg`) + IMAGINE ∞ INFINITY STUDIO wordmark, links Home ·
   Services · Work · About · Contact (current page marked with `aria-current="page"`), a
-  "Start a Project ↗" button to `contact.html`, a mobile menu.
+  mobile menu. No "Start a Project" button in the nav (owner removed it — decisions §1c).
 - **footer**: the global footer from the copy.
 
 ## Contact form (owner's decision: no backend)

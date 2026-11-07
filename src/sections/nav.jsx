@@ -5,11 +5,11 @@ import { starPath } from "../lib/ornament.js";
 // Global nav (CLAUDE.md · Shared components · nav) — Art Deco, mirrored about the centre.
 //
 // Laptop: three columns of equal outer width — Home · Services · Work on the left, the emblem
-// and IMAGINE INFINITY STUDIO logo at the centre, About · Contact · "Start a Project ↗" on
-// the right — the logo is the owner's own lockup, white on transparent. Beneath the bar runs a double gold rule that steps up into a chevron pediment
+// and IMAGINE INFINITY STUDIO logo at the centre, About · Contact on
+// the right (the "Start a Project" button was removed — owner, 2026-11-07: it duplicated Contact) — the logo is the owner's own lockup, white on transparent. Beneath the bar runs a double gold rule that steps up into a chevron pediment
 // under the emblem. Phone/tablet: the emblem stays centred, the menu toggle on the right is
 // balanced by a fan of the same size on the left, and the links open in a centred
-// stepped-frame panel. The CTA lives in the right-hand list so one <nav> holds every link.
+// stepped-frame panel.
 //
 // `current` is the page id ("home", "services", "work", "about", "contact"); that link gets
 // aria-current="page".
@@ -162,11 +162,6 @@ export default function Nav({ current } = {}) {
               {RIGHT.map((p) => (
                 <NavLink key={p.id} page={p} current={current} onClick={onLink} />
               ))}
-              <li className="nav__item nav__item--cta">
-                <a className="nav__cta" href="contact.html" onClick={onLink}>
-                  Start a Project <span className="nav__arrow" aria-hidden="true">↗</span>
-                </a>
-              </li>
             </ul>
           </nav>
         </div>

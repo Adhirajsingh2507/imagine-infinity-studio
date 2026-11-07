@@ -5,7 +5,7 @@ override older guidance anywhere else in the repo (including the "aurora" look i
 history). When something here is marked **PROPOSED**, it is waiting for the owner — do not build
 it as final.
 
-Last updated: 2026-11-04.
+Last updated: 2026-11-07.
 
 ---
 
@@ -36,6 +36,12 @@ very bad". The redesign:
 | Colour | **Original** white/silver — not recoloured gold. |
 | Where | 1) **Bigger and cleaner in the nav and footer** (the real logo, not the small boxed version). 2) **The ∞ ribbon as a recurring Art Deco ornament** — hero, section dividers and frames; the logo's four-point star as the diamond on rules. |
 | When | **After** the Art Deco Weave run is approved, as a follow-up on `theme/art-deco`, with a preview link. |
+
+## 1c. Nav (owner, 2026-11-07)
+
+| Topic | Decision |
+|---|---|
+| "Start a Project ↗" | **Removed from the nav** — it went to the same page as the Contact link. Nav links: Home · Services · Work · About · Contact. (The home page's final CTA keeps its "Start a Project" button.) |
 
 ## 2. Home hero — the Earth film
 
@@ -107,3 +113,4 @@ Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISA
   Atmosphere is an analytic shell shader (a Cycles volume was 30× slower and banded). Ring text is set in Anton.
 - 2026-11-06 — **Chakra fixes** (owner). The chakra and ring text cast a shadow on the ground (a dark doubled wheel beside the real one): they are now overlays that cast no shadow. Position: locked to the **centre of the frame** (owner's choice) — each frame it sits where the camera's centre ray meets a shell 15 km up (just above the clouds), so it no longer drifts across the screen as the camera moves; it was pinned 70 km above an arbitrary inside-India point. Timing at 1920 px / 32 spp: ≈ 21 h for all 696 frames. **Resolution: on hold** — owner to discuss (options: keep 1080p ≈ 21 h, 1440p ≈ 37 h, 4K ≈ 84 h).
 - 2026-11-07 — **Landsat seam fixed.** Scenes of different dates met in a visible diagonal tone step (north-west of Kolkata). `fetch_landsat.py` now also saves which scene each pixel came from (`landsat_<name>_ids.png`); `prep_textures.py match` averages each scene over its own pixels only and pulls it to the same smooth Blue Marble value, so the step cancels (blue had also been clipped by the old gain limits). The chakra is now switched off entirely once faded (it follows the frame centre, and a transparent wheel left a dark ring in the Kolkata shots). **Resolution: 1080p (owner)** — 1920² square cut to 1920×1080 and 1080×1920. Full render started on the owner's go: 1920 px, 32 spp, `film/render/r1920/`.
+- 2026-11-07 — **Stage-clip player** (`src/sections/earth-film.{jsx,css}`), first on the home page before the hero: the screen is pinned below the nav for five scroll steps; each step plays its stage clip once (holding its last frame; scrolling back shows that stage's last frame); the §4 line per stage as HTML text; 9:16 for portrait viewports, 16:9 otherwise; AV1 with H.264 fallback; only the current and next clip are fetched; stills for reduced motion, Save-Data/2G and automated renderers; waits for the opening; "Skip film" link to the hero. Nav "Start a Project" button removed (§1c).

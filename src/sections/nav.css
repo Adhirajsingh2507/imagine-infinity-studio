@@ -1,5 +1,5 @@
 /* Global nav — Art Deco, mirrored about the vertical axis.
-   Laptop: Home · Services · Work | logo | About · Contact · Start a Project, the
+   Laptop: Home · Services · Work | logo | About · Contact, the
    two link groups in equal columns so the emblem sits on the page's centre line. Below the bar
    a double gold rule (fading out symmetrically toward both edges) steps up into a chevron
    pediment under the emblem. Gold is line, type and ornament only; the bar's ground is ink.
@@ -150,50 +150,6 @@
 .nav__link[aria-current="page"] { color: var(--gold); }
 .nav__link[aria-current="page"]::after { left: 10%; right: 10%; opacity: 1; transform: scaleX(1); }
 
-/* ---- call to action: a double-ruled cartouche with jewels at either end ---------------- */
-
-.nav__cta {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  min-height: 40px;
-  padding: 0 1.1em 0 calc(1.1em + var(--track));
-  border: 4px double var(--gold);
-  border-radius: 0;
-  color: var(--champagne);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: var(--track);
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.nav__cta::before,
-.nav__cta::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  background: var(--gold);
-  transform: rotate(45deg);
-  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
-  scale: 1.5;
-}
-.nav__cta::before { left: -6px; }
-.nav__cta::after { right: -6px; }
-
-.nav__arrow {
-  display: inline-block;
-  color: var(--gold);
-  letter-spacing: 0;
-  transition: transform var(--dur) var(--ease);
-}
-.nav__cta:hover { color: var(--fg); }
-.nav__cta:hover .nav__arrow { transform: translate(2px, -2px); }
-
 /* ---- base: double rule + stepped chevron pediment -------------------------------------- */
 
 .nav__base {
@@ -226,7 +182,6 @@
 
 .nav__brand:focus-visible,
 .nav__link:focus-visible,
-.nav__cta:focus-visible,
 .nav__toggle:focus-visible {
   outline: 2px solid var(--champagne);
   outline-offset: 4px;
@@ -389,9 +344,6 @@
   }
   .nav__link::after { bottom: 8px; }
 
-  .nav__item--cta { margin-top: 20px; }
-  .nav__item--cta::before { display: none !important; }
-  .nav__cta { min-height: 48px; font-size: 0.75rem; }
 }
 
 @media (max-width: 480px) {
@@ -409,9 +361,7 @@
 @media (prefers-reduced-motion: reduce) {
   .nav__ground,
   .nav__link::after,
-  .nav__arrow,
   .nav__toggle-icon span,
   .nav__panel { transition: none !important; }
-  .nav__cta:hover .nav__arrow,
   .nav__panel { transform: none !important; }
 }
