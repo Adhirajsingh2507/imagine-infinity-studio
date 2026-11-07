@@ -56,11 +56,12 @@ very bad". The redesign:
 | Opening | The existing opening (loader → enter gate → intro video with music) **still plays first**, then the site with the film. |
 | Text | **One line per stage**, taken from the draft's copy (see §4, approved). |
 | Globe (until the film) | **Re-tinted gold** to the Art Deco palette — no violet; colours only. |
+| Globe (with the film) | **Kept** in the home hero as it is, after the film (owner, 2026-11-07). |
 | Hero order | **The film comes first**; the hero heading and buttons appear after it, not on top of stage 1. |
 | Highlight | **India, West Bengal and Kolkata** are marked and **glow** with a **translucent orange-yellowish tint**; **roads in black, highlighted**. |
 | Boundary | India's **official boundary (Survey of India)**, including all of Jammu & Kashmir, Ladakh and Arunachal Pradesh. |
 | Ashoka Chakra | **Black**, at **India's centre**, with **text floating around it** (from the draft's copy — §4, approved). |
-| Roads by zoom | India: national highways · West Bengal: state highways · Kolkata: main city roads. Source: OpenStreetMap — needs the credit "© OpenStreetMap contributors" (owner agreed; footer). |
+| Roads by zoom | India: national highways · West Bengal: state highways · Kolkata: main city roads. Source: OpenStreetMap — needs the credit "© OpenStreetMap contributors" (owner agreed; footer). Credits line in the home page footer: NASA Blue/Black Marble, USGS Landsat, © OpenStreetMap contributors, DataMeet (CC BY 4.0). |
 | Final frame | **The whole city with Howrah, about 30 km across.** |
 | Imagery | **Landsat** (public domain) for the West Bengal / Kolkata zooms; NASA Blue Marble / Black Marble (public domain) for the Earth. |
 | Rendering | Blender 5.2.3 installed in `~/apps` (no system install). **Long renders run only when the owner says so** — not now. Remind the owner when the scene is ready to render. |

@@ -380,6 +380,16 @@
   letter-spacing: 0.08em;
 }
 
+/* Phones: the last lines span the full width, so clear the floating sound toggle (52px, 16px up). */
+@media (max-width: 760px) {
+  .footer__base { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); }
+}
+
+.footer__credits { max-width: 60rem; font-size: 0.75rem; letter-spacing: 0.04em; line-height: 1.6; text-wrap: balance; }
+.footer__credits a { color: inherit; text-underline-offset: 0.2em; }
+.footer__credits a:hover { color: var(--champagne); }
+.footer__credits a:focus-visible { outline: 2px solid var(--champagne); outline-offset: 2px; }
+
 .visually-hidden {
   position: absolute;
   width: 1px;

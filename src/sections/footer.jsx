@@ -200,6 +200,15 @@ export default function Footer({ current } = {}) {
         <div className="footer__base">
           <span className="footer__base-rule" aria-hidden="true" />
           <p className="footer__legal">© 2026 Imagine Infinity Studio. All rights reserved.</p>
+          {current === "home" && (
+            // Earth film sources (decisions §2): OSM (ODbL) and DataMeet (CC BY 4.0) require credit.
+            <p className="footer__legal footer__credits">
+              Earth film: imagery NASA Blue Marble &amp; Black Marble and USGS Landsat · map data ©{" "}
+              <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap contributors</a> ·
+              India boundaries DataMeet,{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>
+            </p>
+          )}
         </div>
       </div>
     </footer>
