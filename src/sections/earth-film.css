@@ -1,0 +1,166 @@
+/* Earth film — the five stage clips, pinned below the nav while the visitor scrolls five steps.
+   Full bleed (no unused pixels): the clip covers the screen in both 16:9 and 9:16. Over it,
+   a thin double gold frame with orbita target brackets, the stage line in Anton at poster
+   scale on an ink scrim, and a row of five four-point stars marking the stage.
+   Motion: clips cross-fade in; each line rises and fades in a beat after its stage begins. */
+
+.earth-film {
+  --nav-h: 84px;
+  --screen-h: calc(100svh - var(--nav-h));
+  --inset: clamp(10px, 1.6vw, 24px);
+  --gold: var(--colors-palette-gold);
+  --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
+  --ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
+
+  position: relative;
+  padding: 0; /* the theme's section padding would leave a band above the pinned screen */
+  background: var(--ink);
+}
+
+.earth-film__screen {
+  position: sticky;
+  top: var(--nav-h);
+  height: var(--screen-h);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Five steps of scroll, laid over the pinned screen. */
+.earth-film__track { margin-top: calc(-1 * var(--screen-h)); }
+.earth-film__step { height: var(--screen-h); }
+
+/* ---- media: clips stacked in stage order, each shown once it has a frame ----------------- */
+
+.earth-film__media { position: absolute; inset: 0; z-index: -2; }
+.earth-film__media :is(video, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 900ms var(--ease);
+}
+.earth-film__media [data-on] { opacity: 1; }
+
+/* Ink scrim under the line: the copy keeps ≥ 4.5:1 whatever the frame behind it. */
+.earth-film__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(10 15 20 / 0.92) 0%, rgb(10 15 20 / 0.6) 22%, transparent 46%);
+  pointer-events: none;
+}
+
+/* ---- frame: thin double gold rule with target brackets ------------------------------------ */
+
+.earth-film__frame {
+  position: absolute;
+  inset: var(--inset);
+  border: 3px double var(--gold);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.earth-film__target {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--champagne);
+}
+.earth-film__target--tl { top: 10px; left: 10px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.earth-film__target--tr { top: 10px; right: 10px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.earth-film__target--bl { bottom: 10px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.earth-film__target--br { bottom: 10px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+/* ---- skip ------------------------------------------------------------------------------ */
+
+.earth-film__skip {
+  position: absolute;
+  top: calc(var(--inset) + 16px);
+  right: calc(var(--inset) + 40px);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.8em;
+  color: var(--champagne);
+  background: rgb(10 15 20 / 0.55);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.earth-film__skip:hover { color: var(--gold); }
+.earth-film__skip:focus-visible { outline: 2px solid var(--champagne); outline-offset: 2px; }
+
+/* ---- the line -------------------------------------------------------------------------- */
+
+.earth-film__lines {
+  position: absolute;
+  inset: auto var(--inset) calc(var(--inset) + clamp(20px, 5svh, 56px));
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2.4svh, 28px);
+  padding-inline: clamp(16px, 4vw, 64px);
+  text-align: center;
+}
+/* All five lines share one grid cell, so the block never jumps between stages. */
+.earth-film__line {
+  grid-area: 1 / 1;
+  align-self: end;
+  max-width: 22ch;
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, min(4.6vw, 7svh), 5rem);
+  line-height: 0.96;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+}
+.earth-film__line[data-on] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 1200ms;
+  transition-delay: 700ms;
+}
+.earth-film__place {
+  display: block;
+  margin-top: 0.9em;
+  color: var(--champagne);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(0.72rem, 0.66rem + 0.3vw, 0.9rem);
+  line-height: 1.4;
+  letter-spacing: 0.36em;
+  margin-right: -0.36em;
+}
+.earth-film__place::before { content: "— "; }
+
+.earth-film__progress {
+  grid-row: 2;
+  width: 120px;
+  height: 12px;
+  overflow: visible;
+  fill: var(--champagne);
+  opacity: 0.85;
+}
+.earth-film__progress-rule { stroke: var(--gold); stroke-width: 1; opacity: 0.5; }
+.earth-film__progress .earth-film__progress-star--on { fill: var(--gold); }
+
+@media (max-width: 760px) {
+  .earth-film__line { font-size: clamp(1.8rem, 9vw, 3rem); }
+  .earth-film__skip { right: calc(var(--inset) + 28px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earth-film__media :is(video, img),
+  .earth-film__line,
+  .earth-film__line[data-on] { transition: none; transform: none; }
+}

@@ -2,13 +2,15 @@ import Opening from "../sections/opening.jsx";
 import Nav from "../sections/nav.jsx";
 import Footer from "../sections/footer.jsx";
 import Soundtrack from "../sections/soundtrack.jsx";
+import EarthFilm from "../sections/earth-film.jsx";
 import HomeHero from "../sections/home-hero.jsx";
 import Pillars from "../sections/pillars.jsx";
 import SelectedWork from "../sections/selected-work.jsx";
 import Difference from "../sections/difference.jsx";
 import HomeCta from "../sections/home-cta.jsx";
 
-// Home page — sections in brief order: opening, home-hero, pillars, selected-work, difference,
+// Home page — sections in brief order: opening, earth-film (decisions §2: the film comes
+// first, the hero heading and buttons after it), home-hero, pillars, selected-work, difference,
 // home-cta. The opening is a full-screen modal overlay (loader → gate → intro), so it sits
 // outside <main>, ahead of everything else; it unmounts to a hidden node once the site is in
 // (and is skipped entirely under navigator.webdriver).
@@ -27,6 +29,7 @@ export default function HomePage() {
       </a>
       <Nav current="home" />
       <main id="main">
+        <EarthFilm />
         <HomeHero />
         <Pillars />
         <SelectedWork />
