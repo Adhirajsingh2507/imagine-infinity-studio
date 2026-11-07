@@ -2,7 +2,8 @@
 
 Read from Microsoft Planetary Computer's free STAC catalogue (no login), warped to plain
 lon/lat (EPSG:4326) so the Blender shader can map them by latitude/longitude like the globe.
-Writes film/data/tex/landsat_<name>.png (8-bit sRGB) + <name>.json with its lon/lat box.
+Writes film/data/tex/landsat_<name>.png (8-bit sRGB) + <name>.json with its lon/lat box, and
+landsat_<name>_ids.png: which scene (1, 2, …) each pixel came from, for per-scene colour matching.
 Run: film/data/.venv/bin/python film/fetch_landsat.py [wb|kolkata]
 """
 import json, math, sys, pathlib
@@ -51,6 +52,7 @@ def main(name):
 
     rgb = np.zeros((3, height, width), np.float32)
     filled = np.zeros((height, width), bool)
+    ids = np.zeros((height, width), np.uint8)
     for it in items[:max_items]:
         bands = []
         for b in ("red", "green", "blue"):
@@ -66,6 +68,7 @@ def main(name):
         for i, band in enumerate(bands):
             rgb[i][valid] = band[valid] * 0.0000275 - 0.2  # Collection 2 L2 scale/offset
         filled |= valid
+        ids[valid] = ids.max() + 1
         print(" +", it.id, it.properties["eo:cloud_cover"], f"{filled.mean():.1%}", flush=True)
         if filled.all():
             break
@@ -75,6 +78,7 @@ def main(name):
     img = (np.moveaxis(img, 0, -1) * 255 + 0.5).astype(np.uint8)
     OUT.mkdir(parents=True, exist_ok=True)
     Image.fromarray(img).save(OUT / f"landsat_{name}.png", optimize=True)
+    Image.fromarray(ids).save(OUT / f"landsat_{name}_ids.png")
     (OUT / f"landsat_{name}.json").write_text(json.dumps({"bbox": [w, s, e, n], "size": [width, height],
                                                          "coverage": float(filled.mean())}))
     print(name, "done", width, height, f"coverage {filled.mean():.1%}")

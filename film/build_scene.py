@@ -579,6 +579,12 @@ def bake(sc, earth, cam, rig, mats):
         rig.matrix_world = chakra_matrix(pos, fwd)
         rig.keyframe_insert("location", frame=f)
         rig.keyframe_insert("rotation_euler", frame=f)
+        # Faded out = not rendered at all: a fully transparent wheel still left a dark ring in
+        # the close Kolkata shots, where it now sits (it follows the frame centre).
+        off = fades(f)["chakra"] < 1e-4
+        for ob in rig.children:
+            ob.hide_render = off
+            ob.keyframe_insert("hide_render", frame=f)
         for k, v in fades(f).items():
             for sock in values.get(k, []):
                 sock.default_value = v

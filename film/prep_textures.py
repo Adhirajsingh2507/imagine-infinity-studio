@@ -96,29 +96,62 @@ def clouds(day=None):
     print("clouds done")
 
 
+def lowpass(a, r):
+    """Gaussian blur (sigma ≈ r px) of a 2-D float array: block-average down, blur, scale back up."""
+    f = max(1, int(r // 6))
+    H, W = a.shape
+    h, w = -(-H // f), -(-W // f)
+    small = np.pad(a, ((0, h * f - H), (0, w * f - W))).reshape(h, f, w, f).mean((1, 3))
+    sig = r / f
+    x = np.arange(-int(3 * sig), int(3 * sig) + 1)
+    k = np.exp(-0.5 * (x / sig) ** 2)
+    k /= k.sum()
+    for ax in (0, 1):  # zero-padded 'same' convolution along each axis
+        pad = [(0, 0), (0, 0)]
+        pad[ax] = (len(x) // 2, len(x) // 2)
+        p = np.pad(small, pad)
+        small = sum(k[i] * np.take(p, range(i, i + small.shape[ax]), axis=ax) for i in range(len(x)))
+    up = Image.fromarray(small.astype(np.float32), "F").resize((w * f, h * f), Image.BILINEAR)
+    return np.asarray(up)[:H, :W]
+
+
 def match_landsat():
     """Give each Landsat mosaic the Blue Marble's broad colour, keeping Landsat's fine detail.
 
-    ratio = blur(Blue Marble) / blur(Landsat), at a scale of ~10–20 km, multiplied into Landsat:
-    removes the seams between scenes of different dates and the box edge against the globe.
+    gain = blur(Blue Marble) / blur(Landsat), at a scale of ~10–20 km, multiplied into Landsat.
+    The blurs are taken over each Landsat scene's own pixels only (landsat_<name>_ids.png from
+    fetch_landsat.py), so a scene edge is never averaged across: the tone step between scenes of
+    different dates cancels exactly instead of leaving a softened seam.
     Writes landsat_<name>_m.png (+ .json); the scene uses these when present.
     """
     full = Image.open(SRC / "world.topo.200412.3x21600x10800.jpg").convert("RGB")
+    lin = lambda x: x ** 2.2  # work in linear light so the ratio behaves like a gain
     for name, radius_km in (("wb", 20), ("kolkata", 8)):
         meta = json.loads((TEX / f"landsat_{name}.json").read_text())
         w, s, e, n = meta["bbox"]
         ls = Image.open(TEX / f"landsat_{name}.png").convert("RGB")
+        ids_path = TEX / f"landsat_{name}_ids.png"
+        ids = np.asarray(Image.open(ids_path)) if ids_path.exists() else np.ones(ls.size[::-1], np.uint8)
         bm = full.crop((round((w + 180) * 60), round((90 - n) * 60), round((e + 180) * 60), round((90 - s) * 60)))
         bm = bm.resize(ls.size, Image.BICUBIC)
         px_km = (e - w) * 111 * 0.92 / ls.size[0]
         r = radius_km / px_km
-        lsf = np.asarray(ls, np.float32) / 255
-        lo_ls = np.asarray(ls.filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
-        lo_bm = np.asarray(bm.filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
-        # Work in linear light so the ratio behaves like a gain.
-        lin = lambda x: x ** 2.2
-        out = lin(lsf) * np.clip(lin(lo_bm) / np.maximum(lin(lo_ls), 1e-3), 0.25, 4.0)
-        out = np.clip(out, 0, 1) ** (1 / 2.2)
+        L = lin(np.asarray(ls, np.float32) / 255)
+        B = lin(np.asarray(bm, np.float32) / 255)
+        # Target: the Blue Marble blurred over everything (smooth across scene edges), so both
+        # sides of an edge are pulled to the same value there and the step vanishes.
+        edge = lowpass(np.ones(ids.shape, np.float32), r)  # undo zero padding at the borders
+        lo_bm = np.stack([lowpass(B[..., c], r) / edge for c in range(3)], -1)
+        gain = np.ones_like(L)
+        for k in np.unique(ids):
+            if k == 0:
+                continue
+            m = ids == k
+            den = np.maximum(lowpass(m.astype(np.float32), r)[m], 1e-6)
+            for c in range(3):
+                lo_ls = lowpass(np.where(m, L[..., c], 0), r)[m] / den
+                gain[..., c][m] = np.clip(lo_bm[..., c][m] / np.maximum(lo_ls, 1e-4), 0.03, 30.0)
+        out = np.clip(L * gain, 0, 1) ** (1 / 2.2)
         Image.fromarray((out * 255 + 0.5).astype(np.uint8)).save(TEX / f"landsat_{name}_m.png")
         (TEX / f"landsat_{name}_m.json").write_text(json.dumps(meta))
         print("matched", name, ls.size, f"blur {r:.0f}px")
