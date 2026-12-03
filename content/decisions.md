@@ -76,6 +76,21 @@ reduced-motion support.
 | Violet | The large violet glow behind the nav is removed; violet stays a small accent only (§1). |
 | Contact | The four option plates on the Contact hero become buttons that pre-fill the form's existing "What do you need help with?" field and scroll to the form. No new fields. |
 
+**Protected assets — never touch (owner, 2026-12-03; non-negotiable):** the Blender project and
+its sources (`film/`), the final Earth film — all 20 clips and 10 stills in `assets/film/` — the
+intro video (`assets/intro.mp4`, `design/intro.mp4`), the music (`assets/audio/`), the five-stage
+sequence and its timing, the gold geographical highlights, and the film's quality, resolution and
+grade. No re-render, recolour, trim, re-encode, replacement or edit of any of them; `earth-film`,
+`opening` and `src/lib/soundtrack.js` keep their behaviour. The bigger home globe is the separate
+WebGL globe (`globe`), independent of the film. Checksums of every protected file are compared
+before and after each batch (`~/website/infinity-protected-assets.sha256`); any difference fails
+the batch.
+
+**Batch approvals:** batch 1 approved by the owner (2026-12-03) for these seven sections only:
+home-hero (bigger globe), pillars (four illustrations), selected-work (five distinct plates),
+difference, home-cta, footer (credits), soundtrack (toggle UI only — playback unchanged).
+Services, Work, About and Contact each need their own review.
+
 **Proposed by a design review, declined (conflict with the rules above):** split left/right
 layouts; removing placeholder projects from Work; new film lines or ending the film on the hero;
 cutting Services closing paragraphs and second CTAs. Open for the owner: the film's stage-1 line
