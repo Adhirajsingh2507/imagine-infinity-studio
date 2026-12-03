@@ -1,0 +1,165 @@
+/* Pillar scenes (src/lib/pillar-scenes.js) — one shared look for all four: gold line art on
+   ink, champagne fine lines, the same target-bracket frame and ground rule, the same stroke,
+   the same 6 s cycle and the same easing. Gold is line and ornament only (the small lit nodes
+   and jewels are the only fills).
+
+   The default (no data-motion) state IS the final frame: everything drawn, nodes lit, the CRM
+   card at its last stage, the message delivered. That is what reduced motion and automated
+   renderers see. Motion is armed by JS (data-motion="on") and runs only while
+   data-playing="true" (scene on screen and tab visible). */
+
+.ps {
+  --ps-gold: var(--colors-palette-gold);
+  --ps-champagne: var(--colors-palette-champagne);
+  --ps-ink: var(--colors-palette-ink);
+  --ps-cycle: 6s;
+  --ps-ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
+
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  max-width: none;
+}
+
+.ps__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ps-gold);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.ps__svg .ps__fine { stroke: var(--ps-champagne); stroke-width: 1; opacity: 0.7; }
+.ps__svg .ps__dash { stroke-dasharray: 2 4; }
+.ps__svg .ps__jewel { fill: var(--ps-gold); stroke: none; }
+.ps__svg .ps__frame { stroke-width: 1.25; }
+.ps__svg .ps__frame .ps__fine { opacity: 0.5; }
+
+/* Nodes and cores: an ink body with a gold rule; "lit" fills them with champagne. */
+.ps__svg :is(.ps__node, .ps__core) { fill: var(--ps-champagne); }
+.ps__svg .ps__core { stroke: none; }
+
+/* Marketing */
+.ps__svg .ps__holes rect { fill: var(--ps-gold); stroke: none; opacity: 0.85; }
+.ps__svg .ps__frames rect { stroke: var(--ps-champagne); stroke-width: 1; opacity: 0.75; }
+.ps__svg .ps__iris { transform-box: view-box; transform-origin: 160px 70px; transform: scale(1.25) rotate(30deg); }
+
+/* Website & CRM: the card rests at the last stage. */
+.ps__svg .ps__card { transform: translateX(160px); }
+.ps__svg .ps__card rect { fill: var(--ps-ink); }
+
+/* Optimisation: the query is typed. */
+.ps__svg .ps__word { fill: var(--ps-champagne); stroke: none; }
+
+/* AI: the message has arrived. */
+.ps__svg .ps__msg { fill: var(--ps-gold); stroke: none; opacity: 0; transform: translate(0, 144px); }
+
+.ps__caption {
+  display: grid;
+  margin: 0;
+  max-width: none;
+  color: var(--muted, #C8BFA6);        /* ≥ 7:1 on ink */
+  font-family: var(--font-body);
+  font-size: var(--text-label, 12px);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  margin-right: -0.16em;               /* optical centring of tracked caps */
+  text-transform: uppercase;
+}
+.ps__caption-kind { color: var(--ps-gold); }  /* 7:1 on ink */
+
+/* ---- motion ------------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One-shot intro: parts rise/slide in from the centre outward, lines draw in. */
+  .ps[data-motion] .ps__intro {
+    animation: ps-in 1200ms var(--ps-ease) calc(var(--k, 0) * 260ms) 1 both;
+  }
+  .ps[data-motion] .ps__intro--down  { animation-name: ps-in-down; }
+  .ps[data-motion] .ps__intro--left  { animation-name: ps-in-left; }
+  .ps[data-motion] .ps__intro--right { animation-name: ps-in-right; }
+  .ps[data-motion] .ps__draw:not(.ps__path) {
+    stroke-dasharray: 1 1;
+    animation: ps-draw 1400ms var(--ps-ease) calc(var(--k, 0) * 260ms) 1 both;
+  }
+
+  /* Loops — all on one clock. A loop item's --d (0–1) is the point in the cycle where its
+     keyframe 0% falls; the negative delay puts every loop in phase from the first frame. */
+  .ps[data-motion] :is(.ps__node, .ps__core) {
+    animation: ps-lit var(--ps-cycle) var(--ps-ease) calc((var(--d, 0) - 1) * var(--ps-cycle)) infinite both;
+  }
+  .ps[data-motion] .ps__iris  { animation: ps-iris var(--ps-cycle) var(--ps-ease) infinite both; }
+  .ps[data-motion] .ps__glint { transform-box: fill-box; transform-origin: center; animation: ps-glint var(--ps-cycle) var(--ps-ease) infinite both; }
+  .ps[data-motion] .ps__strip { animation: ps-advance calc(var(--ps-cycle) / 2) linear infinite both; }
+  .ps[data-motion] .ps__card  { animation: ps-card var(--ps-cycle) var(--ps-ease) infinite both; }
+  .ps[data-motion] .ps__word  {
+    animation: ps-type var(--ps-cycle) var(--ps-ease) calc((0.02 + var(--i) * 0.04 - 1) * var(--ps-cycle)) infinite both;
+  }
+  .ps[data-motion] .ps__path {
+    stroke-dasharray: 1 1;
+    animation: ps-trace var(--ps-cycle) var(--ps-ease) calc((0.1 + var(--s, 0) * 0.18 - 1) * var(--ps-cycle)) infinite both;
+  }
+  .ps[data-motion] .ps__msg   { animation: ps-msg var(--ps-cycle) var(--ps-ease) infinite both; }
+
+  .ps[data-motion]:not([data-playing="true"]) :is(.ps__intro, .ps__draw, .ps__node, .ps__core, .ps__iris,
+    .ps__glint, .ps__strip, .ps__card, .ps__word, .ps__path, .ps__msg) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes ps-in       { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ps-in-down  { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes ps-in-left  { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes ps-in-right { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes ps-draw     { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@keyframes ps-lit {
+  0%, 34%   { fill: var(--ps-champagne); }
+  46%, 100% { fill: var(--ps-ink); }
+}
+@keyframes ps-iris {
+  0%, 8%    { transform: scale(0.45) rotate(0deg); }
+  46%, 62%  { transform: scale(1.25) rotate(30deg); }
+  96%, 100% { transform: scale(0.45) rotate(0deg); }
+}
+@keyframes ps-glint {
+  0%, 30%, 80%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50%                { opacity: 1; transform: scale(1.4); }
+}
+@keyframes ps-advance {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-64px); }
+}
+@keyframes ps-card {
+  0%        { opacity: 0; transform: translateX(0); }
+  8%, 22%   { opacity: 1; transform: translateX(0); }
+  40%, 47%  { opacity: 1; transform: translateX(80px); }
+  65%, 80%  { opacity: 1; transform: translateX(160px); }
+  90%, 100% { opacity: 0; transform: translateX(160px); }
+}
+@keyframes ps-type {
+  0%        { opacity: 0; }
+  5%, 80%   { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+@keyframes ps-trace {
+  0%        { stroke-dashoffset: 1; }
+  14%, 48%  { stroke-dashoffset: 0; }
+  58%, 100% { stroke-dashoffset: 1; }
+}
+@keyframes ps-msg {
+  0%        { opacity: 0; transform: translate(0, 0); }
+  4%        { opacity: 1; transform: translate(0, 0); }
+  22%, 28%  { opacity: 1; transform: translate(0, 58px); }
+  46%, 52%  { opacity: 1; transform: translate(calc(var(--dir) * 76px), 108px); }
+  70%, 76%  { opacity: 1; transform: translate(0, 144px); }
+  84%, 100% { opacity: 0; transform: translate(0, 144px); }
+}
