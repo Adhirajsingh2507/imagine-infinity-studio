@@ -1,7 +1,9 @@
-/* Floating sound toggle — Art Deco. A small square plaque: ink ground, a double gold rule,
-   stepped gold corner brackets set just outside it, and a mirrored five-line "fan" of gold
-   bars as the icon. Square corners only, no shadow, no gold fill. Gold (#C9A227) on ink
-   (#0A0F14) ≈ 8.3:1. Motion is transform/opacity only, on the guide's stately easing. */
+/* Floating sound toggle — Art Deco (decisions §1d: clear speaker icon + visible "Sound" label).
+   A tall, centred plaque: ink ground, a double gold rule, stepped gold corner brackets just
+   outside it. Inside, mirrored on the vertical axis: a thin gold-line speaker, the wide-tracked
+   label SOUND, and the state ON / OFF between two short rules. Square corners, no shadow, no gold
+   fill. Gold (#C9A227) on ink (#0A0F14) ≈ 8.3:1; champagne on ink ≈ 13:1; cream larger still.
+   Motion is transform/opacity only, on the guide's stately easing. */
 
 .soundtrack {
   position: fixed;
@@ -13,40 +15,50 @@
 
 .soundtrack__toggle {
   --st-gold: var(--accent, #C9A227);
+  --st-champagne: var(--colors-palette-champagne, #E8D8A6);
   --st-ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
   --st-dur: 400ms;
 
   pointer-events: auto;
   position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  min-height: 52px;
-  padding: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 76px;
+  min-height: 84px;
+  margin: 0;
+  padding: 10px 6px 9px;
   border: 4px double var(--st-gold); /* the double rule */
   border-radius: 0;
-  background: rgb(10 15 20 / 0.9); /* ink, near-opaque over any bloom behind it */
+  background: rgb(10 15 20 / 0.92); /* ink, near-opaque over any bloom behind it */
   color: var(--st-gold);
   box-shadow: none;
+  font: inherit;
+  text-transform: none;
+  letter-spacing: normal;
   cursor: pointer;
-  opacity: 0.86;
+  transition: transform var(--st-dur) var(--st-ease);
+}
+
+/* Stepped corner brackets, mirrored on both axes: an outer L (::before) and a smaller inner L
+   (::after) at each corner. Drawn with gradients — line only, no fill. */
+.soundtrack__toggle::before,
+.soundtrack__toggle::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
   transition:
     opacity var(--st-dur) var(--st-ease),
     transform var(--st-dur) var(--st-ease);
 }
 
-/* Stepped corner brackets, 5px outside the plaque: two-step "L"s at all four corners,
-   mirrored on both axes. Drawn with gradients, so no fill — line only. */
 .soundtrack__toggle::before {
-  content: "";
-  position: absolute;
-  inset: -9px;
-  pointer-events: none;
-  --st-l: 10px; /* bracket arm */
-  --st-s: 5px;  /* inner step */
+  --st-l: 12px;
+  inset: -10px;
   background:
-    /* outer arms */
     linear-gradient(var(--st-gold), var(--st-gold)) top left / var(--st-l) 1px,
     linear-gradient(var(--st-gold), var(--st-gold)) top left / 1px var(--st-l),
     linear-gradient(var(--st-gold), var(--st-gold)) top right / var(--st-l) 1px,
@@ -56,37 +68,23 @@
     linear-gradient(var(--st-gold), var(--st-gold)) bottom right / var(--st-l) 1px,
     linear-gradient(var(--st-gold), var(--st-gold)) bottom right / 1px var(--st-l);
   background-repeat: no-repeat;
-  opacity: 0.55;
-  transform: scale(0.94);
-  transition:
-    opacity var(--st-dur) var(--st-ease),
-    transform var(--st-dur) var(--st-ease);
+  opacity: 0.6;
+  transform: scale(0.96);
 }
 
-/* The inner step of each corner: a second, smaller L tucked inside the first. */
 .soundtrack__toggle::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  pointer-events: none;
+  inset: -6px;
   background:
-    linear-gradient(var(--st-gold), var(--st-gold)) top left / 5px 1px,
-    linear-gradient(var(--st-gold), var(--st-gold)) top left / 1px 5px,
-    linear-gradient(var(--st-gold), var(--st-gold)) top right / 5px 1px,
-    linear-gradient(var(--st-gold), var(--st-gold)) top right / 1px 5px,
-    linear-gradient(var(--st-gold), var(--st-gold)) bottom left / 5px 1px,
-    linear-gradient(var(--st-gold), var(--st-gold)) bottom left / 1px 5px,
-    linear-gradient(var(--st-gold), var(--st-gold)) bottom right / 5px 1px,
-    linear-gradient(var(--st-gold), var(--st-gold)) bottom right / 1px 5px;
+    linear-gradient(var(--st-gold), var(--st-gold)) top left / 6px 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) top left / 1px 6px,
+    linear-gradient(var(--st-gold), var(--st-gold)) top right / 6px 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) top right / 1px 6px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom left / 6px 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom left / 1px 6px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom right / 6px 1px,
+    linear-gradient(var(--st-gold), var(--st-gold)) bottom right / 1px 6px;
   background-repeat: no-repeat;
-  opacity: 0.55;
-  transition: opacity var(--st-dur) var(--st-ease);
-}
-
-.soundtrack__toggle:hover,
-.soundtrack__toggle:focus-visible,
-.soundtrack__toggle.is-playing {
-  opacity: 1;
+  opacity: 0.6;
 }
 
 .soundtrack__toggle:hover::before,
@@ -107,69 +105,134 @@
 }
 
 .soundtrack__toggle:focus-visible {
-  outline: 2px solid var(--colors-palette-champagne, #E8D8A6);
-  outline-offset: 12px; /* clear of the corner brackets */
+  outline: 2px solid var(--st-champagne);
+  outline-offset: 14px; /* clear of the corner brackets */
 }
 
-/* ---- icon: five thin gold lines, mirrored like a fan ------------------------------- */
+/* ---- icon: thin gold-line speaker ------------------------------------------------------ */
 
-.soundtrack__bars {
+.soundtrack__icon {
+  display: block;
+  width: 32px;
+  height: 24px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.soundtrack__waves path,
+.soundtrack__mute {
+  transform-box: view-box;
+  transform-origin: 15px 12px; /* the speaker's mouth: arcs fan out from here */
+  transition:
+    opacity var(--st-dur) var(--st-ease),
+    transform var(--st-dur) var(--st-ease);
+}
+
+/* Off: arcs folded away, saltire shown. */
+.soundtrack__waves path {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.soundtrack__mute {
+  opacity: 1;
+  transform-origin: 24px 12px;
+}
+
+/* On: arcs open one after another (fan unfolding), saltire gone. */
+.is-playing .soundtrack__waves path {
+  opacity: 1;
+  transform: none;
+}
+.is-playing .soundtrack__waves path:nth-child(2) { transition-delay: 80ms; }
+.is-playing .soundtrack__waves path:nth-child(3) { transition-delay: 160ms; }
+.is-playing .soundtrack__mute {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+/* A slow, stately breath on the outer arcs while playing. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-playing .soundtrack__waves path:nth-child(2) {
+    animation: soundtrack-breathe 2.8s var(--st-ease) 0.6s infinite;
+  }
+  .is-playing .soundtrack__waves path:nth-child(3) {
+    animation: soundtrack-breathe 2.8s var(--st-ease) 1.2s infinite;
+  }
+}
+
+@keyframes soundtrack-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ---- label: SOUND, then ON / OFF between two short rules ------------------------------ */
+
+.soundtrack__text {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 3px;
-  height: 18px;
+  font-family: var(--font-body, "Inter Tight", system-ui, sans-serif);
+  font-size: var(--text-label, 12px);
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
-.soundtrack__bars > span {
-  display: block;
-  width: 1.5px;
-  height: 18px;
-  background: currentColor;
-  transform: scaleY(0.16);
-  transform-origin: center;
-  transition: transform var(--st-dur) var(--st-ease);
+.soundtrack__label {
+  color: var(--fg, #F3EDDF);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  margin-right: -0.22em; /* re-centre: tracking adds space after the last letter */
 }
 
-/* Playing: a symmetric fan of resting heights, tallest at the centre. */
-.is-playing .soundtrack__bars > span:nth-child(1),
-.is-playing .soundtrack__bars > span:nth-child(5) { transform: scaleY(0.4); }
-.is-playing .soundtrack__bars > span:nth-child(2),
-.is-playing .soundtrack__bars > span:nth-child(4) { transform: scaleY(0.7); }
-.is-playing .soundtrack__bars > span:nth-child(3) { transform: scaleY(1); }
-
-/* A slow, stately breath. Mirrored pairs share timing, so the icon stays symmetrical. */
-@media (prefers-reduced-motion: no-preference) {
-  .is-playing .soundtrack__bars > span:nth-child(3) {
-    animation: soundtrack-centre 2.4s var(--st-ease) infinite;
-  }
-  .is-playing .soundtrack__bars > span:nth-child(2),
-  .is-playing .soundtrack__bars > span:nth-child(4) {
-    animation: soundtrack-mid 2.4s var(--st-ease) -0.6s infinite;
-  }
-  .is-playing .soundtrack__bars > span:nth-child(1),
-  .is-playing .soundtrack__bars > span:nth-child(5) {
-    animation: soundtrack-outer 2.4s var(--st-ease) -1.2s infinite;
-  }
+.soundtrack__state {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 8px auto 8px;
+  column-gap: 5px;
+  color: var(--st-champagne);
+  font-weight: 400;
+  letter-spacing: 0.2em;
 }
 
-@keyframes soundtrack-centre {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(0.55); }
+/* the two short rules either side of the state word, mirrored */
+.soundtrack__state::before,
+.soundtrack__state::after {
+  content: "";
+  height: 1px;
+  background: var(--st-gold);
 }
-@keyframes soundtrack-mid {
-  0%, 100% { transform: scaleY(0.7); }
-  50% { transform: scaleY(0.35); }
+.soundtrack__state::before { grid-column: 1; grid-row: 1; }
+.soundtrack__state::after { grid-column: 3; grid-row: 1; }
+
+/* ON and OFF share one cell so the plaque never changes width; cross-fade between them. */
+.soundtrack__on,
+.soundtrack__off {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  margin-right: -0.2em;
+  transition: opacity var(--st-dur) var(--st-ease);
 }
-@keyframes soundtrack-outer {
-  0%, 100% { transform: scaleY(0.4); }
-  50% { transform: scaleY(0.2); }
-}
+.soundtrack__on { opacity: 0; }
+.soundtrack__off { opacity: 1; }
+.is-playing .soundtrack__on { opacity: 1; }
+.is-playing .soundtrack__off { opacity: 0; }
 
 @media (max-width: 480px) {
   .soundtrack__toggle {
-    width: 48px;
-    height: 48px;
-    min-height: 48px;
+    width: 68px;
+    min-height: 76px;
+    padding: 8px 4px 7px;
+    gap: 5px;
+  }
+  .soundtrack__icon {
+    width: 28px;
+    height: 21px;
   }
 }
 
@@ -177,11 +240,19 @@
   .soundtrack__toggle,
   .soundtrack__toggle::before,
   .soundtrack__toggle::after,
-  .soundtrack__bars > span {
+  .soundtrack__waves path,
+  .soundtrack__mute,
+  .soundtrack__on,
+  .soundtrack__off {
     transition: none;
     animation: none;
   }
   .soundtrack__toggle:hover { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .soundtrack__toggle { border-color: ButtonText; }
+  .soundtrack__icon { stroke: ButtonText; }
 }
 
 @media print {
