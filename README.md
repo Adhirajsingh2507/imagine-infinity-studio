@@ -132,7 +132,26 @@ design/                        source media Weave acquires assets from
 CLAUDE.md                      build rules and specs every agent follows
 weave.brief                    the Weave brief: style, packs, pages, components, assets
 scripts/                       check.mjs, postbuild.mjs, link-deps.mjs
+film/                          Earth film: data fetch, Blender scene, render, encode (data/, render/ untracked)
+assets/film/                   encoded stage clips + posters the home hero plays (final 1080p render)
+thermal-sentry/                render watchdog — its own git repo, ignored here
 ```
+
+## Earth film
+
+The home hero's Earth fly-in is pre-rendered in Blender 5.2 (CPU Cycles) from `film/`:
+
+| Step | Command (from the repo root) | Output |
+|---|---|---|
+| data | `film/data/.venv/bin/python film/fetch_osm.py`, `fetch_landsat.py`, `prep_textures.py` | `film/data/` |
+| scene | `blender -b -P film/build_scene.py` | `film/data/earth_film.blend` |
+| render | the `systemd-run` command in `thermal-sentry/README.md` (1920² square frames, 32 spp, skips frames already done) | `film/render/r1920/####.png` |
+| encode | runs after the render in the same unit (`film/encode.py final …`) | `assets/film/<stage>-<16x9\|9x16>.{webm,mp4,jpg}` |
+
+The full render is 696 frames, about 21 h on this laptop, so it runs under thermal-sentry and
+can be stopped and resumed any time (only the frame in progress is lost). Check progress with
+`ls film/render/r1920/*.png | wc -l` and `thermal-sentry/thermal_sentry.py status`. After the
+log ends with `ENCODE DONE`, commit the clips in `assets/film/`.
 
 ## Commands
 
