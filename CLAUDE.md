@@ -57,6 +57,11 @@ Dark, cinematic and **visual-heavy, not text-heavy**:
 - **Motion:** stately — slow fades and vertical reveals, ornament drawing in from the centre.
 - Keep copy exactly as in `content/site-copy.md`; do not pad it. Must work well on **both phones
   and laptops**.
+- **Visual-first redesign (decisions §1d — read it):** one stepped frame per section (no nested
+  frames), sunburst on the section heading only, one large central visual per section, the shared
+  pillar scenes in `src/lib/pillar-scenes.js`, a distinct plate per project, body text 16–18 px
+  cream (`--text-body`, `--text-card`, `--text-label`), cream headlines with gold key words (no
+  gradient-filled text), phone swipe rows for the home pillars and work wall.
 
 **Imagery:** the owner has not supplied photos yet. Where an image belongs, render a labelled
 placeholder frame (`<figure class="media-placeholder" aria-label="Image coming soon: …">`)

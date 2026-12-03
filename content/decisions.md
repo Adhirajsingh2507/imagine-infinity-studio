@@ -5,7 +5,7 @@ override older guidance anywhere else in the repo (including the "aurora" look i
 history). When something here is marked **PROPOSED**, it is waiting for the owner — do not build
 it as final.
 
-Last updated: 2026-11-07.
+Last updated: 2026-12-03.
 
 ---
 
@@ -42,6 +42,44 @@ very bad". The redesign:
 | Topic | Decision |
 |---|---|
 | "Start a Project ↗" | **Removed from the nav** — it went to the same page as the Contact link. Nav links: Home · Services · Work · About · Contact. (The home page's final CTA keeps its "Start a Project" button.) |
+
+## 1d. Visual-first redesign (owner, 2026-12-03)
+
+The owner's revised brief: **Art Deco × cinematic storytelling × visual-first interaction** —
+make the approved brand more visual and sophisticated **without changing its identity**. Branch
+**`redesign/visual-first`** (from `main` 0eb0fe5), built through Weave in three batches
+(1 Home + shared, 2 Services, 3 Work · About · Contact), each with a preview link; merge only
+after the owner approves.
+
+**Unchanged (acceptance criteria):** palette, Anton + Inter Tight, Art Deco, centred/mirrored
+layouts (no asymmetric or masonry layouts), the flat ∞ ribbon (no 3D/metallic ∞), the whole
+opening sequence, the Earth film (no re-render, no copy change), the globe in the home hero
+after the film, all copy in `site-copy.md` **word for word** (nothing shortened, renamed or
+hidden), the four pillar names, The Difference section, five pages only, labelled placeholders
+for missing media, the four case-study headings, map credits, no new dependencies,
+reduced-motion support.
+
+| Topic | Decision |
+|---|---|
+| Frames | **One stepped frame per section** — no frames nested two or three deep. Cards inside a section are plates (single gold rule or stepped top), not framed boxes in framed boxes. Below 600 px wide, inner plates lose their borders entirely (spacing and a single rule instead). |
+| Ornament | **Restraint.** The sunburst/fan crowns at most one element per section (the section's own heading), never every card. Ornament draws in from the centre (stroke-dashoffset), slowly. |
+| Visual stage | Every section has one large central **visual** (≥ half the section on laptops; a tall format on phones), flanked symmetrically by its text. Visuals are the pillar scenes, the project plates, the globe, film stills or Art Deco geometry — never stock photos. |
+| Pillar scenes | Four animated gold line-art scenes in **one shared module `src/lib/pillar-scenes.js`** (same frame, stroke, timing and motion for all four — uniform treatment, §1): **Marketing** — a film strip advances and an aperture opens; **Website & CRM** — desktop, tablet and phone frames assemble, a CRM card moves along a pipeline; **Optimisation** — a search bar sends paths that connect a discovery network; **AI** — agent nodes pass a message along a workflow. Each carries a small caption saying it is an illustration (not a real system, no results or numbers). Start when visible (`IntersectionObserver`), pause off-screen, final frame only under reduced motion. Used by the home pillars and, larger, by the Services sections. |
+| Project plates | Each project has its **own** placeholder plate (no two alike): a large Anton monogram (**SJ**, **NS**, **OA**, **WEB**, **AI**), a small category motif, the aspect ratio of its future image, and the existing "Image coming soon: …" label. Five projects stay (owner). |
+| Text sizes | Body text **16–18 px**, card/plate text **15 px**, small labels ≥ 12 px; body in **cream** (`--fg`), weight 400. Tokens `--text-body`, `--text-card`, `--text-label` in `styles/brand.css`. |
+| Headlines | **Cream headline with the key words in gold** (the pattern the phone hero already uses) instead of all-gold gradient fills — the revised brief forbids soft colour gradients. Words are unchanged; only their colour. |
+| Phones | Home pillars and the work wall become **horizontal swipe rows** (native `scroll-snap`, visible next/previous controls, no hover-only interaction). |
+| Services | **All lists stay visible** (owner). A **pinned pillar bar** (Marketing · Website & CRM · Optimisation · AI) under the nav while scrolling the four sections, with the current one marked. |
+| Film stills | The Earth film's own stills (`assets/film/*.jpg`) are approved as imagery **with credits**: Services hero → `2-earth`, About hero → `4-bengal`, Contact → `5-kolkata` (16:9 on landscape, 9:16 on portrait, behind a flat ink tint that keeps text ≥ 4.5:1). Not on Home (the film is already there). |
+| Credits | The footer's map credits (NASA Blue Marble & Black Marble, USGS Landsat, © OpenStreetMap contributors, DataMeet CC BY 4.0) show **on every page**, in one compact line. |
+| Sound toggle | A clear speaker icon plus a visible "Sound" label (on/off state announced), instead of the small box of dots. |
+| Violet | The large violet glow behind the nav is removed; violet stays a small accent only (§1). |
+| Contact | The four option plates on the Contact hero become buttons that pre-fill the form's existing "What do you need help with?" field and scroll to the form. No new fields. |
+
+**Proposed by a design review, declined (conflict with the rules above):** split left/right
+layouts; removing placeholder projects from Work; new film lines or ending the film on the hero;
+cutting Services closing paragraphs and second CTAs. Open for the owner: the film's stage-1 line
+and the hero h1 are the same sentence, as are stage 5 and the home CTA (approved copy, §4).
 
 ## 2. Home hero — the Earth film
 
@@ -115,3 +153,4 @@ Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISA
 - 2026-11-06 — **Chakra fixes** (owner). The chakra and ring text cast a shadow on the ground (a dark doubled wheel beside the real one): they are now overlays that cast no shadow. Position: locked to the **centre of the frame** (owner's choice) — each frame it sits where the camera's centre ray meets a shell 15 km up (just above the clouds), so it no longer drifts across the screen as the camera moves; it was pinned 70 km above an arbitrary inside-India point. Timing at 1920 px / 32 spp: ≈ 21 h for all 696 frames. **Resolution: on hold** — owner to discuss (options: keep 1080p ≈ 21 h, 1440p ≈ 37 h, 4K ≈ 84 h).
 - 2026-11-07 — **Landsat seam fixed.** Scenes of different dates met in a visible diagonal tone step (north-west of Kolkata). `fetch_landsat.py` now also saves which scene each pixel came from (`landsat_<name>_ids.png`); `prep_textures.py match` averages each scene over its own pixels only and pulls it to the same smooth Blue Marble value, so the step cancels (blue had also been clipped by the old gain limits). The chakra is now switched off entirely once faded (it follows the frame centre, and a transparent wheel left a dark ring in the Kolkata shots). **Resolution: 1080p (owner)** — 1920² square cut to 1920×1080 and 1080×1920. Full render started on the owner's go: 1920 px, 32 spp, `film/render/r1920/`.
 - 2026-11-07 — **Stage-clip player** (`src/sections/earth-film.{jsx,css}`), first on the home page before the hero: the screen is pinned below the nav for five scroll steps; each step plays its stage clip once (holding its last frame; scrolling back shows that stage's last frame); the §4 line per stage as HTML text; 9:16 for portrait viewports, 16:9 otherwise; AV1 with H.264 fallback; only the current and next clip are fetched; stills for reduced motion, Save-Data/2G and automated renderers; waits for the opening; "Skip film" link to the hero. Nav "Start a Project" button removed (§1c).
+- 2026-12-03 — **Earth film final**: 696 frames at 1920 px / 32 spp, encoded (AV1 + H.264, 16:9 + 9:16, stills) and merged to `main` with the Art Deco site (0eb0fe5, owner's go). **Visual-first redesign approved** (§1d): branch `redesign/visual-first`; Weave DB backup `.agent/state.db.before-visual-first`; batch 1 (Home + nav/footer/sound) started by clearing the realized edges of its sections only.
