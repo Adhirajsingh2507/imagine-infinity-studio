@@ -2,6 +2,10 @@ import { useEffect, useRef } from "react";
 import "./footer.css";
 
 // Global footer (content/site-copy.md · GLOBAL FOOTER) — the closing frame of every page.
+// Visual-first pass (decisions §1d): one stepped frame (the ziggurat crest), the setting
+// sunburst as the one large central visual, the fan crowning the logo only, cream text at the
+// readable sizes (--text-body / --text-label), ornament drawn in from the centre by
+// stroke-dashoffset, and the map credits on every page in one compact line.
 // Art Deco × orbita, strictly mirrored about the vertical axis: a ziggurat-stepped double rule
 // across the top with a keystone, a half sunburst rising from the bottom edge like a setting
 // sun, one thin orbit with target brackets, a mirrored star field. Centred: fan crown, the
@@ -57,11 +61,12 @@ function Sunset() {
             y1={(-r0 * Math.sin(a)).toFixed(2)}
             x2={(r1 * Math.cos(a)).toFixed(2)}
             y2={(-r1 * Math.sin(a)).toFixed(2)}
+            pathLength="1"
             className={i % 2 ? "footer__ray--short" : undefined}
           />
         );
       })}
-      <path d="M -130 0 A 130 130 0 0 1 130 0" />
+      <path d="M -130 0 A 130 130 0 0 1 130 0" pathLength="1" className="footer__ring" />
       <path d="M -140 0 A 140 140 0 0 1 140 0" className="footer__ring-fine" />
     </svg>
   );
@@ -81,13 +86,14 @@ function Fan() {
             y1={(60 - 14 * Math.sin(a)).toFixed(2)}
             x2={(60 + 48 * Math.cos(a)).toFixed(2)}
             y2={(60 - 48 * Math.sin(a)).toFixed(2)}
+            pathLength="1"
           />
         );
       })}
-      <path d="M 6 60 A 54 54 0 0 1 114 60" />
-      <path d="M 12 60 A 48 48 0 0 1 108 60" />
+      <path d="M 6 60 A 54 54 0 0 1 114 60" pathLength="1" />
+      <path d="M 12 60 A 48 48 0 0 1 108 60" pathLength="1" />
       <path d="M 46 60 A 14 14 0 0 1 74 60 Z" className="footer__fan-core" />
-      <path d="M 0 61 H 120" />
+      <path d="M 0 61 H 120" pathLength="1" />
     </svg>
   );
 }
@@ -130,7 +136,7 @@ export default function Footer({ current } = {}) {
           <Sunset />
         </div>
         <svg className="footer__orbit" viewBox="-500 -60 1000 120" preserveAspectRatio="none" focusable="false">
-          <ellipse rx="496" ry="56" />
+          <ellipse rx="496" ry="56" pathLength="1" />
         </svg>
         <span className="footer__target footer__target--left" />
         <span className="footer__target footer__target--right" />
@@ -200,15 +206,14 @@ export default function Footer({ current } = {}) {
         <div className="footer__base">
           <span className="footer__base-rule" aria-hidden="true" />
           <p className="footer__legal">© 2026 Imagine Infinity Studio. All rights reserved.</p>
-          {current === "home" && (
-            // Earth film sources (decisions §2): OSM (ODbL) and DataMeet (CC BY 4.0) require credit.
-            <p className="footer__legal footer__credits">
-              Earth film: imagery NASA Blue Marble &amp; Black Marble and USGS Landsat · map data ©{" "}
-              <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap contributors</a> ·
-              India boundaries DataMeet,{" "}
-              <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>
-            </p>
-          )}
+          {/* Earth film and film-still sources (decisions §2, §1d): on every page, one compact line.
+              OSM (ODbL) and DataMeet (CC BY 4.0) require credit. */}
+          <p className="footer__legal footer__credits">
+            Earth film: imagery NASA Blue Marble &amp; Black Marble and USGS Landsat · map data ©{" "}
+            <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap contributors</a> ·
+            India boundaries DataMeet,{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>
+          </p>
         </div>
       </div>
     </footer>
