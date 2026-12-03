@@ -4,14 +4,15 @@ import { infinityPath, starPath } from "../lib/ornament.js";
 import "./home-hero.css";
 
 // Home · Section 1 — Hero. "Home creates curiosity." Art Deco × orbita, mirrored about the
-// vertical axis and filling the first screen.
-// A poster in a double-ruled frame with stepped corners and keystones: a fan crowns the
-// wide-tracked eyebrow, the headline is set big and tight in Anton (gilt with a solid
-// champagne fallback), and at the centre of the composition the ray-marched planet rises
-// inside a gold sunburst, ringed by a double halo and a thin orbit with target brackets.
-// Chevron pilasters stand on either side; below the planet, the lede, the four pillars and
-// two equal, double-ruled actions.
-// Copy: content/site-copy.md (Home · Section 1 — Hero), unchanged. Everything decorative is
+// vertical axis and filling the first screen (visual-first redesign, content/decisions.md §1d).
+// One double-ruled frame with stepped corners and star keystones. A fan crowns the heading — the
+// section's only crown. The headline is cream Anton with "starts here." in solid gold. The one
+// large central visual is the ray-marched planet (bigger globe, owner-approved batch 1), ringed
+// by a double gold halo that draws in from the top, a ring of four-point stars and the flat ∞
+// orbit with target brackets. On laptops the lede and the four pillars flank the planet
+// symmetrically; on phones everything stacks in a tall 9:16 column. Two equal, double-ruled
+// actions close the composition. Chevron pilasters stand at either side on wide screens.
+// Copy: content/site-copy.md (Home · Section 1 — Hero), word for word. Everything decorative is
 // aria-hidden; the globe is decorative too.
 
 // Deterministic star field: generated for the left half only, then mirrored.
@@ -27,7 +28,11 @@ const STARS = (() => {
   return left.flatMap((p) => [p, { ...p, x: 100 - p.x }]);
 })();
 
-// Fan crowning the eyebrow: ribs under two arcs and a solid keystone hub.
+
+const f2 = (v) => +v.toFixed(2);
+
+// Fan crowning the heading (the section's only crown): ribs that draw out from the hub, under
+// two arcs, with a solid keystone hub.
 function Fan() {
   const ribs = [20, 40, 60, 80, 100, 120, 140, 160];
   return (
@@ -37,10 +42,12 @@ function Fan() {
         return (
           <line
             key={deg}
-            x1={(60 + 14 * Math.cos(a)).toFixed(2)}
-            y1={(60 - 14 * Math.sin(a)).toFixed(2)}
-            x2={(60 + 48 * Math.cos(a)).toFixed(2)}
-            y2={(60 - 48 * Math.sin(a)).toFixed(2)}
+            className="home-hero__draw"
+            pathLength="1"
+            x1={f2(60 + 14 * Math.cos(a))}
+            y1={f2(60 - 14 * Math.sin(a))}
+            x2={f2(60 + 48 * Math.cos(a))}
+            y2={f2(60 - 48 * Math.sin(a))}
           />
         );
       })}
@@ -52,63 +59,46 @@ function Fan() {
   );
 }
 
-// The sunburst behind the planet, in a 1000 × 1000 box centred on the planet. 48 rays every
-// 7.5° (ray i mirrors ray 24 − i with the same parity, so the long/short rhythm is symmetric),
-// a double gold halo just outside the disc, and a horizontal orbit with target brackets.
-function Sunburst() {
-  const rays = Array.from({ length: 48 }, (_, i) => i * 7.5);
+// The planet's setting, in a 1000 × 1000 box centred on the planet: a double gold halo just
+// outside the limb, each ring drawn as two mirrored half-arcs from the top so it draws in
+// symmetrically, and a ring of eight four-point stars.
+const HALOS = [
+  { r: 214, cls: "home-hero__halo" },
+  { r: 228, cls: "home-hero__halo home-hero__halo--outer" },
+];
+function Halo() {
   return (
-    <svg className="home-hero__burst" viewBox="-500 -500 1000 1000" focusable="false" aria-hidden="true">
-      <defs>
-        <radialGradient id="home-hero-glow" r="0.5">
-          <stop offset="0.3" stopColor="#C9A227" stopOpacity="0.16" />
-          <stop offset="0.55" stopColor="#0B5E51" stopOpacity="0.08" />
-          <stop offset="1" stopColor="#0A0F14" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle r="500" fill="url(#home-hero-glow)" />
-      <g className="home-hero__rays">
-        {rays.map((deg, i) => {
-          const a = (deg * Math.PI) / 180;
-          const r0 = 236;
-          const r1 = i % 2 ? 380 : 496;
-          return (
-            <line
-              key={deg}
-              x1={(r0 * Math.cos(a)).toFixed(2)}
-              y1={(r0 * Math.sin(a)).toFixed(2)}
-              x2={(r1 * Math.cos(a)).toFixed(2)}
-              y2={(r1 * Math.sin(a)).toFixed(2)}
-              className={i % 2 ? "home-hero__ray--short" : undefined}
-            />
-          );
-        })}
-      </g>
-      {/* Double halo: the gilt ring at the limb and a finer ring outside it. */}
-      <circle r="214" className="home-hero__halo" />
-      <circle r="226" className="home-hero__halo home-hero__halo--outer" />
-      {/* Ring of eight four-point stars between the halo and the rays. */}
+    <svg className="home-hero__halos" viewBox="-500 -500 1000 1000" focusable="false" aria-hidden="true">
+      {HALOS.flatMap(({ r, cls }) =>
+        [0, 1].map((sweep) => (
+          <path
+            key={`${r}${sweep}`}
+            className={`${cls} home-hero__draw`}
+            pathLength="1"
+            d={`M 0 ${-r} A ${r} ${r} 0 0 ${sweep} 0 ${r}`}
+          />
+        ))
+      )}
       {Array.from({ length: 8 }, (_, i) => {
         const a = (i * 45 * Math.PI) / 180;
-        return (
-          <path key={i} d={starPath(231 * Math.cos(a), 231 * Math.sin(a), 6)} className="home-hero__stud" />
-        );
+        return <path key={i} d={starPath(f2(240 * Math.cos(a)), f2(240 * Math.sin(a)), 7)} className="home-hero__stud" />;
       })}
     </svg>
   );
 }
 
+// The flat ∞ orbit (decisions §1b) with orbita target brackets at its tips.
 function Orbit() {
   return (
-    <svg className="home-hero__orbit" viewBox="-500 -500 1000 1000" focusable="false" aria-hidden="true">
-      <path d={infinityPath(0, 0, 490, 100)} className="home-hero__ribbon" />
-      <path d="M -500 -14 v -10 h 10 M -500 14 v 10 h 10 M -480 -24 h 10 v 10 M -480 24 h 10 v -10" className="home-hero__target" />
-      <path d="M 500 -14 v -10 h -10 M 500 14 v 10 h -10 M 480 -24 h -10 v 10 M 480 24 h -10 v -10" className="home-hero__target" />
+    <svg className="home-hero__orbit" viewBox="-500 -110 1000 220" focusable="false" aria-hidden="true">
+      <path d={infinityPath(0, 0, 470, 76)} className="home-hero__ribbon" />
+      <path d="M -496 -14 v -10 h 10 M -496 14 v 10 h 10 M -444 -24 h 10 v 10 M -444 24 h 10 v -10" className="home-hero__target" />
+      <path d="M 496 -14 v -10 h -10 M 496 14 v 10 h -10 M 444 -24 h -10 v 10 M 444 24 h -10 v -10" className="home-hero__target" />
     </svg>
   );
 }
 
-// Chevron pilaster: a stepped double-ruled column with a stack of chevrons, mirrored per side.
+// Chevron pilaster: a double-ruled column with a stack of chevrons, mirrored per side.
 function Pilaster({ side }) {
   return (
     <div className={`home-hero__pilaster home-hero__pilaster--${side}`} aria-hidden="true">
@@ -161,8 +151,11 @@ export default function HomeHero() {
     let raf = 0;
     let fallback = 0;
     const openingActive = () => !!document.querySelector("#opening:not([hidden]):not(.opening--done)");
+    // Two frames so the armed (hidden) state is painted before the transition starts.
     const play = () => {
-      raf = requestAnimationFrame(() => el.classList.add("home-hero--in"));
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(() => el.classList.add("home-hero--in"));
+      });
     };
 
     if (!openingActive()) {
@@ -212,7 +205,7 @@ export default function HomeHero() {
         </div>
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
+      {/* The section's one frame: a double rule, stepped at each corner, star keystones. */}
       <div className="home-hero__frame" aria-hidden="true">
         <span className="home-hero__corner home-hero__corner--tl" />
         <span className="home-hero__corner home-hero__corner--tr" />
@@ -235,38 +228,40 @@ export default function HomeHero() {
           </p>
           <h1 id="home-hero-title" className="home-hero__title">
             <span className="home-hero__line">The next version of your business</span>{" "}
-            <span className="home-hero__line home-hero__line--gilt">starts here.</span>
+            <span className="home-hero__line home-hero__line--key">starts here.</span>
           </h1>
         </header>
 
         <div className="home-hero__stage" aria-hidden="true">
-          <Sunburst />
-          <Orbit />
+          <div className="home-hero__orbit-wrap">
+            <Orbit />
+          </div>
+          <Halo />
           <Globe className="home-hero__globe" />
         </div>
 
-        <div className="home-hero__foot">
-          <p className="home-hero__lede">
-            We make brands impossible to ignore, digital experiences impossible to forget, and
-            business processes smarter.
-          </p>
-          {/* "Marketing × Website & CRM × Optimisation × AI" — the separators are drawn by CSS
-              (gold four-point stars) so screen readers hear a plain list, not "times". */}
-          <ul className="home-hero__pillars" aria-label="What we do">
-            <li>Marketing</li>
-            <li>Website &amp; CRM</li>
-            <li>Optimisation</li>
-            <li>AI</li>
-          </ul>
-          <div className="home-hero__actions">
-            <a className="button home-hero__action home-hero__action--primary" href="services.html">
-              <span className="home-hero__action-text">Explore What We Do</span>
-              <Arrow />
-            </a>
-            <a className="button home-hero__action" href="work.html">
-              <span className="home-hero__action-text">View Our Work</span>
-            </a>
-          </div>
+        {/* Flanks: left of the planet on laptops, below it on phones. */}
+        <p className="home-hero__lede home-hero__flank home-hero__flank--left">
+          We make brands impossible to ignore, digital experiences impossible to forget, and
+          business processes smarter.
+        </p>
+        {/* "Marketing × Website & CRM × Optimisation × AI" — the separators are drawn by CSS
+            (gold four-point stars) so screen readers hear a plain list, not "times". */}
+        <ul className="home-hero__pillars home-hero__flank home-hero__flank--right" aria-label="What we do">
+          <li>Marketing</li>
+          <li>Website &amp; CRM</li>
+          <li>Optimisation</li>
+          <li>AI</li>
+        </ul>
+
+        <div className="home-hero__actions">
+          <a className="button home-hero__action home-hero__action--primary" href="services.html">
+            <span className="home-hero__action-text">Explore What We Do</span>
+            <Arrow />
+          </a>
+          <a className="button home-hero__action" href="work.html">
+            <span className="home-hero__action-text">View Our Work</span>
+          </a>
         </div>
       </div>
     </section>
