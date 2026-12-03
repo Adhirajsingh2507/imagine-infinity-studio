@@ -1,13 +1,14 @@
-/* Four pillars — Art Deco × orbita.
-   A full-frame, mirrored colonnade: a double-ruled section frame with stepped (notched)
-   corners, a faint gold sunburst rising from the top centre, a fan-crowned poster heading
-   (Anton, tight — owner's decision) closed by a chevron double rule, then four identical
-   pillars — stepped capital with a fan, double-ruled shaft with an inner stepped rule, and a
-   stepped plinth. The inner pair stands higher than the outer pair, so the row is symmetrical.
-   Gold is line, type and ornament only — never a large fill. Contrast: gold on midnight ≈ 7:1,
-   champagne ≈ 12:1, cream ≈ 15:1.
-   Motion: stately, once — ornament draws out from the centre, the inner pair rises, then the
-   outer pair. Hover/focus lifts a pillar 6px. Nothing moves under prefers-reduced-motion. */
+/* Four pillars — visual-first redesign (content/decisions.md §1d).
+   One double-ruled frame with stepped corners and star keystones (the only frame in the
+   section); a half sunburst crowning the heading (the only sunburst); a cream headline with its
+   key word in gold, closed by a chevron double rule. The visual is the colonnade: four
+   identical plates — a stepped top rule, a single fine rule down the sides and base, and the
+   pillar's animated scene from src/lib/pillar-scenes.js. The inner pair stands higher than the
+   outer pair, so the row mirrors about the vertical axis.
+   Gold is line, type and ornament only; no gold fills, no gradient text, no rounded corners,
+   no shadows. Contrast on ink/midnight: gold ≈ 7:1, champagne ≈ 12:1, cream ≈ 15:1.
+   Motion: stately, once — ornament draws in from the centre, the inner pair rises, then the
+   outer pair. Phones: a horizontal swipe row with visible previous/next controls. */
 
 .pillars {
   --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
@@ -16,48 +17,34 @@
   --gold: var(--colors-palette-gold);
   --champagne: var(--colors-palette-champagne);
   --ink: var(--colors-palette-ink);
-  --midnight: var(--colors-palette-midnight);
   --ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
-  --dur: 400ms;
-  --raise: clamp(24px, 4.5svh, 56px);  /* how much higher the inner pair stands */
+  --raise: clamp(16px, 3.2svh, 40px);  /* how much higher the inner pair stands */
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr); /* never let the swipe row widen the section */
   min-height: 100svh;                  /* fill the 16:9 / 9:16 frame */
-  padding: calc(var(--inset) + var(--step) + clamp(24px, 5svh, 64px))
-           calc(var(--inset) + var(--step) + clamp(0px, 2vw, 32px));
+  padding:
+    calc(var(--inset) + var(--step) + clamp(8px, 2.4svh, 32px))
+    calc(var(--inset) + var(--step) + clamp(0px, 1vw, 16px));
   background-color: var(--ink);
-  background-image: radial-gradient(ellipse 70% 60% at 50% 60%, rgb(14 26 36 / 0.95), transparent 80%);
+  background-image: radial-gradient(ellipse 60% 46% at 50% 64%, rgb(14 26 36 / 0.95), transparent 80%);
   text-align: center;
+  scroll-margin-top: 84px;
 }
 
-/* ---- backdrop: sunburst from the top centre ------------------------------------------- */
-
-.pillars__backdrop {
+.pillars__sr {
   position: absolute;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* Thin rays (line, not fill), mirrored about the vertical axis. */
-.pillars__sunburst {
-  position: absolute;
-  inset: 0;
-  display: block;
-  background: repeating-conic-gradient(
-    from -0.3deg at 50% 0%,
-    rgb(201 162 39 / 0.15) 0deg 0.6deg,
-    transparent 0.6deg 7.5deg
-  );
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 0%, rgb(0 0 0 / 0.45) 45%, transparent 85%);
-          mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 0%, rgb(0 0 0 / 0.45) 45%, transparent 85%);
-}
-
-/* ---- section frame: double rule, stepped corners --------------------------------------- */
+/* ---- the one frame: double rule, stepped corners, star keystones ------------------------- */
 
 .pillars__frame {
   position: absolute;
@@ -67,37 +54,48 @@
   pointer-events: none;
 }
 
-/* Each corner is notched inward by one step: an ink square over the frame corner whose two
-   inner edges carry the same double rule, with a small gold jewel in the notch. */
-.pillars__corner {
+.pillars__step {
   position: absolute;
   width: calc(var(--step) + var(--rule));
   height: calc(var(--step) + var(--rule));
   background: var(--ink);
   border: 0 double var(--gold);
 }
-.pillars__corner::after {
+.pillars__step::after {
   content: "";
   position: absolute;
   width: 6px;
   height: 6px;
   background: var(--gold);
   transform: rotate(45deg);
-  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  clip-path: var(--deco-star);
   scale: 1.5;
 }
-.pillars__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
-.pillars__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
-.pillars__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
-.pillars__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
-.pillars__corner--tl::after, .pillars__corner--bl::after { left: 35%; }
-.pillars__corner--tr::after, .pillars__corner--br::after { right: 35%; }
-.pillars__corner--tl::after, .pillars__corner--tr::after { top: 35%; }
-.pillars__corner--bl::after, .pillars__corner--br::after { bottom: 35%; }
+.pillars__step--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.pillars__step--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.pillars__step--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.pillars__step--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.pillars__step--tl::after, .pillars__step--bl::after { left: 35%; }
+.pillars__step--tr::after, .pillars__step--br::after { right: 35%; }
+.pillars__step--tl::after, .pillars__step--tr::after { top: 35%; }
+.pillars__step--bl::after, .pillars__step--br::after { bottom: 35%; }
 
-/* ---- shared SVG line work -------------------------------------------------------------- */
+.pillars__keystone {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+  clip-path: var(--deco-star);
+  scale: 1.4;
+}
+.pillars__keystone--top { top: calc(-0.5 * var(--rule)); }
+.pillars__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
 
-.pillars svg {
+/* ---- shared SVG line work ------------------------------------------------------------------ */
+
+.pillars :is(.pillars__sunburst, .pillars__rule, .pillars__top) {
   display: block;
   overflow: visible;
   fill: none;
@@ -106,133 +104,111 @@
   stroke-linecap: square;
   stroke-linejoin: miter;
 }
-.pillars .pillars__fan { stroke: var(--champagne); stroke-width: 1; }
+.pillars .pillars__ray { stroke: var(--champagne); stroke-width: 1; }
 .pillars .pillars__jewel { fill: var(--gold); stroke: none; }
 
-/* ---- heading --------------------------------------------------------------------------- */
+/* ---- layout: heading / colonnade (fills the rest) --------------------------------------- */
 
 .pillars__inner {
-  display: grid;
-  justify-items: center;
-  gap: clamp(36px, 7svh, 88px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 3.6svh, 52px);
   width: 100%;
-  max-width: var(--content-width, 1140px);
+  min-width: 0;
 }
 
 .pillars__head {
   display: grid;
   justify-items: center;
-  gap: clamp(14px, 2.2svh, 22px);
+  gap: clamp(8px, 1.6svh, 18px);
 }
 
-.pillars__head-fan {
-  width: clamp(140px, 16vw, 200px);
-  height: auto;
-}
+.pillars__sunburst { width: clamp(88px, min(11vw, 16svh), 150px); height: auto; }
 
 .pillars__eyebrow {
   margin: 0;
   max-width: none;
-  color: var(--gold);                /* 7:1 on ink */
+  color: var(--gold);                  /* 7:1 on ink */
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.32em;
-  margin-right: -0.32em;             /* optical centring of tracked caps */
+  margin-right: -0.32em;               /* optical centring of tracked caps */
   text-transform: uppercase;
 }
 
 .pillars__title {
   margin: 0;
-  max-width: 18ch;
-  color: var(--champagne);           /* solid colour: 12:1 on ink */
-  font-size: clamp(2.75rem, 1.4rem + 5.2vw, 6.5rem);
-  /* font-family, weight, tight tracking and line-height come from brand.css (owner). */
+  max-width: 22ch;
+  color: var(--fg);                    /* cream headline … */
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, min(4.4vw, 7.6svh), 5.25rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   text-wrap: balance;
 }
+.pillars__key { color: var(--gold); }  /* … with its key word in solid gold (no gradient) */
 
-.pillars__rule {
-  width: clamp(180px, 26vw, 320px);
-  height: auto;
+.pillars__rule { width: clamp(180px, 22vw, 280px); height: auto; }
+
+/* ---- the colonnade --------------------------------------------------------------------------- */
+
+.pillars__stage {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, 1360px);
+  min-width: 0;
 }
-
-/* ---- the colonnade --------------------------------------------------------------------- */
 
 .pillars__list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: end;
-  gap: clamp(16px, 2.2vw, 36px);
+  align-items: stretch;
+  gap: clamp(14px, 2vw, 32px);
   width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.pillars__item {
-  display: flex;
-  max-width: none;
-  height: 100%;
-}
+.pillars__item { display: flex; max-width: none; }
 /* Mirrored: the inner pair stands highest, the outer pair matches each other exactly. */
 .pillars__item--outer { padding-top: var(--raise); }
+.pillars__item--inner { padding-bottom: var(--raise); }
 
-/* Builds on theme.css's article, but the pillar itself is only a column of line work: the
-   capital, shaft and plinth carry the frame. */
-.pillars__pillar {
+/* A plate, not a framed box (decisions §1d): theme.css's article border and surface are
+   replaced by a stepped top and one fine rule down the sides and base. */
+.pillars__plate {
   position: relative;
   display: flex;
-  flex-direction: column;
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: 0;
-  transition: transform var(--dur) var(--ease);
-}
-
-.pillars__capital {
-  width: 100%;
-  height: auto;
-  margin-bottom: -2px;               /* sit the capital's base on the shaft's top rule */
-}
-.pillars .pillars__capital-ground { fill: var(--ink); stroke: none; }
-
-.pillars__shaft {
-  position: relative;
-  display: flex;
-  flex: 1;
   flex-direction: column;
   align-items: center;
-  padding: clamp(26px, 3.4svh, 40px) clamp(18px, 1.8vw, 28px) clamp(24px, 3svh, 34px);
-  border: var(--rule) double var(--gold);
-  background: rgb(14 26 36 / 0.9);   /* midnight panel — the ground, not a gold fill */
-}
-/* Inner stepped rule: two offset hairline frames whose overlap leaves a notch at each corner. */
-.pillars__shaft::before,
-.pillars__shaft::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border: 1px solid rgb(232 216 166 / 0.38);
-}
-.pillars__shaft::before { inset: 8px 18px; }
-.pillars__shaft::after  { inset: 18px 8px; }
-
-.pillars__shaft > :not(.pillars__link) { position: relative; z-index: 1; }
-
-.pillars__plinth {
   width: 100%;
-  height: auto;
-  margin-top: 4px;
+  padding: 0 clamp(14px, 1.4vw, 24px) clamp(14px, 2svh, 22px);
+  background: rgb(14 26 36 / 0.72);   /* midnight ground — not a gold fill */
+  border: 1px solid rgb(201 162 39 / 0.45);
+  border-top: 0;
+  cursor: pointer;
+  transition: transform 400ms var(--ease);
 }
-.pillars .pillars__plinth-thin { stroke: var(--champagne); stroke-width: 0.75; opacity: 0.6; }
+
+.pillars__top {
+  width: calc(100% + 2 * clamp(14px, 1.4vw, 24px) + 2px);
+  height: 20px;
+  margin-inline: calc(-1 * clamp(14px, 1.4vw, 24px) - 1px);
+}
 
 .pillars__index {
-  color: var(--gold);                /* 7:1 on midnight */
+  margin-top: 6px;
+  color: var(--gold);                  /* 7:1 on midnight */
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.4em;
@@ -240,99 +216,37 @@
 }
 
 .pillars__name {
-  margin: clamp(8px, 1.2svh, 12px) 0 clamp(10px, 1.4svh, 14px);
+  margin: 6px 0 clamp(8px, 1.4svh, 14px);
   max-width: none;
   color: var(--champagne);
   font-family: var(--font-display);
-  font-size: clamp(1.375rem, 0.9rem + 1vw, 1.875rem);
+  font-size: clamp(1.375rem, 0.9rem + 0.9vw, 1.875rem);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: 0.12em;
   margin-right: -0.12em;
   text-transform: uppercase;
-  text-wrap: balance;
-}
-
-.pillars__divider {
-  width: min(140px, 80%);
-  height: auto;
-}
-
-/* ---- placeholder image frame: stepped gold frame, sunburst line work ------------------- */
-
-.pillars__media {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  margin: clamp(16px, 2.4svh, 24px) 0;
-  padding: 0 0 12px;
-  overflow: hidden;
-  border: 4px double rgb(201 162 39 / 0.75);
-  background: var(--ink);
-  /* Stepped corners: each corner cut by a 10px step. */
-  clip-path: polygon(
-    0 10px, 10px 10px, 10px 0,
-    calc(100% - 10px) 0, calc(100% - 10px) 10px, 100% 10px,
-    100% calc(100% - 10px), calc(100% - 10px) calc(100% - 10px), calc(100% - 10px) 100%,
-    10px 100%, 10px calc(100% - 10px), 0 calc(100% - 10px)
-  );
-}
-
-.pillars__media-burst {
-  position: absolute;
-  inset: 0;
-  background: repeating-conic-gradient(
-    from -0.4deg at 50% 78%,
-    rgb(232 216 166 / 0.16) 0deg 0.8deg,
-    transparent 0.8deg 10deg
-  );
-  -webkit-mask-image: radial-gradient(ellipse 80% 90% at 50% 78%, #000, transparent 75%);
-          mask-image: radial-gradient(ellipse 80% 90% at 50% 78%, #000, transparent 75%);
-  transition: opacity var(--dur) var(--ease);
-  opacity: 0.7;
-}
-
-.pillars__media-fan {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 46%;
-  height: auto;
-  transform: translate(-50%, -50%);
-}
-
-.pillars__caption {
-  position: relative;
-  max-width: calc(100% - 24px);
-  overflow: hidden;
-  color: var(--champagne);           /* 13:1 on ink */
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  margin-right: -0.24em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* ---- copy ------------------------------------------------------------------------------ */
-
-.pillars__tagline {
-  margin: 0 0 0.5rem;
-  color: var(--champagne);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.4;
+.pillars .pillars__scene {
+  width: min(100%, 36svh * 1.6);       /* short laptop screens: the scene gives way first */
+  margin-bottom: clamp(12px, 2.4svh, 22px);
 }
 
-.pillars__text {
-  margin: 0 0 clamp(16px, 2.4svh, 24px);
-  max-width: 26ch;
-  color: var(--fg);
-  font-size: 0.9375rem;
-  line-height: 1.6;
+.pillars__copy {
+  margin: 0 0 clamp(8px, 1.6svh, 16px);
+  max-width: 30ch;
+  color: var(--fg);                    /* cream, 15:1 */
+  font-size: var(--text-card);
+  font-weight: 400;
+  line-height: 1.55;
+}
+.pillars__tagline {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--champagne);
+  font-weight: 600;
 }
 
 .pillars__link {
@@ -342,99 +256,150 @@
   gap: 0.6em;
   min-height: 44px;
   margin-top: auto;
-  color: var(--gold);                /* 7:1 on midnight */
-  font-size: 0.6875rem;
+  color: var(--gold);                  /* 7:1 on midnight */
+  font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: 0.2em;
+  margin-right: -0.2em;
   text-decoration: none;
   text-transform: uppercase;
 }
-.pillars .pillars__arrow {
-  width: 1.1em;
-  height: 1.1em;
-  flex: none;
-  transition: transform var(--dur) var(--ease);
-}
+.pillars__arrow { flex: none; transition: transform 400ms var(--ease); }
 
-/* The whole pillar is one link target; focus shows on the pillar. */
-.pillars__link::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--rule));
-  z-index: 2;
-}
-.pillars__pillar { cursor: pointer; }
+/* The whole plate is one link target; focus shows on the plate. */
+.pillars__link::after { content: ""; position: absolute; inset: 0; z-index: 2; }
 .pillars__link:focus-visible { outline: none; }
-.pillars__pillar:has(.pillars__link:focus-visible) .pillars__shaft {
+.pillars__plate:has(.pillars__link:focus-visible) {
   outline: 2px solid var(--champagne);
-  outline-offset: 5px;
+  outline-offset: 4px;
 }
 
 @media (hover: hover) {
-  .pillars__pillar:hover { transform: translate3d(0, -6px, 0); }
-  .pillars__pillar:hover .pillars__media-burst { opacity: 1; }
-  .pillars__pillar:hover .pillars__arrow { transform: translate3d(2px, -2px, 0); }
-  .pillars__pillar:hover .pillars__link { color: var(--champagne); }
+  .pillars__plate:hover { transform: translate3d(0, -6px, 0); }
+  .pillars__plate:hover .pillars__link { color: var(--champagne); }
+  .pillars__plate:hover .pillars__arrow { transform: translate3d(2px, -2px, 0); }
 }
-.pillars__pillar:has(.pillars__link:focus-visible) { transform: translate3d(0, -6px, 0); }
-.pillars__pillar:has(.pillars__link:focus-visible) .pillars__media-burst { opacity: 1; }
+.pillars__plate:has(.pillars__link:focus-visible) { transform: translate3d(0, -6px, 0); }
 
-/* ---- reveal (JS sets data-reveal only when motion is allowed) ------------------------- */
+/* Phone controls: only in the swipe row. */
+.pillars__controls { display: none; }
+
+/* ---- reveal (JS sets data-reveal only when motion is allowed) ------------------------------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  .pillars[data-reveal] :is(.pillars__head-fan, .pillars__eyebrow, .pillars__title, .pillars__rule, .pillars__item) {
+  .pillars[data-reveal] .pillars__draw {
+    stroke-dasharray: 1 1;
+    transition: stroke-dashoffset 1600ms var(--ease) var(--d, 0ms);
+  }
+  .pillars[data-reveal="pending"] .pillars__draw { stroke-dashoffset: 1; }
+  .pillars[data-reveal="done"] .pillars__draw { stroke-dashoffset: 0; }
+  .pillars__ray { --d: calc(var(--i, 0) * 70ms); }
+
+  .pillars[data-reveal] :is(.pillars__eyebrow, .pillars__title, .pillars__jewel, .pillars__item, .pillars__controls) {
     transition:
-      opacity calc(var(--dur) * 2.5) var(--ease),
-      transform calc(var(--dur) * 2.5) var(--ease);
+      opacity 1200ms var(--ease) var(--d, 0ms),
+      transform 1200ms var(--ease) var(--d, 0ms);
   }
-  .pillars[data-reveal="pending"] :is(.pillars__head-fan, .pillars__eyebrow, .pillars__title, .pillars__item) {
+  .pillars[data-reveal="pending"] :is(.pillars__eyebrow, .pillars__title, .pillars__item, .pillars__controls) {
     opacity: 0;
-    transform: translate3d(0, 24px, 0);
+    transform: translate3d(0, 20px, 0);
   }
-  .pillars[data-reveal="pending"] .pillars__rule {
-    opacity: 0;
-    transform: scaleX(0);            /* draws out from the centre */
-  }
-  .pillars[data-reveal="done"] .pillars__eyebrow { transition-delay: 80ms; }
-  .pillars[data-reveal="done"] .pillars__title { transition-delay: 160ms; }
-  .pillars[data-reveal="done"] .pillars__rule { transition-delay: 360ms; }
-  /* Inner pair first, then both outer pillars together — the motion stays symmetrical. */
-  .pillars[data-reveal="done"] .pillars__item--inner { transition-delay: 520ms; }
-  .pillars[data-reveal="done"] .pillars__item--outer { transition-delay: 760ms; }
+  .pillars[data-reveal="pending"] .pillars__jewel { opacity: 0; }
+  .pillars__eyebrow { --d: 150ms; }
+  .pillars__title { --d: 280ms; }
+  .pillars__rule .pillars__draw { --d: 500ms; }
+  .pillars__jewel { --d: 600ms; }
+  /* Inner pair first, then both outer plates together — the motion stays symmetrical. */
+  .pillars__item--inner { --d: 700ms; }
+  .pillars__item--outer { --d: 950ms; }
+  .pillars__controls { --d: 1100ms; }
 }
 
-/* ---- tablets: two mirrored pairs ------------------------------------------------------- */
+/* ---- tablets: two mirrored pairs -------------------------------------------------------------- */
 
 @media (max-width: 1024px) {
   .pillars__list {
-    grid-template-columns: repeat(2, minmax(0, 22rem));
+    grid-template-columns: repeat(2, minmax(0, 24rem));
     justify-content: center;
-    row-gap: clamp(40px, 6svh, 64px);
+    row-gap: clamp(28px, 4svh, 48px);
   }
-  .pillars__item--outer { padding-top: 0; }
-  .pillars__media { aspect-ratio: 16 / 10; }
+  .pillars__item--outer, .pillars__item--inner { padding: 0; }
 }
 
-/* ---- phones: one tall column, every pillar centred ------------------------------------- */
+/* ---- phones: a horizontal swipe row (decisions §1d) ------------------------------------------ */
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
+  .pillars {
+    --card: min(84vw, 360px);
+    padding-inline: calc(var(--inset) + var(--rule) + 4px);
+  }
+  .pillars__title { font-size: clamp(2.2rem, 11vw, 4rem); }
+
   .pillars__list {
-    grid-template-columns: minmax(0, 24rem);
-    gap: clamp(36px, 6svh, 56px);
+    display: flex;
+    justify-content: flex-start;       /* centring an overflowing row would strand plates off-scroll */
+    gap: 16px;
+    position: relative;                /* offsetParent for the plates */
+    padding-inline: calc((100% - var(--card)) / 2);
+    padding-block: 4px 8px;            /* room for the focus outline */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
-  .pillars__text { max-width: 30ch; }
+  .pillars__list::-webkit-scrollbar { display: none; }
+  .pillars__item { flex: 0 0 var(--card); scroll-snap-align: center; }
+  .pillars__plate:hover { transform: none; }
+
+  .pillars__scene .ps__svg { aspect-ratio: 16 / 10; }
+  .pillars__copy { max-width: 32ch; }
+
+  .pillars__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: clamp(14px, 2.4svh, 24px);
+  }
+  .pillars__nav {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: transparent;
+    color: var(--gold);
+    border: 4px double var(--gold);
+    border-radius: 0;
+  }
+  .pillars__nav[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+  .pillars__nav:focus-visible { outline: 2px solid var(--champagne); outline-offset: 3px; }
+  .pillars__count {
+    min-width: 7ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-label);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.24em;
+    margin-right: -0.24em;
+  }
+  .pillars__count-now { color: var(--champagne); }
 }
 
-@media (max-width: 400px) {
-  .pillars { padding-inline: calc(var(--inset) + 14px); }
-  .pillars__shaft { padding-inline: 22px; }
+/* Below 600 px the plates lose their side and base rules: spacing and the stepped top only. */
+@media (max-width: 600px) {
+  .pillars__plate { border: 0; background: none; padding-inline: 4px; }
+  .pillars__top { width: 100%; margin-inline: 0; }
   .pillars__eyebrow { letter-spacing: 0.22em; margin-right: -0.22em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pillars :is(.pillars__head-fan, .pillars__eyebrow, .pillars__title, .pillars__rule, .pillars__item, .pillars__pillar, .pillars__arrow) {
+  .pillars :is(.pillars__eyebrow, .pillars__title, .pillars__jewel, .pillars__item, .pillars__plate, .pillars__arrow, .pillars__controls) {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
+  .pillars__list { scroll-behavior: auto; }
 }

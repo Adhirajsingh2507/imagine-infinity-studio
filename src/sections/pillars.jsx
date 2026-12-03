@@ -1,18 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./pillars.css";
 import { starPath } from "../lib/ornament.js";
+import PillarScene from "../lib/pillar-scenes.js";
 
-// Home · Section 2 — Four pillars. Art Deco × orbita.
-// Literally four pillars: each is an identical column — a stepped capital crowned by a fan, a
-// double-ruled shaft holding the image frame and copy, and a stepped plinth. One uniform
-// treatment (owner's decision); the pillars differ by number, title and copy only. The two
-// inner pillars stand higher than the two outer ones, so the colonnade is mirrored about the
-// vertical axis. The heading is crowned by a fan and closed by a chevron double rule; a faint
-// sunburst rises behind it. On reveal the ornament draws out from the centre, the inner pair
-// rises first and the outer pair follows together. Hover/focus lifts a pillar and lights its fan.
-//
-// No photos yet: each shaft holds a labelled placeholder frame (stepped gold frame, sunburst
-// line work, a caption naming what goes there).
+// Home · Section 2 — Four pillars. Visual-first redesign (content/decisions.md §1d).
+// One stepped, double-ruled frame for the section (the only frame); a half sunburst crowning the
+// heading (the only sunburst); a cream headline with its key word in gold. The visual is the
+// colonnade of four plates, each carrying its animated pillar scene from the shared
+// src/lib/pillar-scenes.js. One uniform treatment for all four (owner, §1): same plate, stepped
+// top, scene frame and motion — they differ by number, title and copy only. The inner pair
+// stands higher than the outer pair, so the row mirrors about the vertical axis.
+// Phones: a horizontal swipe row (native scroll-snap) with visible previous/next controls.
+// Copy: content/site-copy.md (Home · Section 2), word for word.
 const PILLARS = [
   {
     id: "marketing",
@@ -21,8 +20,6 @@ const PILLARS = [
     body: "From scroll-stopping content to full-scale campaigns, we make brands matter.",
     cta: "Explore Marketing",
     href: "services.html#svc-marketing",
-    media: "cinematic campaign footage and motion graphics",
-    caption: "Campaign footage",
   },
   {
     id: "website-crm",
@@ -31,8 +28,6 @@ const PILLARS = [
     body: "Immersive websites and connected systems built to make an impression.",
     cta: "Explore Website & CRM",
     href: "services.html#svc-website-crm",
-    media: "an interactive 3D website and CRM interface",
-    caption: "3D interface preview",
   },
   {
     id: "optimisation",
@@ -41,8 +36,6 @@ const PILLARS = [
     body: "Get discovered where your customers search, ask and make decisions.",
     cta: "Explore Optimisation",
     href: "services.html#svc-optimisation",
-    media: "a visualised network of search and discovery",
-    caption: "Discovery network",
   },
   {
     id: "ai",
@@ -51,71 +44,103 @@ const PILLARS = [
     body: "Custom AI agents that converse, qualify, assist and automate.",
     cta: "Explore AI",
     href: "services.html#svc-ai",
-    media: "an AI agent and its connected workflows",
-    caption: "AI agent demo",
   },
 ];
 
-// Half sunburst: rays from the centre of a base line.
-function fanRays(cx, cy, r0, r1, count) {
-  let d = "";
-  for (let i = 0; i <= count; i++) {
-    const a = Math.PI - (Math.PI * i) / count;
-    d +=
-      `M${(cx + r0 * Math.cos(a)).toFixed(2)} ${(cy - r0 * Math.sin(a)).toFixed(2)}` +
-      `L${(cx + r1 * Math.cos(a)).toFixed(2)} ${(cy - r1 * Math.sin(a)).toFixed(2)}`;
+const n = (v) => +v.toFixed(2);
+
+// The heading's crown: a half sunburst drawn in from the centre (the section's only sunburst).
+function Sunburst() {
+  const rays = Array.from({ length: 13 }, (_, i) => i * 15);
+  return (
+    <svg className="pillars__sunburst" viewBox="0 0 200 104" aria-hidden="true" focusable="false">
+      <path className="pillars__draw" d="M 76 100 A 24 24 0 0 1 124 100" pathLength="1" />
+      <path className="pillars__draw" d="M 82 100 A 18 18 0 0 1 118 100" pathLength="1" />
+      {rays.map((deg, i) => {
+        const a = (deg * Math.PI) / 180;
+        const r2 = i % 2 === 0 ? 96 : 70;
+        return (
+          <line
+            key={deg}
+            className="pillars__draw pillars__ray"
+            style={{ "--i": Math.abs(i - 6) }}
+            x1={n(100 + 30 * Math.cos(a))}
+            y1={n(100 - 30 * Math.sin(a))}
+            x2={n(100 + r2 * Math.cos(a))}
+            y2={n(100 - r2 * Math.sin(a))}
+            pathLength="1"
+          />
+        );
+      })}
+      <path className="pillars__jewel" d={starPath(100, 100, 8)} />
+    </svg>
+  );
+}
+
+// Chevron double rule closing the heading, drawn out from the centre.
+function ChevronRule() {
+  return (
+    <svg className="pillars__rule" viewBox="0 0 240 16" aria-hidden="true" focusable="false">
+      {[-1, 1].map((dir) => (
+        <g key={dir}>
+          <path className="pillars__draw" d={`M ${120 + dir * 30} 6 H ${120 + dir * 120}`} pathLength="1" />
+          <path className="pillars__draw" d={`M ${120 + dir * 30} 10 H ${120 + dir * 120}`} pathLength="1" />
+          <path d={`M ${120 + dir * 26} 2 L ${120 + dir * 20} 8 L ${120 + dir * 26} 14 M ${120 + dir * 18} 2 L ${120 + dir * 12} 8 L ${120 + dir * 18} 14`} />
+        </g>
+      ))}
+      <path className="pillars__jewel" d={starPath(120, 8, 5)} />
+    </svg>
+  );
+}
+
+// A plate's stepped top: a single gold rule that steps up twice to a centre jewel.
+function SteppedTop() {
+  return (
+    <svg className="pillars__top" viewBox="0 0 240 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M 0 19 H 64 V 12 H 88 V 5 H 152 V 12 H 176 V 19 H 240" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function Arrow({ className, d }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+function stillOnly() {
+  try {
+    if (navigator.webdriver === true) return true;
+  } catch {
+    /* ignore */
   }
-  return d;
-}
-
-const HEAD_RAYS = fanRays(100, 60, 12, 56, 18);
-const CAPITAL_RAYS = fanRays(120, 52, 12, 34, 10);
-const MEDIA_RAYS = fanRays(60, 56, 10, 40, 12);
-
-// Stepped capital: three tiers stepping in to a fan, drawn as two parallel outlines (a double
-// rule). Its base is exactly the shaft's width so it sits on the shaft's top rule.
-function Capital() {
-  return (
-    <svg className="pillars__capital" viewBox="0 0 240 72" aria-hidden="true" focusable="false">
-      <path className="pillars__capital-ground" d="M0 72V60H20V48H44V36H196V48H220V60H240V72Z" />
-      <path d="M0 71V59H19V47H43V35H197V47H221V59H240" />
-      <path d="M6 71V65H25V53H49V41H191V53H215V65H234" />
-      <path className="pillars__fan" d={CAPITAL_RAYS} />
-      <path className="pillars__fan pillars__fan--arc" d="M108 52A12 12 0 0 1 132 52" />
-      <path className="pillars__jewel" d={starPath(120, 6, 5)} />
-    </svg>
-  );
-}
-
-// Stepped plinth: three widening rules under the shaft.
-function Plinth() {
-  return (
-    <svg className="pillars__plinth" viewBox="0 0 240 24" aria-hidden="true" focusable="false">
-      <path d="M0 1H240M-8 9H248M-16 17H256" />
-      <path className="pillars__plinth-thin" d="M-8 12H248M-16 20H256" />
-    </svg>
-  );
-}
-
-function ChevronRule({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 200 16" aria-hidden="true" focusable="false">
-      <path d="M0 6H78M0 10H78M122 6H200M122 10H200" />
-      <path d="M82 2L88 8L82 14M90 2L96 8L90 14M118 2L112 8L118 14M110 2L104 8L110 14" />
-      <path className="pillars__jewel" d={starPath(100, 8, 5)} />
-    </svg>
-  );
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 
 export default function Pillars() {
   const ref = useRef(null);
+  const listRef = useRef(null);
+  const [current, setCurrent] = useState(0);
 
-  // Content is visible by default; the hidden starting state applies only once JS has marked
-  // the section as observable and motion is allowed.
+  // Stately reveal, once. Content is visible by default: the hidden starting state applies only
+  // after JS arms it (never under reduced motion or automated renderers).
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || typeof IntersectionObserver === "undefined" || stillOnly()) return undefined;
     el.dataset.reveal = "pending";
     const io = new IntersectionObserver(
       (entries) => {
@@ -130,85 +155,122 @@ export default function Pillars() {
     return () => io.disconnect();
   }, []);
 
-  return (
-    <section
-      ref={ref}
-      id="pillars"
-      data-design-node="pillars"
-      className="pillars"
-      aria-labelledby="pillars-title"
-    >
-      <div className="pillars__backdrop" aria-hidden="true">
-        <span className="pillars__sunburst" />
-      </div>
+  // Phone swipe row: track the plate nearest the row's centre.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const mid = list.scrollLeft + list.clientWidth / 2;
+      let best = 0;
+      let dist = Infinity;
+      Array.from(list.children).forEach((item, i) => {
+        const d = Math.abs(item.offsetLeft + item.offsetWidth / 2 - mid);
+        if (d < dist) {
+          dist = d;
+          best = i;
+        }
+      });
+      setCurrent(best);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    list.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      list.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
+  const go = useCallback((i) => {
+    const list = listRef.current;
+    const item = list?.children[i];
+    if (!item) return;
+    const left = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2;
+    list.scrollTo({ left, behavior: stillOnly() ? "auto" : "smooth" });
+  }, []);
+
+  const last = PILLARS.length - 1;
+
+  return (
+    <section ref={ref} id="pillars" data-design-node="pillars" className="pillars" aria-labelledby="pillars-title">
       <div className="pillars__frame" aria-hidden="true">
-        <span className="pillars__corner pillars__corner--tl" />
-        <span className="pillars__corner pillars__corner--tr" />
-        <span className="pillars__corner pillars__corner--bl" />
-        <span className="pillars__corner pillars__corner--br" />
+        <span className="pillars__step pillars__step--tl" />
+        <span className="pillars__step pillars__step--tr" />
+        <span className="pillars__step pillars__step--bl" />
+        <span className="pillars__step pillars__step--br" />
+        <span className="pillars__keystone pillars__keystone--top" />
+        <span className="pillars__keystone pillars__keystone--bottom" />
       </div>
 
       <div className="pillars__inner">
         <header className="pillars__head">
-          <svg className="pillars__head-fan" viewBox="0 0 200 64" aria-hidden="true" focusable="false">
-            <path className="pillars__fan" d={HEAD_RAYS} />
-            <path className="pillars__fan" d="M88 60A12 12 0 0 1 112 60" />
-            <path d="M0 60H200M24 63H176" />
-          </svg>
+          <Sunburst />
           <p className="pillars__eyebrow">Four pillars. Infinite possibilities.</p>
           <h2 id="pillars-title" className="pillars__title">
-            Everything your business needs to move forward.
+            Everything your business needs to move <span className="pillars__key">forward.</span>
           </h2>
-          <ChevronRule className="pillars__rule" />
+          <ChevronRule />
         </header>
 
-        <ol className="pillars__list">
-          {PILLARS.map((p, i) => (
-            <li key={p.id} className={`pillars__item pillars__item--${i < 1 || i > 2 ? "outer" : "inner"}`}>
-              <article className="pillars__pillar" aria-labelledby={`pillars-${p.id}`}>
-                <Capital />
-                <div className="pillars__shaft">
+        <div className="pillars__stage">
+          <ol ref={listRef} className="pillars__list" aria-label="The four pillars">
+            {PILLARS.map((p, i) => (
+              <li
+                key={p.id}
+                className={`pillars__item pillars__item--${i === 0 || i === last ? "outer" : "inner"}`}
+                aria-current={current === i ? "true" : undefined}
+              >
+                <article className="pillars__plate" aria-labelledby={`pillars-${p.id}`}>
+                  <SteppedTop />
                   <span className="pillars__index" aria-hidden="true">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 id={`pillars-${p.id}`} className="pillars__name">
                     {p.title}
                   </h3>
-                  <ChevronRule className="pillars__divider" />
-
-                  <figure className="pillars__media media-placeholder" aria-label={`Image coming soon: ${p.media}`}>
-                    <span className="pillars__media-burst" aria-hidden="true" />
-                    <svg className="pillars__media-fan" viewBox="0 0 120 60" aria-hidden="true" focusable="false">
-                      <path className="pillars__fan" d={MEDIA_RAYS} />
-                      <path d="M50 56A10 10 0 0 1 70 56M8 58H112" />
-                    </svg>
-                    <figcaption className="pillars__caption" aria-hidden="true">
-                      {p.caption} · soon
-                    </figcaption>
-                  </figure>
-
-                  <p className="pillars__tagline">{p.tagline}</p>
-                  <p className="pillars__text">{p.body}</p>
+                  <PillarScene pillar={p.id} className="pillars__scene" />
+                  <p className="pillars__copy">
+                    <strong className="pillars__tagline">{p.tagline}</strong> {p.body}
+                  </p>
                   <a className="pillars__link" href={p.href}>
                     {p.cta}
-                    <svg
-                      className="pillars__arrow"
-                      viewBox="0 0 16 16"
-                      width="16"
-                      height="16"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <path d="M5 11L11 5M6 5h5v5" />
-                    </svg>
+                    <Arrow className="pillars__arrow" d="M4.5 11.5L11 5M6 5h5v5" />
                   </a>
-                </div>
-                <Plinth />
-              </article>
-            </li>
-          ))}
-        </ol>
+                </article>
+              </li>
+            ))}
+          </ol>
+
+          <div className="pillars__controls">
+            <button
+              type="button"
+              className="pillars__nav"
+              onClick={() => go(Math.max(0, current - 1))}
+              aria-label="Previous pillar"
+              aria-disabled={current === 0 ? "true" : undefined}
+            >
+              <Arrow d="M10 3L5 8l5 5" />
+            </button>
+            <p className="pillars__count" aria-live="polite">
+              <span className="pillars__count-now">{String(current + 1).padStart(2, "0")}</span>
+              <span aria-hidden="true"> / </span>
+              <span className="pillars__sr"> of </span>
+              {String(PILLARS.length).padStart(2, "0")}
+            </p>
+            <button
+              type="button"
+              className="pillars__nav"
+              onClick={() => go(Math.min(last, current + 1))}
+              aria-label="Next pillar"
+              aria-disabled={current === last ? "true" : undefined}
+            >
+              <Arrow d="M6 3l5 5-5 5" />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );
