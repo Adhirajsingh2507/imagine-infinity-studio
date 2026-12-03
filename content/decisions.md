@@ -91,6 +91,15 @@ home-hero (bigger globe), pillars (four illustrations), selected-work (five dist
 difference, home-cta, footer (credits), soundtrack (toggle UI only — playback unchanged).
 Services, Work, About and Contact each need their own review.
 
+**Batch 2 — Services (owner started it, 2026-12-04):** services-hero, svc-marketing,
+svc-website-crm, svc-optimisation, svc-ai, services-cta. Same protected-asset rules and checks.
+
+| Section | Spec |
+|---|---|
+| services-hero | The film still `assets/film/2-earth-16x9.jpg` (landscape) / `2-earth-9x16.jpg` (portrait) as the hero image behind a flat ink tint (text ≥ 4.5:1), `alt=""` (decorative; the credits are in the footer). Copy unchanged. It also **owns the pinned pillar bar**: a `position: fixed` bar under the nav — MARKETING · WEBSITE & CRM · OPTIMISATION · AI, plain anchors to `#svc-marketing`, `#svc-website-crm`, `#svc-optimisation`, `#svc-ai` — shown only while one of those four sections is on screen, the current one marked (`aria-current="true"`), found with `IntersectionObserver` on those ids. Keyboard reachable; on phones it scrolls sideways if it does not fit. |
+| svc-* (all four) | One uniform layout for all four: the section heading and intro centred at the top; the pillar's scene, **large**, as the centrepiece (`import PillarScene from "../lib/pillar-scenes.js"`, `<PillarScene pillar="marketing" />` etc. — never a copy of the drawing); below it the deliverable plates in a mirrored row (every list item visible, word for word); then the closing line and CTA, as now. A small "next pillar" link at the foot (the next pillar's name only). The old static diagram is replaced by the scene. One stepped frame per section, sunburst on the heading only, `--text-body` / `--text-card` sizes. |
+| services-cta | Same treatment as the home CTA (stepped doorway, rays drawing in), copy and button unchanged. |
+
 **Proposed by a design review, declined (conflict with the rules above):** split left/right
 layouts; removing placeholder projects from Work; new film lines or ending the film on the hero;
 cutting Services closing paragraphs and second CTAs. Open for the owner: the film's stage-1 line
