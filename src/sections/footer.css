@@ -164,15 +164,9 @@
   top: calc(var(--rule) / 2);
   width: 14px;
   height: 14px;
-  background: var(--ink);
-  border: 2px solid var(--gold);
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
   transform: translate(-50%, -50%) rotate(45deg);
   /* the logo's four-point star (decisions §1b) */
   background: var(--gold);
-  border: 0;
-  outline: 0;
   clip-path: var(--deco-star);
   scale: 1.4;
 }
@@ -220,7 +214,8 @@
   max-width: 40rem;
   margin: 0;
   color: var(--fg);
-  font-size: clamp(0.95rem, 0.88rem + 0.3vw, 1.125rem);
+  font-size: var(--text-body); /* decisions §1d: body 16–18 px, cream */
+  font-weight: 400;
   letter-spacing: 0.04em;
 }
 
@@ -234,7 +229,7 @@
   max-width: none;
   margin: 0;
   font-weight: 600;
-  font-size: clamp(0.72rem, 0.66rem + 0.28vw, 0.875rem);
+  font-size: clamp(var(--text-label), 0.66rem + 0.28vw, 0.875rem);
   letter-spacing: var(--track);
   text-transform: uppercase;
   color: var(--gold);
@@ -298,7 +293,7 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+  font-size: clamp(var(--text-label), 0.7rem + 0.2vw, 0.875rem);
   font-weight: 600;
   letter-spacing: var(--track);
   text-transform: uppercase;
@@ -331,7 +326,7 @@
   line-height: 1.2;
 }
 .footer__soon-note {
-  font-size: 0.66rem;
+  font-size: var(--text-label);
   font-weight: 400;
   letter-spacing: 0.16em;
   color: var(--muted);
@@ -361,13 +356,9 @@
   top: 50%;
   width: 12px;
   height: 12px;
-  background: var(--ink);
-  border: 2px solid var(--gold);
   transform: translate(-50%, -50%) rotate(45deg);
   /* the logo's four-point star (decisions §1b) */
   background: var(--gold);
-  border: 0;
-  outline: 0;
   clip-path: var(--deco-star);
   scale: 1.4;
 }
@@ -385,7 +376,9 @@
   .footer__base { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); }
 }
 
-.footer__credits { max-width: 60rem; font-size: 0.75rem; letter-spacing: 0.04em; line-height: 1.6; text-wrap: balance; }
+/* Map credits: every page, one compact line (decisions §1d); wraps only where it cannot fit. */
+.footer__credits { max-width: none; font-size: var(--text-label); letter-spacing: 0.02em; line-height: 1.6; }
+@media (min-width: 1000px) { .footer__credits { white-space: nowrap; } }
 .footer__credits a { color: inherit; text-underline-offset: 0.2em; }
 .footer__credits a:hover { color: var(--champagne); }
 .footer__credits a:focus-visible { outline: 2px solid var(--champagne); outline-offset: 2px; }
@@ -423,7 +416,6 @@
 
 .footer[data-reveal] .footer__crest-rule,
 .footer[data-reveal] .footer__keystone,
-.footer[data-reveal] .footer__sunset,
 .footer[data-reveal] .footer__orbit,
 .footer[data-reveal] .footer__flank,
 .footer[data-reveal] .footer__base-rule,
@@ -438,7 +430,21 @@
 .footer[data-reveal="pending"] .footer__base-rule,
 .footer[data-reveal="pending"] .footer__flank { transform: scaleX(0); }
 .footer[data-reveal="pending"] .footer__keystone { opacity: 0; transform: translate(-50%, -50%) rotate(45deg) scale(0.4); }
-.footer[data-reveal="pending"] .footer__sunset { opacity: 0; transform: scale(0.86); }
+/* Rays and fan ribs draw outward from their hub (stroke-dashoffset, pathLength="1"); arcs fade,
+   so the drawing stays mirrored at every instant. */
+.footer[data-reveal] .footer__sunset line,
+.footer[data-reveal] .footer__fan line {
+  stroke-dasharray: 1 1;
+  transition: stroke-dashoffset 1600ms var(--ease);
+}
+.footer[data-reveal="pending"] .footer__sunset line,
+.footer[data-reveal="pending"] .footer__fan line { stroke-dashoffset: 1; }
+.footer[data-reveal="in"] .footer__sunset line,
+.footer[data-reveal="in"] .footer__fan line { stroke-dashoffset: 0; }
+.footer[data-reveal] .footer__sunset path,
+.footer[data-reveal] .footer__fan path { transition: opacity 1600ms var(--ease); }
+.footer[data-reveal="pending"] .footer__sunset path,
+.footer[data-reveal="pending"] .footer__fan path { opacity: 0; }
 .footer[data-reveal="pending"] .footer__orbit { opacity: 0; transform: scaleX(0.6); }
 .footer[data-reveal="pending"] .footer__brand > *,
 .footer[data-reveal="pending"] .footer__inner > :not(.footer__brand):not(.footer__base) { opacity: 0; transform: translateY(18px); }
@@ -449,7 +455,10 @@
 .footer[data-reveal="in"] .footer__crest-rule--mid   { transition-delay: 150ms; }
 .footer[data-reveal="in"] .footer__crest-rule--outer { transition-delay: 300ms; }
 .footer[data-reveal="in"] .footer__keystone          { transition-delay: 450ms; }
-.footer[data-reveal="in"] .footer__sunset            { transition-delay: 200ms; transition-duration: 1800ms; }
+.footer[data-reveal="in"] .footer__sunset line,
+.footer[data-reveal="in"] .footer__sunset path       { transition-delay: 200ms; transition-duration: 2000ms; }
+.footer[data-reveal="in"] .footer__fan line,
+.footer[data-reveal="in"] .footer__fan path          { transition-delay: 450ms; }
 .footer[data-reveal="in"] .footer__orbit             { transition-delay: 400ms; transition-duration: 1600ms; }
 .footer[data-reveal="in"] .footer__crown             { transition-delay: 300ms; }
 .footer[data-reveal="in"] .footer__logo              { transition-delay: 450ms; }
