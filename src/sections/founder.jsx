@@ -1,101 +1,115 @@
 import { useEffect, useRef } from "react";
 import "./founder.css";
+import { starPath } from "../lib/ornament.js";
 
-// About · A note from the founder. Art Deco × orbita, mirrored about the vertical axis:
-// a double-ruled frame with stepped corners and keystones, a faint mirrored star field and a
-// thin orbit behind a stepped (ziggurat-topped) portrait portal at the centre. The letter is
-// split into two columns flanking the portrait, joined by the portal like a triptych; the
-// signature sits beneath on a chevron-tipped double rule. On phones it stacks: crown, heading,
-// portrait, letter, signature — all centred.
-// The owner has not supplied the portrait yet, so the portal is a labelled placeholder.
-// Copy: content/site-copy.md (About · A note from the founder), unchanged.
+// About · A note from the founder. Visual-first redesign (content/decisions.md §1d, batch 3).
+// Mirrored about the vertical axis inside the section's one stepped, double-ruled frame:
+// a fan crowning the heading (the section's only sunburst), the cream headline with its key
+// words in gold, then the central visual — a larger, ziggurat-stepped portrait portal — flanked
+// symmetrically by the founder's note (left) and his vision statement (right), and the signature
+// beneath on a chevron-tipped double rule. On phones it stacks, centred: crown, heading,
+// portrait, note, vision, signature.
+// The owner has not supplied the portrait yet, so the portal is a labelled placeholder
+// ("Mohit Shaw — photo coming soon") carrying only line ornament and his initials.
+// Copy: content/site-copy.md (About · A note from the founder), word for word, in full.
+
+const n = (v) => +v.toFixed(2);
+
+function stillMode() {
+  try {
+    if (navigator.webdriver === true) return true;
+    if (!("IntersectionObserver" in window)) return true;
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  } catch {
+    return true;
+  }
+}
 
 // Deterministic star field: generated for the left half only, then mirrored.
 const STARS = (() => {
   let seed = 41;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const left = Array.from({ length: 18 }, () => ({
-    x: 3 + rand() * 42,
+  const left = Array.from({ length: 16 }, () => ({
+    x: 3 + rand() * 40,
     y: 4 + rand() * 92,
     s: rand() < 0.2 ? 3 : rand() < 0.55 ? 2 : 1,
-    o: 0.2 + rand() * 0.4,
+    o: 0.18 + rand() * 0.36,
   }));
   return left.flatMap((p) => [p, { ...p, x: 100 - p.x }]);
 })();
 
-// Fan crowning the eyebrow: ribs under two arcs and a solid keystone hub.
+// The heading's crown: ribs under two arcs and a four-point-star hub, drawn from the centre.
 function Fan() {
-  const ribs = [20, 40, 60, 80, 100, 120, 140, 160];
+  const ribs = Array.from({ length: 11 }, (_, i) => 15 + i * 15); // 15° … 165°
   return (
-    <svg className="founder__fan" viewBox="0 0 120 64" focusable="false">
-      {ribs.map((deg) => {
+    <svg className="founder__fan" viewBox="0 0 200 104" aria-hidden="true" focusable="false">
+      <path className="founder__draw" d="M 8 100 A 92 92 0 0 1 192 100" pathLength="1" />
+      <path className="founder__draw founder__fine" d="M 18 100 A 82 82 0 0 1 182 100" pathLength="1" />
+      <path className="founder__draw" d="M 76 100 A 24 24 0 0 1 124 100" pathLength="1" />
+      {ribs.map((deg, i) => {
         const a = (deg * Math.PI) / 180;
         return (
           <line
             key={deg}
-            x1={(60 + 14 * Math.cos(a)).toFixed(2)}
-            y1={(60 - 14 * Math.sin(a)).toFixed(2)}
-            x2={(60 + 48 * Math.cos(a)).toFixed(2)}
-            y2={(60 - 48 * Math.sin(a)).toFixed(2)}
+            className={`founder__draw${i % 2 ? " founder__fine" : ""}`}
+            style={{ "--i": Math.abs(i - 5) }}
+            x1={n(100 + 30 * Math.cos(a))}
+            y1={n(100 - 30 * Math.sin(a))}
+            x2={n(100 + 78 * Math.cos(a))}
+            y2={n(100 - 78 * Math.sin(a))}
+            pathLength="1"
           />
         );
       })}
-      <path d="M 6 60 A 54 54 0 0 1 114 60" />
-      <path d="M 12 60 A 48 48 0 0 1 108 60" />
-      <path d="M 46 60 A 14 14 0 0 1 74 60 Z" className="founder__fan-core" />
-      <path d="M 0 61 H 120" />
+      <path className="founder__draw" d="M 0 101 H 200" pathLength="1" />
+      <path className="founder__fan-core" d={starPath(100, 100, 8)} />
     </svg>
   );
 }
 
-// The portrait portal, drawn in a 300 × 400 box: a ziggurat-stepped top, a double gold rule
-// (outer + inner outline), a sunburst rising from the base and a fan arch — all symmetric.
-const OUTER = "M0 60 H40 V30 H80 V0 H220 V30 H260 V60 H300 V400 H0 Z";
-const INNER = "M10 70 H50 V40 H90 V10 H210 V40 H250 V70 H290 V390 H10 Z";
+// The portrait portal in a 300 × 400 box. Each outline is drawn as two mirrored halves that
+// start at the top centre, so the stepped double rule draws outward from the axis.
+const OUTER_L = "M150 0 H80 V30 H40 V60 H0 V400 H150";
+const OUTER_R = "M150 0 H220 V30 H260 V60 H300 V400 H150";
+const INNER_L = "M150 10 H90 V40 H50 V70 H10 V390 H150";
+const INNER_R = "M150 10 H210 V40 H250 V70 H290 V390 H150";
+const BACK = "M0 60 H40 V30 H80 V0 H220 V30 H260 V60 H300 V400 H0 Z";
+// The arched niche (double arch over two pilasters), and three flutes per side.
+const NICHE_L = "M150 96 A 92 92 0 0 0 58 188 V330";
+const NICHE_R = "M150 96 A 92 92 0 0 1 242 188 V330";
+const NICHE2_L = "M150 108 A 80 80 0 0 0 70 188 V330";
+const NICHE2_R = "M150 108 A 80 80 0 0 1 230 188 V330";
+const FLUTES = [24, 32, 40];
 
 function Portal() {
-  const rays = Array.from({ length: 17 }, (_, i) => 180 + i * 11.25);
   return (
-    <svg className="founder__portal" viewBox="0 0 300 400" preserveAspectRatio="none" focusable="false">
-      <defs>
-        <linearGradient id="founder-portal-ground" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0E1A24" />
-          <stop offset="0.7" stopColor="#0E1A24" />
-          <stop offset="1" stopColor="#0B5E51" stopOpacity="0.55" />
-        </linearGradient>
-        <clipPath id="founder-portal-clip">
-          <path d={INNER} />
-        </clipPath>
-      </defs>
-      <path d={OUTER} className="founder__portal-back" />
-      <path d={INNER} fill="url(#founder-portal-ground)" />
-      <g clipPath="url(#founder-portal-clip)" className="founder__portal-burst">
-        {rays.map((deg, i) => {
-          const a = (deg * Math.PI) / 180;
-          return (
-            <line
-              key={deg}
-              x1={(150 + 46 * Math.cos(a)).toFixed(2)}
-              y1={(330 + 46 * Math.sin(a)).toFixed(2)}
-              x2={(150 + 360 * Math.cos(a)).toFixed(2)}
-              y2={(330 + 360 * Math.sin(a)).toFixed(2)}
-              className={i % 2 ? "founder__ray--short" : undefined}
-            />
-          );
-        })}
-        <path d="M 104 330 A 46 46 0 0 1 196 330" />
-        <path d="M 60 140 A 90 90 0 0 1 240 140" className="founder__portal-arch" />
-        <path d="M 72 140 A 78 78 0 0 1 228 140" className="founder__portal-arch" />
+    <svg className="founder__portal" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d={BACK} className="founder__portal-back" />
+      <g className="founder__niche">
+        <path className="founder__draw" d={NICHE_L} pathLength="1" />
+        <path className="founder__draw" d={NICHE_R} pathLength="1" />
+        <path className="founder__draw founder__fine" d={NICHE2_L} pathLength="1" />
+        <path className="founder__draw founder__fine" d={NICHE2_R} pathLength="1" />
+        {FLUTES.map((x, i) => (
+          <g key={x} style={{ "--i": i + 2 }}>
+            <path className="founder__draw founder__fine" d={`M${x} 330 V${110 + i * 12}`} pathLength="1" />
+            <path className="founder__draw founder__fine" d={`M${300 - x} 330 V${110 + i * 12}`} pathLength="1" />
+          </g>
+        ))}
       </g>
-      <path d={OUTER} className="founder__portal-rule" />
-      <path d={INNER} className="founder__portal-rule founder__portal-rule--inner" />
-      {/* Two thin rules across the base, above the caption. */}
-      <path d="M10 330 H290 M10 336 H290" className="founder__portal-rule founder__portal-rule--fine" />
+      <path className="founder__draw founder__rule" d={OUTER_L} pathLength="1" />
+      <path className="founder__draw founder__rule" d={OUTER_R} pathLength="1" />
+      <path className="founder__draw founder__rule founder__rule--inner" d={INNER_L} pathLength="1" />
+      <path className="founder__draw founder__rule founder__rule--inner" d={INNER_R} pathLength="1" />
+      {/* Two fine rules across the base, above the caption. */}
+      <path className="founder__draw founder__rule founder__rule--fine" d="M150 330 H10 M150 336 H10" pathLength="1" />
+      <path className="founder__draw founder__rule founder__rule--fine" d="M150 330 H290 M150 336 H290" pathLength="1" />
+      <path className="founder__portal-star" d={starPath(150, 0, 9)} />
     </svg>
   );
 }
 
-// Chevron-tipped double rule (one half; the right half mirrors it in CSS).
+// Chevron-tipped double rule; the two sides mirror each other.
 function Flank({ side }) {
   return <span className={`founder__flank founder__flank--${side}`} aria-hidden="true" />;
 }
@@ -103,25 +117,20 @@ function Flank({ side }) {
 export default function Founder() {
   const ref = useRef(null);
 
-  // Stately reveal when the section scrolls in. Content is visible without JS; automated
-  // renderers (navigator.webdriver) and reduced-motion visitors see it at rest immediately.
+  // Stately reveal once the section scrolls in. Content is at rest without JS; automated
+  // renderers and reduced-motion visitors see the finished frame.
   useEffect(() => {
     const el = ref.current;
-    if (!el) return undefined;
-    const still =
-      navigator.webdriver ||
-      !("IntersectionObserver" in window) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still) return undefined;
-    el.classList.add("founder--armed");
+    if (!el || stillMode()) return undefined;
+    el.dataset.reveal = "pending";
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          el.classList.add("founder--in");
+          el.dataset.reveal = "done";
           io.disconnect();
         }
       },
-      { threshold: 0.18 }
+      { threshold: 0.15 }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -141,12 +150,10 @@ export default function Founder() {
         <svg className="founder__orbits" viewBox="-500 -500 1000 1000" focusable="false">
           <ellipse rx="490" ry="150" />
           <ellipse rx="400" ry="400" className="founder__orbit-faint" />
-          <path d="M -500 -14 v -10 h 10 M -500 14 v 10 h 10 M -480 -24 h 10 v 10 M -480 24 h 10 v -10" className="founder__target" />
-          <path d="M 500 -14 v -10 h -10 M 500 14 v 10 h -10 M 480 -24 h -10 v 10 M 480 24 h -10 v -10" className="founder__target" />
         </svg>
       </div>
 
-      {/* Double-ruled frame, stepped at each corner, four-point-star keystones top and bottom. */}
+      {/* The one frame: double rule, stepped corners, four-point-star keystones. */}
       <div className="founder__frame" aria-hidden="true">
         <span className="founder__corner founder__corner--tl" />
         <span className="founder__corner founder__corner--tr" />
@@ -158,9 +165,7 @@ export default function Founder() {
 
       <div className="founder__inner">
         <header className="founder__head">
-          <div className="founder__crown" aria-hidden="true">
-            <Fan />
-          </div>
+          <Fan />
           <p className="founder__eyebrow">
             <Flank side="left" />
             <span className="founder__eyebrow-text">A note from the founder</span>
@@ -168,12 +173,12 @@ export default function Founder() {
           </p>
           <h2 id="founder-title" className="founder__title">
             <span className="founder__line">Built on a</span>{" "}
-            <span className="founder__line">bigger vision.</span>
+            <span className="founder__line founder__line--key">bigger vision.</span>
           </h2>
         </header>
 
-        <div className="founder__triptych">
-          <div className="founder__col founder__col--left">
+        <div className="founder__stage">
+          <div className="founder__col founder__col--note">
             <p className="founder__lead">I'm Mohit Shaw, founder of Imagine Infinity Studio.</p>
             <p>
               I started this studio with the belief that businesses deserve more than disconnected
@@ -183,13 +188,14 @@ export default function Founder() {
 
           <figure className="founder__portrait media-placeholder" aria-label="Image coming soon: portrait of Mohit Shaw, founder">
             <Portal />
+            <span className="founder__monogram" aria-hidden="true">MS</span>
             <figcaption className="founder__caption">
               <span className="founder__caption-label">Portrait</span>
               <span>Mohit Shaw — photo coming soon</span>
             </figcaption>
           </figure>
 
-          <div className="founder__col founder__col--right">
+          <div className="founder__col founder__col--vision">
             <p>
               My vision is to bring creativity, digital growth and intelligent technology together —
               building a studio that can help businesses not only compete in today's world, but

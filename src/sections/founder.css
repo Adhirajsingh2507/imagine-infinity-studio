@@ -1,10 +1,11 @@
-/* A note from the founder — Art Deco × orbita. A full-frame triptych mirrored about the
-   vertical axis: double-ruled frame with stepped corners and keystones, a faint mirrored star
-   field and orbit, a fan crown over a flanked eyebrow, poster capitals in gilt, then the letter
-   in two columns either side of a ziggurat-stepped portrait portal, and the signature on a
-   chevron-tipped double rule. Gold is line, type and ornament only — never a fill.
-   Motion: stately (opacity/transform) from the centre outward, once, on scroll-in; nothing
-   moves under prefers-reduced-motion. */
+/* A note from the founder — visual-first redesign (content/decisions.md §1d, batch 3).
+   Mirrored about the vertical axis inside one stepped, double-ruled frame: a fan crowning the
+   heading (the only sunburst), cream poster capitals with the key words in solid gold, then the
+   central visual — a larger ziggurat-stepped portrait portal — flanked by the founder's note
+   and vision statement, and the signature on a chevron-tipped double rule.
+   Gold is line, type and ornament only — never a fill. Square corners, no shadows.
+   Motion: stately, once on scroll-in; ornament draws in from the centre (stroke-dashoffset);
+   nothing moves under prefers-reduced-motion. */
 
 .founder {
   --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
@@ -15,6 +16,8 @@
   --ink: var(--colors-palette-ink);
   --midnight: var(--colors-palette-midnight);
   --ease: var(--motion-easing);
+  /* The portrait: the section's large central visual. */
+  --portrait-w: clamp(260px, min(30vw, 44svh), 440px);
 
   position: relative;
   isolation: isolate;
@@ -25,8 +28,8 @@
   padding: calc(var(--inset) + var(--step) + clamp(16px, 4svh, 56px)) calc(var(--inset) + var(--step) + clamp(0px, 2vw, 32px));
   background-color: var(--ink);
   background-image:
-    radial-gradient(ellipse 34% 46% at 50% 54%, rgb(14 26 36 / 0.95), transparent 75%),
-    radial-gradient(ellipse 64% 42% at 50% 100%, rgb(11 94 81 / 0.30), transparent 72%);
+    radial-gradient(ellipse 34% 50% at 50% 58%, rgb(14 26 36 / 0.95), transparent 75%),
+    radial-gradient(ellipse 64% 42% at 50% 100%, rgb(11 94 81 / 0.28), transparent 72%);
   scroll-margin-top: 84px;
 }
 
@@ -50,7 +53,7 @@
 .founder__orbits {
   position: absolute;
   left: 50%;
-  top: 56%;
+  top: 60%;
   width: min(118vw, 150svh);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
@@ -58,16 +61,10 @@
   stroke: var(--champagne);
   overflow: visible;
 }
-.founder__orbits ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.16; }
-.founder__orbits .founder__orbit-faint { opacity: 0.07; }
-.founder__orbits .founder__target {
-  vector-effect: non-scaling-stroke;
-  stroke: var(--gold);
-  stroke-width: 1.5;
-  opacity: 0.55;
-}
+.founder__orbits ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.14; }
+.founder__orbits .founder__orbit-faint { opacity: 0.06; }
 
-/* ---- frame: double rule, stepped corners, keystones ----------------------------------- */
+/* ---- the one frame: double rule, stepped corners, keystones --------------------------- */
 
 .founder__frame {
   position: absolute;
@@ -77,7 +74,7 @@
 }
 
 /* Each corner is notched inward by one step: an ink square over the frame's corner whose two
-   inner edges carry the same double rule, with a small gold jewel in the notch. */
+   inner edges carry the same double rule, with a small four-point star in the notch. */
 .founder__corner {
   position: absolute;
   width: calc(var(--step) + var(--rule));
@@ -109,16 +106,9 @@
   left: 50%;
   width: 14px;
   height: 14px;
-  background: var(--ink);
-  border: 2px solid var(--gold);
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  /* the logo's four-point star (decisions §1b) */
   background: var(--gold);
-  border: 0;
-  outline: 0;
-  clip-path: var(--deco-star);
+  transform: translate(-50%, -50%) rotate(45deg);
+  clip-path: var(--deco-star); /* the logo's four-point star (decisions §1b) */
   scale: 1.4;
 }
 .founder__keystone--top { top: calc(-0.5 * var(--rule)); }
@@ -131,7 +121,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(20px, 4svh, 52px);
+  gap: clamp(20px, 3.6svh, 48px);
   width: 100%;
   max-width: var(--content-width);
   text-align: center;
@@ -141,20 +131,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(10px, 1.8svh, 22px);
+  gap: clamp(8px, 1.6svh, 20px);
   width: 100%;
 }
 
-.founder__crown { margin-bottom: calc(-1 * clamp(2px, 0.8svh, 10px)); }
 .founder__fan {
   display: block;
-  width: clamp(64px, min(5.6vw, 9svh), 104px);
+  width: clamp(84px, min(8vw, 12svh), 140px);
   height: auto;
+  overflow: visible;
   fill: none;
   stroke: var(--gold);
   stroke-width: 1.5;
+  margin-bottom: calc(-1 * clamp(2px, 0.6svh, 8px));
 }
-.founder__fan .founder__fan-core { fill: var(--gold); stroke: none; }
+.founder__fan .founder__fine { stroke-width: 1; opacity: 0.7; }
+.founder__fan-core { fill: var(--gold); stroke: none; }
 
 /* Eyebrow and signature: centred text flanked by mirrored double rules ending in chevrons.
    Solid gold on ink ≈ 8:1. */
@@ -171,7 +163,7 @@
 .founder__eyebrow {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: clamp(0.72rem, 0.64rem + 0.32vw, 0.9rem);
+  font-size: max(var(--text-label), clamp(0.75rem, 0.66rem + 0.3vw, 0.9rem));
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--gold);
@@ -200,34 +192,28 @@
 .founder__flank--left::before { left: 0; transform: translate(-30%, -50%) rotate(-135deg); }
 .founder__flank--right::before { right: 0; transform: translate(30%, -50%) rotate(45deg); }
 
-/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Each line
-   carries the gilt gradient; solid champagne is the fallback where background-clip: text is
-   unsupported. The darkest gilt stop (#8A6E14) is ≥ 4:1 on ink, over the 3:1 large-text floor. */
+/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Cream, with
+   the key words in solid gold — no gradient text (decisions §1d). One line on wide screens so
+   the portrait keeps the height. Gold on ink ≈ 8:1, cream ≈ 17:1. */
 .founder__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.6rem, min(7.4vw, 10.5svh), 7.5rem);
-  line-height: 0.92;
-  letter-spacing: 0.01em;
+  font-size: clamp(2.6rem, min(6.4vw, 9svh), 7rem);
+  line-height: 0.94;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--champagne);
+  color: var(--fg);
+  text-wrap: balance;
 }
-.founder__line { display: block; color: var(--champagne); }
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .founder__line {
-    background-image: var(--colors-gradients-gilt);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
+.founder__line { display: inline-block; }
+.founder__line--key { color: var(--gold); }
 
-/* ---- triptych: letter | portrait | letter --------------------------------------------- */
+/* ---- the stage: note | portrait | vision ---------------------------------------------- */
 
-.founder__triptych {
+.founder__stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(220px, min(24vw, 40svh), 340px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--portrait-w) minmax(0, 1fr);
   align-items: center;
   gap: clamp(28px, 4.4vw, 72px);
   width: 100%;
@@ -237,36 +223,31 @@
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
-  /* Mirrored: each column hangs towards the portrait. */
   text-align: center;
 }
-.founder__col--left { align-items: flex-end; }
-.founder__col--right { align-items: flex-start; }
+/* Mirrored: each column hangs towards the portrait. */
+.founder__col--note { align-items: flex-end; }
+.founder__col--vision { align-items: flex-start; }
 .founder__col p {
   margin: 0;
-  max-width: 26rem;
-  color: var(--fg);
-  font-size: clamp(1rem, 0.94rem + 0.22vw, 1.125rem);
+  max-width: 24rem;
+  color: var(--fg);                    /* cream ≈ 17:1 on ink */
+  font-size: var(--text-body);
+  font-weight: 400;
   line-height: 1.7;
   text-wrap: pretty;
 }
-
-.founder__col .founder__lead {
-  font-weight: 400;
-  color: var(--champagne);  /* ≥ 12:1 on ink */
-}
-
+.founder__col .founder__lead { color: var(--champagne); }   /* ≥ 12:1 on ink */
 .founder__col .founder__close {
-  font-family: var(--font-body);
   font-weight: 600;
-  font-size: clamp(0.82rem, 0.74rem + 0.36vw, 1rem);
+  font-size: clamp(0.85rem, 0.78rem + 0.3vw, 1rem);
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--gold);       /* ≈ 7:1 on midnight, ≈ 8:1 on ink */
+  color: var(--gold);                  /* ≈ 8:1 on ink */
 }
 
-/* The portrait portal: the SVG draws the stepped, double-ruled frame; the caption sits on the
-   dark base inside the inner rule. */
+/* The portrait portal: the SVG draws the stepped, double-ruled frame and the niche; the
+   initials stand in the niche and the caption sits on the base inside the inner rule. */
 .founder__portrait {
   position: relative;
   width: 100%;
@@ -279,29 +260,40 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-}
-.founder__portal-back { fill: var(--ink); }
-.founder__portal-rule {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-  stroke-linejoin: miter;
-}
-.founder__portal-rule--inner { stroke-width: 1.5; }
-.founder__portal-rule--fine { stroke-width: 1; opacity: 0.6; }
-.founder__portal-burst {
   fill: none;
   stroke: var(--gold);
 }
-.founder__portal-burst line,
-.founder__portal-burst path {
-  vector-effect: non-scaling-stroke;
-  stroke-width: 1;
-  opacity: 0.32;
+.founder__portal-back { fill: var(--midnight); stroke: none; }
+.founder__portal path { vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
+.founder__rule { stroke-width: 2; }
+.founder__rule--inner { stroke-width: 1.5; }
+.founder__rule--fine { stroke-width: 1; opacity: 0.6; }
+.founder__niche path { stroke-width: 1; opacity: 0.42; }
+.founder__niche .founder__fine { opacity: 0.22; }
+.founder__portal-star { fill: var(--gold); stroke: none; }
+
+/* His initials in the niche, as a gold outline (solid gold where text-stroke is unsupported). */
+.founder__monogram {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36%;
+  font-family: var(--font-display);
+  font-size: calc(var(--portrait-w) * 0.36);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  margin-right: -0.06em;
+  color: var(--gold);
+  opacity: 0.5;
+  pointer-events: none;
 }
-.founder__portal-burst .founder__ray--short { opacity: 0.16; }
-.founder__portal-burst .founder__portal-arch { stroke: var(--champagne); opacity: 0.22; }
+@supports (-webkit-text-stroke: 1px black) {
+  .founder__monogram {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--gold);
+    opacity: 0.8;
+  }
+}
 
 .founder__caption {
   position: absolute;
@@ -316,12 +308,13 @@
   gap: 0.15rem;
   padding-inline: 0.5rem;
   color: var(--fg);
-  font-size: clamp(0.72rem, 0.68rem + 0.16vw, 0.84rem);
+  font-size: var(--text-label);
   line-height: 1.35;
 }
+@media (min-width: 1200px) { .founder__caption { font-size: 0.875rem; } }
 .founder__caption-label {
   font-weight: 600;
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   letter-spacing: 0.3em;
   margin-right: -0.3em;
   text-transform: uppercase;
@@ -335,7 +328,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.35rem;
 }
 .founder__name {
   font-family: var(--font-display);
@@ -348,7 +341,7 @@
   color: var(--champagne);
 }
 .founder__role {
-  font-size: 0.74rem;
+  font-size: var(--text-label);
   font-weight: 400;
   letter-spacing: 0.24em;
   margin-right: -0.24em;
@@ -356,60 +349,63 @@
   color: var(--muted);                 /* ≥ 7:1 on ink */
 }
 
-/* ---- motion: stately, centre outward, once on scroll-in --------------------------------
-   Only armed by JS (founder--armed) when motion is allowed, so content never hides without it. */
+/* ---- motion: stately, once on scroll-in -----------------------------------------------
+   Armed by JS only when motion is allowed (data-reveal), so nothing hides without it. */
+
+.founder__draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .founder--armed .founder__frame,
-  .founder--armed .founder__crown,
-  .founder--armed .founder__eyebrow-text,
-  .founder--armed .founder__line,
-  .founder--armed .founder__portrait,
-  .founder--armed .founder__col,
-  .founder--armed .founder__sign-text { opacity: 0; }
-  .founder--armed .founder__flank { transform: scaleX(0); }
+  .founder[data-reveal] .founder__draw {
+    transition: stroke-dashoffset 1800ms var(--ease) calc(300ms + var(--i, 0) * 70ms);
+  }
+  .founder[data-reveal] .founder__portal .founder__draw { transition-duration: 2200ms; transition-delay: calc(700ms + var(--i, 0) * 90ms); }
+  .founder[data-reveal] :is(.founder__frame, .founder__fan-core, .founder__portal-star, .founder__eyebrow-text, .founder__line, .founder__monogram, .founder__caption, .founder__col, .founder__sign-text) {
+    transition: opacity 1100ms var(--ease), transform 1100ms var(--ease);
+  }
+  .founder[data-reveal] .founder__flank { transition: transform 1000ms var(--ease); }
 
-  .founder--in .founder__frame        { animation: founder-fade 1200ms var(--ease) both; }
-  .founder--in .founder__crown        { animation: founder-drop 1000ms var(--ease) 150ms both; }
-  .founder--in .founder__eyebrow-text { animation: founder-fade 1000ms var(--ease) 250ms both; }
-  .founder--in .founder__eyebrow .founder__flank { animation: founder-draw 1100ms var(--ease) 350ms both; }
-  .founder--in .founder__line         { animation: founder-rise 1100ms var(--ease) both; }
-  .founder--in .founder__line:nth-child(1) { animation-delay: 400ms; }
-  .founder--in .founder__line:nth-child(2) { animation-delay: 540ms; }
-  .founder--in .founder__portrait     { animation: founder-rise 1300ms var(--ease) 650ms both; }
-  /* Mirrored: both columns arrive together, sliding in from the portrait outward. */
-  .founder--in .founder__col--left    { animation: founder-from-centre-l 1200ms var(--ease) 850ms both; }
-  .founder--in .founder__col--right   { animation: founder-from-centre-r 1200ms var(--ease) 850ms both; }
-  .founder--in .founder__sign .founder__flank { animation: founder-draw 1100ms var(--ease) 1100ms both; }
-  .founder--in .founder__sign-text    { animation: founder-fade 1000ms var(--ease) 1150ms both; }
+  .founder[data-reveal="pending"] .founder__draw { stroke-dashoffset: 1; }
+  .founder[data-reveal="pending"] :is(.founder__frame, .founder__fan-core, .founder__portal-star, .founder__eyebrow-text, .founder__monogram, .founder__caption, .founder__sign-text) { opacity: 0; }
+  .founder[data-reveal="pending"] .founder__line { opacity: 0; transform: translateY(0.6rem); }
+  .founder[data-reveal="pending"] .founder__flank { transform: scaleX(0); }
+  /* Mirrored: both columns arrive together, from the portrait outward. */
+  .founder[data-reveal="pending"] .founder__col--note { opacity: 0; transform: translateX(18px); }
+  .founder[data-reveal="pending"] .founder__col--vision { opacity: 0; transform: translateX(-18px); }
+
+  .founder[data-reveal="done"] .founder__fan-core { transition-delay: 200ms; }
+  .founder[data-reveal="done"] .founder__eyebrow-text { transition-delay: 350ms; }
+  .founder[data-reveal="done"] .founder__eyebrow .founder__flank { transition-delay: 400ms; }
+  .founder[data-reveal="done"] .founder__line:nth-child(1) { transition-delay: 450ms; }
+  .founder[data-reveal="done"] .founder__line:nth-child(2) { transition-delay: 600ms; }
+  .founder[data-reveal="done"] .founder__portal-star { transition-delay: 650ms; }
+  .founder[data-reveal="done"] .founder__monogram { transition-delay: 1500ms; transition-duration: 1600ms; }
+  .founder[data-reveal="done"] .founder__caption { transition-delay: 1700ms; }
+  .founder[data-reveal="done"] .founder__col { transition-delay: 1100ms; transition-duration: 1300ms; }
+  .founder[data-reveal="done"] .founder__sign .founder__flank { transition-delay: 1500ms; }
+  .founder[data-reveal="done"] .founder__sign-text { transition-delay: 1600ms; }
 }
-
-@keyframes founder-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes founder-rise { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
-@keyframes founder-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
-@keyframes founder-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes founder-from-centre-l { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
-@keyframes founder-from-centre-r { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 
 /* ---- tablets / phones (9:16): a single centred column, portrait leading the letter ------ */
 
 @media (max-width: 900px) {
   .founder {
+    --portrait-w: min(78vw, 360px);
     padding-inline: calc(var(--inset) + 18px);
     scroll-margin-top: 72px;
   }
-  .founder__triptych {
+  .founder__line { display: block; }
+  .founder__stage {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
-    gap: clamp(22px, 3.6svh, 36px);
+    gap: clamp(24px, 3.6svh, 40px);
   }
   .founder__portrait {
     order: -1;
-    width: min(72vw, 300px);
+    width: var(--portrait-w);
   }
   .founder__col,
-  .founder__col--left,
-  .founder__col--right { align-items: center; }
+  .founder__col--note,
+  .founder__col--vision { align-items: center; }
   .founder__col p { max-width: 34rem; }
 }
 
