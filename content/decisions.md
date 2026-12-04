@@ -100,6 +100,20 @@ svc-website-crm, svc-optimisation, svc-ai, services-cta. Same protected-asset ru
 | svc-* (all four) | One uniform layout for all four: the section heading and intro centred at the top; the pillar's scene, **large**, as the centrepiece (`import PillarScene from "../lib/pillar-scenes.js"`, `<PillarScene pillar="marketing" />` etc. — never a copy of the drawing); below it the deliverable plates in a mirrored row (every list item visible, word for word); then the closing line and CTA, as now. A small "next pillar" link at the foot (the next pillar's name only). The old static diagram is replaced by the scene. One stepped frame per section, sunburst on the heading only, `--text-body` / `--text-card` sizes. |
 | services-cta | Same treatment as the home CTA (stepped doorway, rays drawing in), copy and button unchanged. |
 
+**Batch 3 — Work · About · Contact (owner started it, 2026-12-04):** work-hero, projects,
+about-hero, philosophy, founder, contact-hero, enquiry. Same protected-asset rules and checks.
+**No `pnpm install`/`npx` and no `node_modules` changes** (CLAUDE.md).
+
+| Section | Spec |
+|---|---|
+| work-hero | No film still (Work shows projects). One stepped frame, cream headline with gold key words, copy unchanged. |
+| projects | The five projects as plates with the **same identity as the home work wall** (`selected-work`: monogram SJ / NS / OA / WEB / AI, its motif, "Image coming soon: …" label), in a symmetric gallery; the category filters and the "Every case study shows" header stay. Choosing a plate opens an **in-page panel** (native `<dialog>`, no new pages): project name, category, the four headings The Challenge · Our Approach · The Execution · The Outcome, and "Case study coming soon" — no invented detail. Esc and a Close button close it; focus returns to the plate. |
+| about-hero | The film still `4-bengal-16x9.jpg` / `4-bengal-9x16.jpg` (portrait) behind a flat ink tint (text ≥ 4.5:1), `alt=""`. Copy unchanged, in full. |
+| philosophy | Three uniform plates (Curiosity · Execution · Progress), each with a small line emblem that draws in from the centre. Copy unchanged. |
+| founder | The portrait frame larger and centred, still a labelled placeholder ("Mohit Shaw — photo coming soon"); the founder's note and vision statement in full. |
+| contact-hero | The film still `5-kolkata-16x9.jpg` / `5-kolkata-9x16.jpg` behind a flat ink tint, `alt=""`. The four invitations become **buttons**: A brand to build → Marketing, A digital experience to create → Website & CRM, A process to optimise → Optimisation, An idea for AI → AI. A click dispatches `window.dispatchEvent(new CustomEvent("enquiry:prefill", { detail: "<option>" }))` and scrolls to `#enquiry`. Copy unchanged. |
+| enquiry | Listens for `enquiry:prefill` and sets "What do you need help with?" to that existing option (then focuses the next empty field). Calmer single frame, gold `:focus-visible` states, `--text-body` fields (16 px inputs). Validation, `aria-live` errors and the WhatsApp / email hand-off unchanged. No new fields. |
+
 **Proposed by a design review, declined (conflict with the rules above):** split left/right
 layouts; removing placeholder projects from Work; new film lines or ending the film on the hero;
 cutting Services closing paragraphs and second CTAs. Open for the owner: the film's stage-1 line
