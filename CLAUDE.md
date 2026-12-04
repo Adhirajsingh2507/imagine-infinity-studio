@@ -18,6 +18,14 @@ Art Deco redesign.
 - Links between pages are plain anchors to `services.html`, `work.html`, etc.
 - The CSP allows the site's own files only: no CDNs, no external fonts, no inline `<script>`.
 
+## Dependencies in a Weave worktree
+
+**Never run `pnpm install`, `npm install`, `npx` or `pnpm dlx`, and never create, delete or
+replace `node_modules`.** The network is closed (installs fail and leave an empty
+`node_modules` behind, which then breaks every build). `pnpm build` links the main checkout's
+`node_modules` by itself (`scripts/link-deps.mjs`); after that, `node_modules/.bin/vite` gives you
+`vite preview` for screenshots. Leave the link in place when you finish.
+
 ## Where work goes
 
 | Task | Writes |
