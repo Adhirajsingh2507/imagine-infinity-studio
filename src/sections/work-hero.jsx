@@ -1,13 +1,15 @@
 import { useEffect, useRef } from "react";
 import "./work-hero.css";
 
-// Work page hero — "Ideas are only the beginning." Art Deco × orbita, mirrored about the
-// vertical axis and filling the first screen under the nav.
-// A stage: a tall stepped (ziggurat) portal stands at the centre with the headline inside it;
-// a faint sunburst radiates from behind the headline; mirrored setback towers rise from the
-// floor at either side; a mirrored star field and an orbit sit behind; the whole frame is a
-// double rule with stepped corners and keystones.
-// Copy: content/site-copy.md (Page 03 — Our Work, Hero), unchanged.
+// Work page hero — "Ideas are only the beginning." Visual-first redesign (content/decisions.md
+// §1d, batch 3): no film still (Work shows projects), one stepped frame, cream headline with the
+// key words in gold, copy unchanged.
+// The central visual is Art Deco geometry, mirrored about the vertical axis: a large sunburst
+// radiating from behind the headline (the section's only sunburst — the idea at its beginning),
+// stepped halos around its core, a skyline of setback towers rising from the floor at either
+// side, a faint mirrored star field and an orbit with target brackets (orbita). The whole frame
+// is one double rule with stepped corners and star keystones — no frame inside it.
+// Copy: content/site-copy.md (Page 03 — Our Work, Hero), word for word.
 
 // Deterministic star field: left half generated, then mirrored for strict symmetry.
 const STARS = (() => {
@@ -22,6 +24,21 @@ const STARS = (() => {
   return left.flatMap((p) => [p, { ...p, x: 100 - p.x }]);
 })();
 
+// A stepped (ziggurat) ring: a square of half-size r with each corner cut into two setbacks
+// of size st. Only horizontal and vertical runs; symmetric about both axes.
+function ziggurat(r, st) {
+  const a = r;
+  const b = r - st;
+  const c = r - 2 * st;
+  const P = [
+    [-c, -a], [c, -a], [c, -b], [b, -b], [b, -c], [a, -c],
+    [a, c], [b, c], [b, b], [c, b], [c, a],
+    [-c, a], [-c, b], [-b, b], [-b, c], [-a, c],
+    [-a, -c], [-b, -c], [-b, -b], [-c, -b],
+  ];
+  return `M ${P.map(([x, y]) => `${x} ${y}`).join(" L ")} Z`;
+}
+
 // Full sunburst: 48 rays every 7.5°, long/short alternating; ray i mirrors ray (48 − i) % 48.
 function Sunburst() {
   const rays = Array.from({ length: 48 }, (_, i) => 7.5 * i);
@@ -34,6 +51,8 @@ function Sunburst() {
         return (
           <line
             key={deg}
+            pathLength="1"
+            style={{ "--i": Math.min(i % 12, 12 - (i % 12)) }}
             x1={(r0 * Math.cos(a)).toFixed(2)}
             y1={(r0 * Math.sin(a)).toFixed(2)}
             x2={(r1 * Math.cos(a)).toFixed(2)}
@@ -42,24 +61,10 @@ function Sunburst() {
           />
         );
       })}
-      <circle r="230" className="work-hero__halo" />
-      <circle r="250" className="work-hero__halo work-hero__halo--outer" />
-    </svg>
-  );
-}
-
-// Stepped portal: three nested ziggurat arches. Only horizontal and vertical segments, so it
-// stretches to any frame (preserveAspectRatio="none") and stays stepped; strokes don't scale.
-function Portal() {
-  const arch = (k) =>
-    `M ${k} 1000 V ${200 + k} H ${70 + k} V ${130 + k} H ${140 + k} V ${65 + k} ` +
-    `H ${210 + k} V ${k} H ${790 - k} V ${65 + k} H ${860 - k} V ${130 + k} ` +
-    `H ${930 - k} V ${200 + k} H ${1000 - k} V 1000`;
-  return (
-    <svg className="work-hero__portal" viewBox="0 0 1000 1000" preserveAspectRatio="none" focusable="false">
-      <path d={arch(0)} />
-      <path d={arch(10)} className="work-hero__portal-inner" />
-      <path d={arch(28)} className="work-hero__portal-ghost" />
+      <circle r="230" className="work-hero__halo" pathLength="1" />
+      <circle r="250" className="work-hero__halo work-hero__halo--outer" pathLength="1" />
+      <path className="work-hero__ziggurat" d={ziggurat(300, 40)} pathLength="1" />
+      <path className="work-hero__ziggurat work-hero__ziggurat--fine" d={ziggurat(330, 40)} pathLength="1" />
     </svg>
   );
 }
@@ -124,7 +129,6 @@ export default function WorkHero() {
         <div className="work-hero__burst">
           <Sunburst />
         </div>
-        <Portal />
         <Towers side="left" />
         <Towers side="right" />
       </div>
@@ -148,7 +152,7 @@ export default function WorkHero() {
 
         <h1 id="work-hero-title" className="work-hero__title">
           <span className="work-hero__line">Ideas are only</span>{" "}
-          <span className="work-hero__line">the beginning.</span>
+          <span className="work-hero__line work-hero__line--key">the beginning.</span>
         </h1>
 
         <span className="work-hero__chevrons" aria-hidden="true" />

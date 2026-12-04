@@ -1,12 +1,13 @@
-/* Work hero — "Ideas are only the beginning." Art Deco × orbita.
-   Mirrored about the vertical axis and filling the first screen under the nav: a tall stepped
-   portal frames the tracked "Selected work" label and the poster headline; a faint sunburst
-   radiates from behind the headline; mirrored setback towers stand on the floor at either
-   side; a cascade of chevrons points down to the work. A faint mirrored star field and orbit
-   sit behind it all, inside a double rule with stepped corners and keystones.
-   Gold is line, type and ornament only — never a large fill. Contrast: gold on ink ≈ 7.9:1,
-   champagne ≈ 12:1, cream ≈ 15:1, --muted ≥ 7:1.
-   Motion: stately (opacity/transform) on load; nothing moves under prefers-reduced-motion. */
+/* Work hero — "Ideas are only the beginning." Visual-first redesign (decisions §1d, batch 3).
+   No film still. One stepped, double-ruled frame (nothing framed inside it). The central visual,
+   mirrored about the vertical axis: a large sunburst with stepped (ziggurat) halos radiating from
+   behind the headline — the section's only sunburst — and a skyline of setback towers rising
+   from the floor at either side; a faint mirrored star field and an orbit with target brackets
+   behind. Cream headline with the key words in solid gold (no gradient text), cream lede.
+   Gold is line, type and ornament only — never a large fill; square corners, no shadows.
+   Contrast on ink: cream ≈ 17:1, gold ≈ 7.9:1, champagne ≈ 13:1.
+   Motion: stately, once on load — rays and halos draw in from the centre (stroke-dashoffset),
+   copy rises; nothing moves under prefers-reduced-motion or for automated renderers. */
 
 .work-hero {
   --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
@@ -17,11 +18,9 @@
   --ink: var(--colors-palette-ink);
   --midnight: var(--colors-palette-midnight);
   --ease: var(--motion-easing);
-  /* Towers stand on the floor at either side; the portal fills the width between them. */
-  --tower-h: min(34svh, 340px);
+  /* Towers stand on the floor at either side of the headline. */
+  --tower-h: min(46svh, 440px);
   --tower-w: calc(var(--tower-h) * 240 / 420);
-  --portal-top: calc(var(--inset) + var(--step) + clamp(16px, 4svh, 48px));
-  --portal-w: min(1000px, calc(100vw - 2 * (var(--inset) + var(--step) + var(--tower-w) + 24px)));
 
   position: relative;
   isolation: isolate;
@@ -30,17 +29,18 @@
   place-items: center;
   min-height: calc(100svh - 84px);     /* the nav is 84px: fill the rest of the frame */
   padding:
-    calc(var(--inset) + var(--step) + clamp(56px, 12svh, 140px))
+    calc(var(--inset) + var(--step) + clamp(24px, 6svh, 72px))
     calc(var(--inset) + var(--step) + clamp(0px, 2vw, 32px))
     calc(var(--inset) + var(--step) + clamp(20px, 4svh, 48px));
   background-color: var(--ink);
+  /* midnight stage light behind the burst; faint emerald floor (palette secondaries, no gold) */
   background-image:
-    radial-gradient(ellipse 46% 42% at 50% 46%, rgb(14 26 36 / 0.95), transparent 78%),
+    radial-gradient(ellipse 46% 42% at 50% 48%, rgb(14 26 36 / 0.95), transparent 78%),
     radial-gradient(ellipse 60% 30% at 50% 100%, rgb(11 94 81 / 0.2), transparent 72%);
   text-align: center;
 }
 
-/* ---- backdrop: stars, orbit, sunburst, portal, towers --------------------------------- */
+/* ---- the visual: stars, orbit, sunburst, towers ------ --------------------------------- */
 
 .work-hero__backdrop {
   position: absolute;
@@ -93,30 +93,24 @@
   stroke: var(--gold);
   overflow: visible;
 }
-.work-hero__sunburst line { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.16; }
-.work-hero__sunburst .work-hero__ray--short { opacity: 0.09; }
-.work-hero__sunburst .work-hero__halo { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.18; }
-.work-hero__sunburst .work-hero__halo--outer { stroke: var(--champagne); opacity: 0.1; }
-
-/* Stepped portal: from the top of the content box to the floor of the frame. */
-.work-hero__portal {
-  position: absolute;
-  left: 50%;
-  top: var(--portal-top);
-  width: var(--portal-w);
-  height: calc(100% - var(--portal-top) - var(--inset) - var(--rule));
-  transform: translateX(-50%);
-  fill: none;
-  stroke: var(--gold);
+.work-hero__sunburst line,
+.work-hero__sunburst circle,
+.work-hero__sunburst path {
+  vector-effect: non-scaling-stroke;
   stroke-linecap: square;
   stroke-linejoin: miter;
-  overflow: visible;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
 }
-.work-hero__portal path { vector-effect: non-scaling-stroke; stroke-width: 2; opacity: 0.75; }
-.work-hero__portal .work-hero__portal-inner { stroke-width: 2; opacity: 0.75; }
-.work-hero__portal .work-hero__portal-ghost { stroke: var(--champagne); stroke-width: 1; opacity: 0.22; }
+.work-hero__sunburst line { stroke-width: 1; opacity: 0.24; }
+.work-hero__sunburst .work-hero__ray--short { opacity: 0.13; }
+.work-hero__sunburst .work-hero__halo { stroke-width: 1; opacity: 0.22; }
+.work-hero__sunburst .work-hero__halo--outer { stroke: var(--champagne); opacity: 0.12; }
+.work-hero__sunburst .work-hero__ziggurat { stroke-width: 2; opacity: 0.42; }
+.work-hero__sunburst .work-hero__ziggurat--fine { stroke: var(--champagne); stroke-width: 1; opacity: 0.2; }
 
-/* Setback towers either side; the right one is the left mirrored. Ink fill hides the rays. */
+/* Setback towers either side, standing on the frame's floor; the right one is the left
+   mirrored. Ink fill hides the rays behind them (outline only — gold is never a fill). */
 .work-hero__towers {
   position: absolute;
   bottom: calc(var(--inset) + var(--rule));
@@ -129,7 +123,7 @@
   stroke-linejoin: miter;
   overflow: visible;
 }
-.work-hero__towers path { vector-effect: non-scaling-stroke; stroke-width: 1.5; opacity: 0.6; }
+.work-hero__towers path { vector-effect: non-scaling-stroke; stroke-width: 1.5; opacity: 0.72; }
 .work-hero__towers .work-hero__ribs { stroke: var(--champagne); stroke-width: 1; opacity: 0.22; }
 .work-hero__towers .work-hero__spire { stroke-width: 1.5; opacity: 0.7; }
 .work-hero__towers .work-hero__plinth { stroke-width: 2; opacity: 0.6; }
@@ -200,7 +194,7 @@
   flex-direction: column;
   align-items: center;
   gap: clamp(14px, 2.8svh, 32px);
-  width: min(100%, 66rem, calc(var(--portal-w) - 48px));
+  width: min(100%, 66rem, calc(100% - 2 * var(--tower-w)));
 }
 
 /* Label: wide-tracked gold caps between two mirrored double rules that end in diamonds. The
@@ -215,7 +209,7 @@
   color: var(--gold);
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: clamp(0.78rem, 0.72rem + 0.25vw, 0.9rem);
+  font-size: max(var(--text-label), clamp(0.78rem, 0.72rem + 0.25vw, 0.9rem));
   letter-spacing: 0.42em;
   text-transform: uppercase;
 }
@@ -240,9 +234,8 @@
 .work-hero__eyebrow-rule:first-child { transform-origin: 100% 50%; }
 .work-hero__eyebrow-rule:last-child { transform-origin: 0 50%; }
 
-/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Each line
-   carries a gilt gradient from champagne and gold only (both ≥ 7:1 on ink/midnight); solid
-   champagne is the fallback where background-clip: text is unsupported. */
+/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Cream, with
+   the key words in solid gold — no gradient text (decisions §1d). */
 .work-hero__title {
   margin: 0;
   font-family: var(--font-display);
@@ -251,18 +244,11 @@
   line-height: 0.94;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--champagne);
+  color: var(--fg);
   text-wrap: balance;
 }
-.work-hero__line { display: block; color: var(--champagne); }
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .work-hero__line {
-    background-image: linear-gradient(180deg, var(--champagne) 0%, var(--gold) 58%, var(--champagne) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
+.work-hero__line { display: block; }
+.work-hero__line--key { color: var(--gold); }
 
 /* Chevron rule: a short double rule broken by a downward gold chevron. */
 .work-hero__chevrons {
@@ -287,15 +273,15 @@
   transform: translate(-50%, -75%) rotate(135deg);
 }
 
-/* Lede: champagne-grey --muted (≥ 7:1 on ink and midnight). */
+/* Lede: body text in cream (decisions §1d: 16–18 px+, weight 400). */
 .work-hero__lede {
   margin: 0;
   max-width: 44ch;
   font-family: var(--font-body);
-  font-weight: 300;
-  font-size: clamp(1rem, 0.92rem + 0.4vw, 1.25rem);
-  line-height: 1.7;
-  color: var(--muted);
+  font-weight: 400;
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--fg);
   text-wrap: balance;
 }
 
@@ -318,26 +304,33 @@
 .work-hero__cascade span:nth-child(3) { opacity: 0.3; }
 
 /* ---- motion: stately, once on load -----------------------------------------------------
-   Armed by JS only when motion is allowed, so nothing hides without it. Frame fades, the
-   portal and towers rise, the sunburst opens from the centre, rules draw out from the axis,
-   the headline rises line by line and the cascade pulses down once. */
+   Armed by JS only when motion is allowed, so nothing hides without it. The frame fades in,
+   the halos and rays draw outward from the centre (stroke-dashoffset, mirrored pairs together),
+   the towers rise, rules draw out from the axis, the headline rises line by line and the
+   cascade pulses down once. */
 
 @media (prefers-reduced-motion: no-preference) {
   .work-hero--armed .work-hero__frame,
-  .work-hero--armed .work-hero__portal,
   .work-hero--armed .work-hero__towers,
-  .work-hero--armed .work-hero__sunburst,
   .work-hero--armed .work-hero__eyebrow-text,
   .work-hero--armed .work-hero__line,
   .work-hero--armed .work-hero__lede,
   .work-hero--armed .work-hero__cascade span { opacity: 0; }
   .work-hero--armed .work-hero__eyebrow-rule,
   .work-hero--armed .work-hero__chevrons { transform: scaleX(0); }
+  .work-hero--armed .work-hero__sunburst line,
+  .work-hero--armed .work-hero__sunburst circle,
+  .work-hero--armed .work-hero__sunburst path { stroke-dashoffset: 1; }
+  .work-hero--armed .work-hero__towers { opacity: 0; }
 
   .work-hero--in .work-hero__frame     { animation: work-hero-fade 1200ms var(--ease) both; }
-  .work-hero--in .work-hero__portal    { animation: work-hero-portal 1400ms var(--ease) 150ms both; }
-  .work-hero--in .work-hero__towers    { animation: work-hero-fade 1400ms var(--ease) 400ms both; }
-  .work-hero--in .work-hero__sunburst  { animation: work-hero-burst 2000ms var(--ease) 500ms both; }
+  .work-hero--in .work-hero__towers    { animation: work-hero-tower 1400ms var(--ease) 500ms both; }
+  .work-hero--in .work-hero__sunburst circle,
+  .work-hero--in .work-hero__sunburst path { animation: work-hero-stroke 1600ms var(--ease) 200ms both; }
+  .work-hero--in .work-hero__sunburst line {
+    animation: work-hero-stroke 1800ms var(--ease) both;
+    animation-delay: calc(600ms + var(--i, 0) * 40ms);
+  }
   .work-hero--in .work-hero__eyebrow-rule { animation: work-hero-draw 900ms var(--ease) 350ms both; }
   .work-hero--in .work-hero__eyebrow-text { animation: work-hero-fade 900ms var(--ease) 450ms both; }
   .work-hero--in .work-hero__line      { animation: work-hero-rise 1100ms var(--ease) both; }
@@ -354,34 +347,34 @@
 @keyframes work-hero-fade   { from { opacity: 0; } to { opacity: 1; } }
 @keyframes work-hero-rise   { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
 @keyframes work-hero-draw   { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes work-hero-portal { from { opacity: 0; transform: translateX(-50%) translateY(24px); } to { opacity: 1; transform: translateX(-50%); } }
-@keyframes work-hero-burst  { from { opacity: 0; transform: scale(0.82) rotate(-3.75deg); } to { opacity: 1; transform: none; } }
+@keyframes work-hero-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes work-hero-tower  { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
 @keyframes work-hero-fall   {
   from { opacity: 0; transform: translateY(-8px) rotate(45deg); }
   to   { opacity: var(--to, 1); transform: rotate(45deg); }
 }
 
-/* ---- narrower laptops / tablets ------------------------------------------------------- */
+/* ---- narrower laptops / tablets: the towers step down and stand below the copy ------- */
 
 @media (max-width: 1000px) {
-  .work-hero { --tower-h: min(18svh, 170px); }
+  .work-hero {
+    --tower-h: min(22svh, 200px);
+    padding-bottom: calc(var(--inset) + var(--rule) + var(--tower-h) + clamp(8px, 2svh, 24px));
+  }
+  .work-hero__head { width: min(100%, 66rem); }
   .work-hero__title { font-size: clamp(2.6rem, min(7.6vw, 12svh), 9rem); }
 }
 
-/* ---- phones (9:16): towers small at the floor, portal fills the frame ----------------- */
+/* ---- phones (9:16): tall stage — burst behind the copy, skyline on the floor ---------- */
 
 @media (max-width: 720px) {
   .work-hero {
+    --tower-h: min(24svh, 170px);
     padding-inline: calc(var(--inset) + 14px);
-    padding-block: calc(var(--inset) + var(--step) + 64px) calc(var(--inset) + var(--step) + 24px);
+    padding-top: calc(var(--inset) + var(--step) + 32px);
   }
-  /* Phones: the portal spans the frame and the towers stand inside it, below the copy. */
-  .work-hero {
-    --tower-h: min(20svh, 150px);
-    --portal-top: calc(var(--inset) + var(--step) + 8px);
-    --portal-w: calc(100vw - 2 * var(--inset) - 12px);
-  }
-  .work-hero__head { width: 100%; }
+  .work-hero__towers--left  { left: calc(var(--inset) + var(--rule)); }
+  .work-hero__towers--right { right: calc(var(--inset) + var(--rule)); }
   .work-hero__title { font-size: clamp(2.6rem, 13vw, 4.75rem); }
   .work-hero__eyebrow { letter-spacing: 0.3em; gap: 12px; }
   .work-hero__eyebrow-text { margin-right: -0.3em; }
