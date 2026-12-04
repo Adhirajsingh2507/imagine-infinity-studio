@@ -1,10 +1,15 @@
-/* Contact hero — Art Deco × orbita. A full-frame composition mirrored about the vertical axis:
-   double-ruled frame with stepped corners and a keystone, a sunburst radiating from behind the
-   headline, orbit rings with target brackets, a mirrored star field; then a fan crown, a
-   flanked eyebrow, poster capitals in gilt, four invitations in stepped tiles, and a gold call
-   to action over a chevron cascade that points down to the form. Gold is line, type and
-   ornament only. Motion: stately (opacity/transform), from the centre; off under
-   prefers-reduced-motion. */
+/* Contact hero — visual-first redesign (content/decisions.md §1d, batch 3).
+   The Earth film's Kolkata still fills the whole frame (16:9 on landscape, 9:16 on portrait)
+   behind a flat ink tint; over it, mirrored about the vertical axis: survey rings with target
+   brackets, the one stepped double-ruled frame with star keystones, a fan crowning the headline
+   (the only sunburst), the cream headline with its key word in gold, and the four invitations
+   as a mirrored row of plate buttons (single gold rule with a stepped double-rule cap — plates,
+   not framed boxes). Then the closing line, the call to action and a chevron cascade pointing to
+   the form.
+   Gold is line, type and ornament only; no gold fills, no gradient text, no rounded corners, no
+   shadows. The still itself is shown as it is (no filter): protected asset.
+   Contrast: the tint is ink at 85%. Even over a pure-white pixel the composite is ≈ #322F2F at
+   worst — cream ≥ 11:1, gold ≥ 5.2:1; the plates add a further ink layer under their text. */
 
 .contact-hero {
   --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
@@ -22,84 +27,64 @@
   place-items: center;
   /* Fill the frame below the sticky nav (84px laptop / 72px phone). */
   min-height: calc(100svh - 84px);
-  padding: calc(var(--inset) + var(--step) + clamp(8px, 2svh, 36px)) calc(var(--inset) + var(--step));
+  padding: calc(var(--inset) + var(--step) + clamp(10px, 2.4svh, 40px)) calc(var(--inset) + var(--step) + 8px);
   background-color: var(--ink);
-  background-image:
-    radial-gradient(ellipse 46% 40% at 50% 40%, rgb(14 26 36 / 0.95), transparent 75%),
-    radial-gradient(ellipse 60% 44% at 50% 0%, rgb(124 77 255 / 0.10), transparent 70%),
-    radial-gradient(ellipse 62% 46% at 50% 100%, rgb(11 94 81 / 0.36), transparent 72%);
   scroll-margin-top: 84px;
 }
 
-/* ---- backdrop: stars, sunburst, orbits ------------------------------------------------ */
+/* ---- the visual: still, tint, survey marks --------------------------------------------- */
 
-.contact-hero__backdrop {
+.contact-hero__media {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  overflow: hidden;
 }
-
-.contact-hero__stars { position: absolute; inset: 0; }
-.contact-hero__stars span {
+.contact-hero__media picture { display: contents; }
+.contact-hero__img {
   position: absolute;
-  display: block;
-  background: var(--champagne);
-  transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds: square corners, centred */
-}
-
-/* Centred on the headline. The wrapper positions; the SVG itself is free to scale/fade. */
-.contact-hero__burst-wrap {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  width: min(112vw, 128svh);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-}
-.contact-hero__sunburst {
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  fill: none;
-  stroke: var(--gold);
-  overflow: visible;
+  object-fit: cover;
+  object-position: 50% 50%;
+  border-radius: 0;
 }
-.contact-hero__sunburst line,
-.contact-hero__sunburst circle {
-  vector-effect: non-scaling-stroke;
-  stroke-width: 1;
-  opacity: 0.26;
+/* Flat ink tint (no gradient): ink #0A0F14 at 85%. */
+.contact-hero__tint {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 15 20 / 0.85);
 }
-.contact-hero__sunburst .contact-hero__ray--short { opacity: 0.16; }
-.contact-hero__sunburst circle { opacity: 0.32; }
-.contact-hero__sunburst .contact-hero__ring-fine { stroke-dasharray: 2 7; opacity: 0.4; }
 
-.contact-hero__orbits {
+.contact-hero__survey {
   position: absolute;
   left: 50%;
-  top: 42%;
-  width: min(120vw, 150svh);
+  top: 50%;
+  width: min(112vw, 150svh);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   fill: none;
-  stroke: var(--champagne);
   overflow: visible;
 }
-.contact-hero__orbits ellipse {
+.contact-hero__survey .contact-hero__ring {
   vector-effect: non-scaling-stroke;
+  stroke: var(--champagne);
   stroke-width: 1;
-  opacity: 0.2;
+  opacity: 0.26;
 }
-.contact-hero__orbits .contact-hero__orbit-faint { opacity: 0.09; }
-.contact-hero__orbits .contact-hero__target {
+.contact-hero__survey .contact-hero__ring--wide { opacity: 0.16; }
+.contact-hero__survey .contact-hero__target {
   vector-effect: non-scaling-stroke;
   stroke: var(--gold);
   stroke-width: 1.5;
+  stroke-linecap: square;
   opacity: 0.6;
 }
 
-/* ---- frame: double rule, stepped corners, keystone ------------------------------------- */
+/* ---- the one frame: double rule, stepped corners, star keystones ----------------------- */
 
 .contact-hero__frame {
   position: absolute;
@@ -109,204 +94,193 @@
 }
 
 /* Each corner is notched inward by one step: an ink square over the frame's corner whose two
-   inner edges carry the same double rule, with a small gold jewel in the notch. */
-.contact-hero__corner {
+   inner edges carry the same double rule, a small star jewel in the notch. */
+.contact-hero__step {
   position: absolute;
   width: calc(var(--step) + var(--rule));
   height: calc(var(--step) + var(--rule));
   background: var(--ink);
   border: 0 double var(--gold);
 }
-.contact-hero__corner::after {
+.contact-hero__step::after {
   content: "";
   position: absolute;
   width: 6px;
   height: 6px;
   background: var(--gold);
   transform: rotate(45deg);
-  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  clip-path: var(--deco-star);
   scale: 1.5;
 }
-.contact-hero__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
-.contact-hero__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
-.contact-hero__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
-.contact-hero__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
-.contact-hero__corner--tl::after, .contact-hero__corner--bl::after { left: 35%; }
-.contact-hero__corner--tr::after, .contact-hero__corner--br::after { right: 35%; }
-.contact-hero__corner--tl::after, .contact-hero__corner--tr::after { top: 35%; }
-.contact-hero__corner--bl::after, .contact-hero__corner--br::after { bottom: 35%; }
+.contact-hero__step--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.contact-hero__step--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.contact-hero__step--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.contact-hero__step--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.contact-hero__step--tl::after, .contact-hero__step--bl::after { left: 35%; }
+.contact-hero__step--tr::after, .contact-hero__step--br::after { right: 35%; }
+.contact-hero__step--tl::after, .contact-hero__step--tr::after { top: 35%; }
+.contact-hero__step--bl::after, .contact-hero__step--br::after { bottom: 35%; }
 
 .contact-hero__keystone {
   position: absolute;
   left: 50%;
-  top: calc(-0.5 * var(--rule));
   width: 14px;
   height: 14px;
-  background: var(--ink);
-  border: 2px solid var(--gold);
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  /* the logo's four-point star (decisions §1b) */
   background: var(--gold);
-  border: 0;
-  outline: 0;
-  clip-path: var(--deco-star);
+  transform: translate(-50%, -50%) rotate(45deg);
+  clip-path: var(--deco-star); /* the logo's four-point star (decisions §1b) */
   scale: 1.4;
 }
+.contact-hero__keystone--top { top: calc(-0.5 * var(--rule)); }
+.contact-hero__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
 
-/* ---- content -------------------------------------------------------------------------- */
+/* ---- content: fan · label · headline · chevron · invitations · close · CTA ------------- */
 
 .contact-hero__inner {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(12px, 2.2svh, 30px);
-  width: 100%;
-  max-width: var(--content-width);
+  gap: clamp(10px, 2.2svh, 26px);
+  width: min(100%, 72rem);
   text-align: center;
 }
 
-.contact-hero__crown { margin-bottom: calc(-1 * clamp(4px, 1svh, 14px)); }
 .contact-hero__fan {
   display: block;
-  width: clamp(70px, min(6.5vw, 10svh), 118px);
+  width: clamp(110px, min(13vw, 16svh), 180px);
   height: auto;
   fill: none;
   stroke: var(--gold);
   stroke-width: 1.5;
+  stroke-linecap: square;
+  overflow: visible;
+  margin-bottom: calc(-1 * clamp(4px, 1svh, 10px));
 }
-.contact-hero__fan .contact-hero__fan-core { fill: var(--gold); stroke: none; }
+.contact-hero__fan .contact-hero__fine { stroke: var(--champagne); stroke-width: 1; }
+.contact-hero__fan-core { fill: var(--gold); stroke: none; }
 
-/* Eyebrow: wide-tracked small caps in solid gold (≈ 8:1 on ink), flanked by mirrored double
-   rules that end in chevrons. */
+/* Label: wide-tracked gold caps between two mirrored double rules ending in star jewels. The
+   trailing tracking is cancelled so the words sit on the axis. */
 .contact-hero__eyebrow {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: clamp(10px, 1.4vw, 18px);
-  width: min(100%, 40rem);
+  width: min(100%, 44rem);
   margin: 0;
+  color: var(--gold);
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: clamp(0.72rem, 0.64rem + 0.32vw, 0.9rem);
+  font-size: max(var(--text-label), clamp(0.74rem, 0.66rem + 0.3vw, 0.9rem));
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--gold);
 }
-/* Tracking adds trailing space after the last letter; pull it back so the text sits centred. */
 .contact-hero__eyebrow-text { margin-right: -0.3em; }
-.contact-hero__flank {
+.contact-hero__rule {
   position: relative;
   display: block;
   height: var(--rule);
   border-block: 2px solid var(--gold);
 }
-.contact-hero__flank::before {
+.contact-hero__rule::before {
   content: "";
   position: absolute;
   top: 50%;
   width: 8px;
   height: 8px;
-  border: 2px solid var(--gold);
-  border-width: 2px 2px 0 0;
-  background: var(--ink);
+  background: var(--gold);
+  clip-path: var(--deco-star);
+  scale: 1.5;
 }
-.contact-hero__flank--left { transform-origin: right center; }
-.contact-hero__flank--right { transform-origin: left center; }
-.contact-hero__flank--left::before { left: 0; transform: translate(-30%, -50%) rotate(-135deg); }
-.contact-hero__flank--right::before { right: 0; transform: translate(30%, -50%) rotate(45deg); }
+.contact-hero__rule--left { transform-origin: 100% 50%; }
+.contact-hero__rule--right { transform-origin: 0 50%; }
+.contact-hero__rule--left::before { left: 0; transform: translate(-50%, -50%) rotate(45deg); }
+.contact-hero__rule--right::before { right: 0; transform: translate(50%, -50%) rotate(45deg); }
 
-/* Headline: Anton, uppercase, tight at poster scale (owner's decision). Each line carries the
-   gilt gradient; solid champagne is the fallback where background-clip: text is unsupported.
-   The darkest gilt stop (#8A6E14) is ≥ 4:1 on ink, over the 3:1 large-text floor. */
+/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Cream, with
+   the key word in solid gold — no gradient text (decisions §1d). */
 .contact-hero__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(3rem, min(9.6vw, 13svh), 10rem);
-  line-height: 0.9;
-  letter-spacing: 0.01em;
+  font-size: clamp(2.75rem, min(8.4vw, 12svh), 9rem);
+  line-height: 0.94;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--champagne);
+  color: var(--fg);
+  text-wrap: balance;
 }
-.contact-hero__line {
-  display: block;
-  color: var(--champagne);
-}
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .contact-hero__line {
-    background-image: var(--colors-gradients-gilt);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
+.contact-hero__line { display: block; }
+.contact-hero__key { color: var(--gold); }
 
-/* Four invitations: a mirrored row of stepped tiles, joined by a shared double rule. */
-.contact-hero__invitations {
+/* Chevron rule: a short double rule broken by a downward gold chevron. */
+.contact-hero__chevron {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.6vw, 22px);
-  width: min(100%, 64rem);
-  max-width: none;
-  margin: clamp(4px, 1svh, 14px) 0 0;
-}
-.contact-hero__invitations::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
+  display: block;
+  width: clamp(120px, 16%, 200px);
   height: var(--rule);
   border-block: 2px solid var(--gold);
-  opacity: 0.45;
-  transform: translateY(-50%);
-  z-index: -1;
 }
-.contact-hero__tile {
-  --notch: 10px;
+.contact-hero__chevron::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  border-width: 2px 2px 0 0;
+  outline: 4px solid var(--ink);
+  transform: translate(-50%, -75%) rotate(135deg);
+}
+
+/* Four invitations: a mirrored row of plates — each a button. A plate is a single gold rule with
+   a stepped cap on its top edge (a short double rule rising in two steps), not a framed box. */
+.contact-hero__invitations {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.8vw, 26px);
+  width: min(100%, 64rem);
+  margin: clamp(4px, 1svh, 12px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-hero__item { display: flex; }
+
+.contact-hero__plate {
   position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: clamp(12px, 1.8svh, 20px) clamp(10px, 1.2vw, 18px);
-  background: var(--colors-palette-midnight);
-  border: var(--rule) double var(--gold);
-}
-/* Stepped corners: an outer gold rule, offset from the double border, whose corners are cut
-   away by a square notch — so at each corner the frame steps in to the inner double rule. */
-.contact-hero__tile::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
+  gap: 8px;
+  min-height: 44px;
+  padding: clamp(16px, 2.2svh, 24px) clamp(10px, 1.2vw, 18px) clamp(14px, 2svh, 20px);
+  background: rgb(10 15 20 / 0.6);
   border: 1px solid var(--gold);
-  opacity: 0.7;
-  pointer-events: none;
-  clip-path: polygon(
-    var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch),
-    100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%,
-    var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch)),
-    0 var(--notch), var(--notch) var(--notch)
-  );
+  border-radius: 0;
+  color: var(--fg);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
 }
-/* The jewel in each step: small gold squares at the four notch corners. */
-.contact-hero__tile::before {
+/* the stepped cap: a 2-step ziggurat in double rule, centred on the top edge */
+.contact-hero__plate::before,
+.contact-hero__plate::after {
   content: "";
   position: absolute;
-  inset: -7px;
+  left: 50%;
+  border: 2px solid var(--gold);
+  border-bottom: 0;
+  background: var(--ink);
+  transform: translateX(-50%);
   pointer-events: none;
-  --j: 4px;
-  background:
-    linear-gradient(var(--gold), var(--gold)) left top / var(--j) var(--j) no-repeat,
-    linear-gradient(var(--gold), var(--gold)) right top / var(--j) var(--j) no-repeat,
-    linear-gradient(var(--gold), var(--gold)) left bottom / var(--j) var(--j) no-repeat,
-    linear-gradient(var(--gold), var(--gold)) right bottom / var(--j) var(--j) no-repeat;
 }
+.contact-hero__plate::before { top: -6px; width: 48px; height: 6px; }
+.contact-hero__plate::after { top: -11px; width: 22px; height: 5px; }
+
 .contact-hero__numeral {
   font-family: var(--font-display);
   font-size: 0.85rem;
@@ -314,13 +288,33 @@
   margin-right: -0.24em;
   color: var(--gold);
 }
-.contact-hero__tile-text {
+.contact-hero__plate-text {
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: clamp(0.92rem, 0.86rem + 0.24vw, 1.06rem);
+  font-size: var(--text-card);
   line-height: 1.4;
   color: var(--fg);
   text-wrap: balance;
+}
+.contact-hero__plate:hover { transform: translateY(-3px); }
+.contact-hero__plate:hover,
+.contact-hero__plate:focus-visible { background: rgb(14 26 36 / 0.9); }
+.contact-hero__plate:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 5px;
+}
+
+/* screen-reader-only hint saying where each invitation leads */
+.contact-hero__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .contact-hero__close {
@@ -369,64 +363,84 @@
 .contact-hero__chevrons path:nth-child(2) { opacity: 0.7; }
 .contact-hero__chevrons path:nth-child(3) { opacity: 0.45; }
 
-/* ---- motion: stately, from the centre ------------------------------------------------- */
+/* ---- motion: stately, once on load -------------------------------------------------------
+   Armed by JS only when motion is allowed (data-reveal), so nothing hides without it. */
+
+.contact-hero__draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .contact-hero__frame       { animation: contact-hero-fade 1200ms var(--ease) both; }
-  .contact-hero__sunburst    { animation: contact-hero-burst 1600ms var(--ease) 200ms both; }
-  .contact-hero__orbits      { animation: contact-hero-fade 1600ms var(--ease) both; }
-  .contact-hero__crown       { animation: contact-hero-drop 1000ms var(--ease) 200ms both; }
-  .contact-hero__eyebrow-text { animation: contact-hero-fade 1000ms var(--ease) 300ms both; }
-  .contact-hero__flank       { animation: contact-hero-draw 1100ms var(--ease) 400ms both; }
-  .contact-hero__line        { animation: contact-hero-rise 1100ms var(--ease) both; }
-  .contact-hero__line:nth-child(1) { animation-delay: 450ms; }
-  .contact-hero__line:nth-child(2) { animation-delay: 600ms; }
-  .contact-hero__tile        { animation: contact-hero-rise 1000ms var(--ease) both; }
-  /* Mirrored: the inner pair arrives first, then the outer pair. */
-  .contact-hero__tile:nth-child(2), .contact-hero__tile:nth-child(3) { animation-delay: 800ms; }
-  .contact-hero__tile:nth-child(1), .contact-hero__tile:nth-child(4) { animation-delay: 950ms; }
-  .contact-hero__close       { animation: contact-hero-fade 1000ms var(--ease) 1100ms both; }
-  .contact-hero__cta         { animation: contact-hero-rise 1000ms var(--ease) 1200ms both; }
-  .contact-hero__descend     { animation: contact-hero-fade 1000ms var(--ease) 1400ms both; }
-  .contact-hero__chevrons    { animation: contact-hero-bob 2400ms var(--ease) 2400ms infinite alternate; }
-}
+  .contact-hero[data-reveal] .contact-hero__img {
+    transition: transform 2400ms var(--ease), opacity 1600ms var(--ease);
+  }
+  .contact-hero[data-reveal] .contact-hero__draw {
+    transition: stroke-dashoffset 1600ms var(--ease) calc(500ms + var(--i, 0) * 60ms);
+  }
+  .contact-hero[data-reveal] .contact-hero__survey .contact-hero__draw { transition-duration: 2400ms; transition-delay: 300ms; }
+  .contact-hero[data-reveal] :is(.contact-hero__frame, .contact-hero__target, .contact-hero__fan-core, .contact-hero__eyebrow-text, .contact-hero__line, .contact-hero__item, .contact-hero__close, .contact-hero__cta, .contact-hero__chevrons) {
+    transition: opacity 1000ms var(--ease), transform 1000ms var(--ease);
+  }
+  .contact-hero[data-reveal] :is(.contact-hero__rule, .contact-hero__chevron) {
+    transition: transform 900ms var(--ease) 450ms;
+  }
 
-@keyframes contact-hero-fade  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes contact-hero-rise  { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
-@keyframes contact-hero-drop  { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
-@keyframes contact-hero-draw  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes contact-hero-burst { from { opacity: 0; transform: scale(0.82) rotate(-7.5deg); } to { opacity: 1; transform: none; } }
-@keyframes contact-hero-bob   { from { transform: translateY(0); } to { transform: translateY(6px); } }
+  .contact-hero[data-reveal="pending"] .contact-hero__img { opacity: 0; transform: scale(1.06); }
+  .contact-hero[data-reveal="pending"] .contact-hero__draw { stroke-dashoffset: 1; }
+  .contact-hero[data-reveal="pending"] :is(.contact-hero__frame, .contact-hero__target, .contact-hero__fan-core, .contact-hero__eyebrow-text, .contact-hero__close, .contact-hero__chevrons) { opacity: 0; }
+  .contact-hero[data-reveal="pending"] :is(.contact-hero__line, .contact-hero__item, .contact-hero__cta) { opacity: 0; transform: translateY(0.6rem); }
+  .contact-hero[data-reveal="pending"] :is(.contact-hero__rule, .contact-hero__chevron) { transform: scaleX(0); }
+
+  .contact-hero[data-reveal="done"] .contact-hero__target { transition-delay: 1600ms; }
+  .contact-hero[data-reveal="done"] .contact-hero__fan-core { transition-delay: 300ms; }
+  .contact-hero[data-reveal="done"] .contact-hero__eyebrow-text { transition-delay: 500ms; }
+  .contact-hero[data-reveal="done"] .contact-hero__line:nth-child(1) { transition-delay: 600ms; }
+  .contact-hero[data-reveal="done"] .contact-hero__line:nth-child(2) { transition-delay: 760ms; }
+  .contact-hero[data-reveal="done"] .contact-hero__chevron { transition-delay: 900ms; }
+  /* mirrored: the inner pair of plates arrives first, then the outer pair */
+  .contact-hero[data-reveal="done"] .contact-hero__item { transition-delay: calc(1000ms + var(--i, 0) * 150ms); }
+  .contact-hero[data-reveal="done"] .contact-hero__close { transition-delay: 1300ms; }
+  .contact-hero[data-reveal="done"] .contact-hero__cta { transition-delay: 1400ms; }
+  .contact-hero[data-reveal="done"] .contact-hero__chevrons { transition-delay: 1600ms; }
+}
 
 /* ---- phones (9:16): taller stack, invitations in a 2 × 2 mirrored grid ------------------ */
 
 @media (max-width: 720px) {
   .contact-hero {
     min-height: calc(100svh - 72px);
-    padding-inline: calc(var(--inset) + 16px);
+    padding-inline: calc(var(--inset) + 14px);
+    padding-block: calc(var(--inset) + var(--step) + 14px);
     scroll-margin-top: 72px;
   }
-  .contact-hero__title { font-size: clamp(2.9rem, 15vw, 6rem); }
-  .contact-hero__eyebrow { letter-spacing: 0.22em; }
-  .contact-hero__eyebrow-text { margin-right: -0.22em; }
+  .contact-hero__title { font-size: clamp(2.5rem, 12.5vw, 4.75rem); }
+  .contact-hero__survey { width: 140vw; }
+  .contact-hero__eyebrow { letter-spacing: 0.2em; gap: 10px; }
+  .contact-hero__eyebrow-text { margin-right: -0.2em; }
   .contact-hero__invitations {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(100%, 26rem);
+    width: min(100%, 28rem);
   }
-  .contact-hero__invitations::before { display: none; }
-  .contact-hero__tile { --notch: 8px; }
   .contact-hero__close { letter-spacing: 0.16em; margin-right: -0.16em; }
-  .contact-hero__burst-wrap,
-  .contact-hero__orbits { top: 36%; }
+}
+
+/* Below 600 px the plates lose their borders (decisions §1d): spacing and a single rule. */
+@media (max-width: 599px) {
+  .contact-hero__invitations { gap: 6px 14px; }
+  .contact-hero__plate {
+    border: 0;
+    border-top: 1px solid var(--gold);
+    background: transparent;
+    padding: 14px 4px 10px;
+  }
+  .contact-hero__plate::before,
+  .contact-hero__plate::after { display: none; }
 }
 
 @media (max-width: 380px) {
-  .contact-hero__eyebrow { grid-template-columns: 1fr auto 1fr; gap: 8px; letter-spacing: 0.16em; font-size: 0.68rem; }
-  .contact-hero__eyebrow-text { margin-right: -0.16em; }
+  .contact-hero__eyebrow { gap: 8px; letter-spacing: 0.14em; font-size: var(--text-label); }
+  .contact-hero__eyebrow-text { margin-right: -0.14em; }
   .contact-hero__cta { padding-inline: 1.4em; letter-spacing: 0.16em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-hero * { animation: none !important; }
-  .contact-hero__cta:hover { transform: none; }
+  .contact-hero :is(.contact-hero__plate, .contact-hero__cta):hover { transform: none; }
 }
