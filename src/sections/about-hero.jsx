@@ -1,144 +1,172 @@
+import { useEffect, useRef } from "react";
 import "./about-hero.css";
-import { infinityPath, starPath } from "../lib/ornament.js";
+import { starPath } from "../lib/ornament.js";
 
-// About page hero — Art Deco × orbita. One full-frame, strictly mirrored composition:
-// a double-ruled frame with stepped corners, a fan crowning the headline, thin orbit rings,
-// a sunburst rising from the bottom edge and a faint star field mirrored about the centre.
-// Copy is from content/site-copy.md (About · Hero), unchanged.
+// About page hero — "We think beyond the obvious." Visual-first redesign
+// (content/decisions.md §1d, batch 3).
+// The central visual is the Earth film's own West Bengal still (assets/film/4-bengal-16x9.jpg on
+// landscape, 4-bengal-9x16.jpg on portrait — protected, shown untouched) behind a flat ink tint
+// that keeps every line of text ≥ 4.5:1. Over it, mirrored about the vertical axis: survey
+// brackets marking the centre of the map, the one stepped double-ruled frame, a fan crowning the
+// headline (the section's only sunburst), the cream headline with its key words in gold, and the
+// two paragraphs set as a mirrored pair on the floor of the frame.
+// Copy: content/site-copy.md (About — Hero), word for word, in full. The image is decorative
+// (alt=""); its credits are in the footer.
 
-// Deterministic star field: points are generated for the left half only and mirrored, so the
-// composition stays symmetrical about the vertical axis. Positions are percentages, so the
-// field fills both 16:9 and 9:16 frames without stretching.
-const STARS = (() => {
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const left = Array.from({ length: 26 }, () => ({
-    x: 2 + rand() * 44,
-    y: 2 + rand() * 94,
-    s: rand() < 0.2 ? 3 : rand() < 0.55 ? 2 : 1,
-    o: 0.25 + rand() * 0.45,
-  }));
-  return left.flatMap((p) => [p, { ...p, x: 100 - p.x }]);
-})();
+const n = (v) => +v.toFixed(2);
 
-// Sunburst: rays fanning out from the bottom centre, symmetric about 90°.
-const RAYS = Array.from({ length: 17 }, (_, i) => 10 + i * 10); // 10° … 170°
+function stillMode() {
+  try {
+    if (navigator.webdriver === true) return true;
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  } catch {
+    return false;
+  }
+}
 
-function Sunburst() {
-  const cx = 500;
-  const cy = 500;
+// The headline's crown: a fan of ribs under two arcs and a star keystone, drawn from the centre.
+function Fan() {
+  const ribs = Array.from({ length: 11 }, (_, i) => 15 + i * 15); // 15° … 165°
   return (
-    <svg className="about-hero__sunburst" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax meet" focusable="false">
-      {RAYS.map((deg) => {
+    <svg className="about-hero__fan" viewBox="0 0 200 104" aria-hidden="true" focusable="false">
+      <path className="about-hero__draw" d="M 8 100 A 92 92 0 0 1 192 100" pathLength="1" />
+      <path className="about-hero__draw about-hero__fine" d="M 18 100 A 82 82 0 0 1 182 100" pathLength="1" />
+      <path className="about-hero__draw" d="M 76 100 A 24 24 0 0 1 124 100" pathLength="1" />
+      {ribs.map((deg, i) => {
         const a = (deg * Math.PI) / 180;
-        const r0 = 150;
-        const r1 = 500;
         return (
           <line
             key={deg}
-            x1={cx + r0 * Math.cos(a)}
-            y1={cy - r0 * Math.sin(a)}
-            x2={cx + r1 * Math.cos(a)}
-            y2={cy - r1 * Math.sin(a)}
+            className={`about-hero__draw${i % 2 ? " about-hero__fine" : ""}`}
+            style={{ "--i": Math.abs(i - 5) }}
+            x1={n(100 + 30 * Math.cos(a))}
+            y1={n(100 - 30 * Math.sin(a))}
+            x2={n(100 + 78 * Math.cos(a))}
+            y2={n(100 - 78 * Math.sin(a))}
+            pathLength="1"
           />
         );
       })}
-      <path d="M 370 500 A 130 130 0 0 1 630 500" />
-      <path d="M 350 500 A 150 150 0 0 1 650 500" />
-      <path d="M 250 500 A 250 250 0 0 1 750 500" className="about-hero__sunburst-fine" />
+      <path className="about-hero__draw" d="M 0 101 H 200" pathLength="1" />
+      <path className="about-hero__fan-core" d={starPath(100, 100, 8)} />
     </svg>
   );
 }
 
-// Small fan that crowns the headline — a half-disc of ribs under two arcs and a keystone.
-function Fan() {
-  const ribs = [18, 36, 54, 72, 90, 108, 126, 144, 162];
+// Survey marks over the map (orbita): a thin ring with target brackets on its four axes, drawn
+// as two mirrored halves from the top centre.
+function Survey() {
+  const r = 300;
+  const b = 12;
+  const t = 26;
+  const bracket = (x, y, sx, sy) => `M ${x + sx * t} ${y + sy * (t - b)} V ${y + sy * t} H ${x + sx * (t - b)}`;
+  const target = (x, y) =>
+    [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ]
+      .map(([sx, sy]) => bracket(x, y, sx, sy))
+      .join(" ");
   return (
-    <svg className="about-hero__fan" viewBox="0 0 120 64" focusable="false">
-      {ribs.map((deg) => {
-        const a = (deg * Math.PI) / 180;
-        return <line key={deg} x1={60 + 12 * Math.cos(a)} y1={60 - 12 * Math.sin(a)} x2={60 + 50 * Math.cos(a)} y2={60 - 50 * Math.sin(a)} />;
-      })}
-      <path d="M 6 60 A 54 54 0 0 1 114 60" />
-      <path d="M 12 60 A 48 48 0 0 1 108 60" />
-      <path d="M 48 60 A 12 12 0 0 1 72 60 Z" className="about-hero__fan-core" />
-      <path d="M 0 61 H 120" />
+    <svg className="about-hero__survey" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false">
+      <path className="about-hero__draw about-hero__ring" d={`M 0 ${-r} A ${r} ${r} 0 0 0 0 ${r}`} pathLength="1" />
+      <path className="about-hero__draw about-hero__ring" d={`M 0 ${-r} A ${r} ${r} 0 0 1 0 ${r}`} pathLength="1" />
+      <path className="about-hero__draw about-hero__ring about-hero__ring--wide" d="M 0 -440 A 440 440 0 0 0 0 440" pathLength="1" />
+      <path className="about-hero__draw about-hero__ring about-hero__ring--wide" d="M 0 -440 A 440 440 0 0 1 0 440" pathLength="1" />
+      <path className="about-hero__target" d={`${target(-r, 0)} ${target(r, 0)} ${target(0, -r)} ${target(0, r)}`} />
     </svg>
-  );
-}
-
-// Divider: double rules drawn out from a central diamond, with chevrons at each end.
-function Divider({ className = "" }) {
-  return (
-    <div className={`about-hero__divider ${className}`}>
-      <span className="about-hero__rule about-hero__rule--left" />
-      <svg className="about-hero__diamond" viewBox="0 0 56 28" focusable="false">
-        <path d={infinityPath(28, 14, 26, 9)} />
-        <path d={starPath(28, 14, 9)} className="about-hero__diamond-core" />
-      </svg>
-      <span className="about-hero__rule about-hero__rule--right" />
-    </div>
   );
 }
 
 export default function AboutHero() {
+  const ref = useRef(null);
+
+  // Stately entrance on load: the map settles, ornament draws in from the centre, the copy rises.
+  // Everything is at rest without JS; automated renderers and reduced-motion visitors see the
+  // finished frame.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || stillMode()) return undefined;
+    el.dataset.reveal = "pending";
+    let b = 0;
+    const a = requestAnimationFrame(() => {
+      b = requestAnimationFrame(() => {
+        el.dataset.reveal = "done";
+      });
+    });
+    return () => {
+      cancelAnimationFrame(a);
+      cancelAnimationFrame(b);
+    };
+  }, []);
+
   return (
-    <section id="about-hero" data-design-node="about-hero" className="about-hero" aria-labelledby="about-hero-title">
-      <div className="about-hero__backdrop" aria-hidden="true">
-        <div className="about-hero__stars">
-          {STARS.map((p, i) => (
-            <span
-              key={i}
-              style={{ left: `${p.x.toFixed(2)}%`, top: `${p.y.toFixed(2)}%`, width: p.s, height: p.s, opacity: p.o.toFixed(2) }}
-            />
-          ))}
-        </div>
-        <svg className="about-hero__orbits" viewBox="-500 -500 1000 1000" focusable="false">
-          <ellipse cx="0" cy="0" rx="480" ry="150" />
-          <ellipse cx="0" cy="0" rx="380" ry="380" className="about-hero__orbit-faint" />
-          <g className="about-hero__orbit-spin">
-            <circle cx="0" cy="0" r="455" className="about-hero__orbit-ticks" />
-          </g>
-        </svg>
-        <Sunburst />
+    <section
+      ref={ref}
+      id="about-hero"
+      data-design-node="about-hero"
+      className="about-hero"
+      aria-labelledby="about-hero-title"
+    >
+      {/* the central visual: the film's West Bengal still, untouched, under a flat ink tint */}
+      <div className="about-hero__media" aria-hidden="true">
+        <picture>
+          <source media="(orientation: portrait)" srcSet="/assets/film/4-bengal-9x16.jpg" width="1080" height="1920" />
+          <img
+            className="about-hero__img"
+            src="/assets/film/4-bengal-16x9.jpg"
+            alt=""
+            width="1920"
+            height="1080"
+            decoding="async"
+            fetchPriority="high"
+          />
+        </picture>
+        <span className="about-hero__tint" />
+        <Survey />
       </div>
 
-      {/* Double-ruled frame, stepped at the corners, chevron keystones top and bottom. */}
+      {/* the one frame: double rule, stepped corners, four-point-star keystones */}
       <div className="about-hero__frame" aria-hidden="true">
-        <span className="about-hero__corner about-hero__corner--tl" />
-        <span className="about-hero__corner about-hero__corner--tr" />
-        <span className="about-hero__corner about-hero__corner--bl" />
-        <span className="about-hero__corner about-hero__corner--br" />
+        <span className="about-hero__step about-hero__step--tl" />
+        <span className="about-hero__step about-hero__step--tr" />
+        <span className="about-hero__step about-hero__step--bl" />
+        <span className="about-hero__step about-hero__step--br" />
         <span className="about-hero__keystone about-hero__keystone--top" />
         <span className="about-hero__keystone about-hero__keystone--bottom" />
       </div>
 
-      <div className="about-hero__inner">
-        <div className="about-hero__crown" aria-hidden="true">
-          <Fan />
-        </div>
+      <header className="about-hero__head">
+        <Fan />
+
+        <p className="about-hero__eyebrow">
+          <span className="about-hero__rule about-hero__rule--left" aria-hidden="true" />
+          <span className="about-hero__eyebrow-text">About</span>
+          <span className="about-hero__rule about-hero__rule--right" aria-hidden="true" />
+        </p>
 
         <h1 id="about-hero-title" className="about-hero__title">
           <span className="about-hero__line">We think</span>{" "}
-          <span className="about-hero__line">beyond the</span>{" "}
-          <span className="about-hero__line">obvious.</span>
+          <span className="about-hero__line about-hero__line--key">beyond the obvious.</span>
         </h1>
 
-        <Divider />
+        <span className="about-hero__chevron" aria-hidden="true" />
 
         <p className="about-hero__subtitle">A studio for businesses that refuse to stand still.</p>
+      </header>
 
-        <div className="about-hero__body">
-          <p className="about-hero__text about-hero__text--left">
-            Imagine Infinity Studio brings marketing, digital experiences, optimisation and AI
-            together to help businesses adapt to a changing world.
-          </p>
-          <span className="about-hero__spine" aria-hidden="true" />
-          <p className="about-hero__text about-hero__text--right">
-            We believe the best work happens when creative thinking meets technical execution — and
-            both are connected to a real business objective.
-          </p>
-        </div>
+      <div className="about-hero__body">
+        <p className="about-hero__text about-hero__text--left">
+          Imagine Infinity Studio brings marketing, digital experiences, optimisation and AI
+          together to help businesses adapt to a changing world.
+        </p>
+        <span className="about-hero__spine" aria-hidden="true" />
+        <p className="about-hero__text about-hero__text--right">
+          We believe the best work happens when creative thinking meets technical execution — and
+          both are connected to a real business objective.
+        </p>
       </div>
     </section>
   );
