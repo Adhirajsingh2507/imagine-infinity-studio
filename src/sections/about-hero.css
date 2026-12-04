@@ -1,10 +1,16 @@
-/* About hero — Art Deco × orbita. A full-frame, strictly mirrored composition: double-ruled
-   frame with stepped corners and chevron keystones, a fan crowning a tall stack of poster
-   capitals, a double-rule divider drawn out from a central diamond, two mirrored text columns
-   about a double-rule spine, and behind it all thin orbit rings, a sunburst rising from the
-   bottom edge and a mirrored star field. Gold is line, type and ornament only.
-   Motion: stately (opacity/transform), ornament drawing out from the centre; off under
-   prefers-reduced-motion. */
+/* About hero — "We think beyond the obvious." Visual-first redesign (decisions §1d, batch 3).
+   The Earth film's West Bengal still fills the whole frame (16:9 on landscape, 9:16 on portrait)
+   behind a flat ink tint; over it, mirrored about the vertical axis: survey rings with target
+   brackets on the map's centre, the one double-ruled frame with stepped corners and star
+   keystones, a fan crowning the headline (the only sunburst), the cream headline with its key
+   words in gold, and the two paragraphs as a mirrored pair about a gold spine on the floor of
+   the frame.
+   Gold is line, type and ornament only; no gold fills, no gradient text, no rounded corners, no
+   shadows. The still itself is shown as it is (no filter): protected asset.
+   Contrast: the tint is ink at 85%. Even over a pure-white pixel the composite is ≈ #322F2F at
+   worst — cream ≥ 11:1, gold ≥ 5.2:1; over the map's dark land far higher.
+   Motion: stately — the map settles, ornament draws in from the centre (stroke-dashoffset),
+   copy rises; nothing moves under prefers-reduced-motion. */
 
 .about-hero {
   --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
@@ -12,86 +18,77 @@
   --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
   --gold: var(--colors-palette-gold);
   --champagne: var(--colors-palette-champagne);
+  --ink: var(--colors-palette-ink);
   --ease: var(--motion-easing);
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  place-items: center;
-  /* Fill the frame below the sticky nav (84px laptop / 72px phone). */
-  min-height: calc(100svh - 84px);
-  padding: calc(var(--inset) + var(--step) + clamp(8px, 2svh, 40px)) calc(var(--inset) + var(--step));
-  background-color: var(--colors-palette-ink);
-  background-image:
-    radial-gradient(ellipse 60% 48% at 50% 0%, rgb(124 77 255 / 0.12), transparent 70%),
-    radial-gradient(ellipse 58% 46% at 50% 100%, rgb(11 94 81 / 0.38), transparent 72%);
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: clamp(20px, 4svh, 48px);
+  min-height: calc(100svh - 84px);     /* the nav is 84px: fill the rest of the frame */
+  padding:
+    calc(var(--inset) + var(--step) + clamp(12px, 3svh, 40px))
+    calc(var(--inset) + var(--step) + clamp(0px, 2vw, 32px))
+    calc(var(--inset) + var(--step) + clamp(14px, 3svh, 36px));
+  background-color: var(--ink);
+  text-align: center;
 }
 
-/* ---- backdrop: stars, orbits, sunburst ----------------------------------------------- */
+/* ---- the visual: still, tint, survey marks --------------------------------------------- */
 
-.about-hero__backdrop {
+.about-hero__media {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  overflow: hidden;
 }
-
-.about-hero__stars { position: absolute; inset: 0; }
-.about-hero__stars span {
+.about-hero__media picture { display: contents; }
+.about-hero__img {
   position: absolute;
+  inset: 0;
   display: block;
-  background: var(--champagne);
-  transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds: square corners, centred */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+/* Flat ink tint (no gradient): ink #0A0F14 at 85%. */
+.about-hero__tint {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 15 20 / 0.85);
 }
 
-.about-hero__orbits {
+.about-hero__survey {
   position: absolute;
   left: 50%;
-  top: 44%;
-  width: min(118vw, 150svh);
+  top: 50%;
+  width: min(110vw, 150svh);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   fill: none;
+  overflow: visible;
+}
+.about-hero__survey .about-hero__ring {
+  vector-effect: non-scaling-stroke;
   stroke: var(--champagne);
-  overflow: visible;
-}
-.about-hero__orbits ellipse,
-.about-hero__orbits circle {
-  vector-effect: non-scaling-stroke;
   stroke-width: 1;
-  opacity: 0.22;
+  opacity: 0.28;
 }
-.about-hero__orbits .about-hero__orbit-faint { opacity: 0.1; }
-.about-hero__orbits .about-hero__orbit-ticks {
-  vector-effect: none;
-  stroke: var(--gold);
-  stroke-width: 7;
-  stroke-dasharray: 1.5 22;
-  opacity: 0.35;
-}
-.about-hero__orbit-spin { transform-origin: 0 0; transform-box: view-box; }
-
-.about-hero__sunburst {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: min(100%, 125svh);
-  transform: translateX(-50%);
-  fill: none;
-  stroke: var(--gold);
-  overflow: visible;
-}
-.about-hero__sunburst line,
-.about-hero__sunburst path {
+.about-hero__survey .about-hero__ring--wide { opacity: 0.16; }
+.about-hero__survey .about-hero__target {
   vector-effect: non-scaling-stroke;
-  stroke-width: 1;
-  opacity: 0.3;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  opacity: 0.6;
 }
-.about-hero__sunburst path { opacity: 0.5; }
-.about-hero__sunburst .about-hero__sunburst-fine { stroke-dasharray: 2 8; opacity: 0.35; }
 
-/* ---- frame: double rule, stepped corners, chevron keystones --------------------------- */
+/* ---- the one frame: double rule, stepped corners, star keystones ----------------------- */
 
 .about-hero__frame {
   position: absolute;
@@ -101,221 +98,281 @@
 }
 
 /* Each corner is notched inward by one step: an ink square over the frame's corner whose two
-   inner edges carry the same double rule, with a small gold jewel in the notch. */
-.about-hero__corner {
+   inner edges carry the same double rule, a small star jewel in the notch. */
+.about-hero__step {
   position: absolute;
   width: calc(var(--step) + var(--rule));
   height: calc(var(--step) + var(--rule));
-  background: var(--colors-palette-ink);
+  background: var(--ink);
   border: 0 double var(--gold);
 }
-.about-hero__corner::after {
+.about-hero__step::after {
   content: "";
   position: absolute;
   width: 6px;
   height: 6px;
   background: var(--gold);
   transform: rotate(45deg);
-  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
+  clip-path: var(--deco-star);
   scale: 1.5;
 }
-.about-hero__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
-.about-hero__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
-.about-hero__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
-.about-hero__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
-.about-hero__corner--tl::after, .about-hero__corner--bl::after { left: 35%; }
-.about-hero__corner--tr::after, .about-hero__corner--br::after { right: 35%; }
-.about-hero__corner--tl::after, .about-hero__corner--tr::after { top: 35%; }
-.about-hero__corner--bl::after, .about-hero__corner--br::after { bottom: 35%; }
+.about-hero__step--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.about-hero__step--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.about-hero__step--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
+.about-hero__step--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
+.about-hero__step--tl::after, .about-hero__step--bl::after { left: 35%; }
+.about-hero__step--tr::after, .about-hero__step--br::after { right: 35%; }
+.about-hero__step--tl::after, .about-hero__step--tr::after { top: 35%; }
+.about-hero__step--bl::after, .about-hero__step--br::after { bottom: 35%; }
 
-/* Keystones: a four-point star seated on the frame line at top and bottom centre. */
 .about-hero__keystone {
   position: absolute;
   left: 50%;
   width: 14px;
   height: 14px;
-  background: var(--colors-palette-ink);
-  border: 2px solid var(--gold);
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  /* the logo's four-point star (decisions §1b) */
   background: var(--gold);
-  border: 0;
-  outline: 0;
-  clip-path: var(--deco-star);
+  transform: translate(-50%, -50%) rotate(45deg);
+  clip-path: var(--deco-star); /* the logo's four-point star (decisions §1b) */
   scale: 1.4;
 }
 .about-hero__keystone--top { top: calc(-0.5 * var(--rule)); }
 .about-hero__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
 
-/* ---- content -------------------------------------------------------------------------- */
+/* ---- head: fan · label · headline · chevron · subtitle ---------------------------------- */
 
-.about-hero__inner {
-  position: relative;
+.about-hero__head {
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(12px, 2.1svh, 30px);
-  width: 100%;
-  max-width: var(--content-width);
-  text-align: center;
+  gap: clamp(10px, 2.2svh, 24px);
+  width: min(100%, 68rem);
 }
 
 .about-hero__fan {
   display: block;
-  width: clamp(76px, min(7vw, 11svh), 128px);
+  width: clamp(110px, min(13vw, 17svh), 190px);
   height: auto;
   fill: none;
   stroke: var(--gold);
   stroke-width: 1.5;
+  stroke-linecap: square;
+  overflow: visible;
+  margin-bottom: calc(-1 * clamp(4px, 1svh, 10px));
 }
-.about-hero__fan .about-hero__fan-core { fill: var(--gold); stroke: none; }
+.about-hero__fan .about-hero__fine { stroke: var(--champagne); stroke-width: 1; }
+.about-hero__fan-core { fill: var(--gold); stroke: none; }
 
-/* The headline: Anton, uppercase, set tight at poster scale (owner's decision — wide tracking
-   is for small labels only). Each line carries the gilt gradient; the solid champagne colour
-   is the fallback wherever background-clip: text is unsupported. The darkest gilt stop
-   (#8A6E14) is ≥ 4:1 on ink, comfortably over the 3:1 large-text floor. */
-.about-hero__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(3.25rem, min(11vw, 11.8svh), 10.5rem);
-  line-height: 0.9;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: var(--champagne);
-}
-.about-hero__line {
-  display: block;
-  color: var(--champagne);
-}
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .about-hero__line {
-    background-image: var(--colors-gradients-gilt);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-
-/* Divider: two double rules drawn out from a doubled central diamond. */
-.about-hero__divider {
+/* Label: wide-tracked gold caps between two mirrored double rules ending in star jewels. The
+   trailing tracking is cancelled so the word sits on the axis. */
+.about-hero__eyebrow {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 12px;
-  width: min(100%, 34rem);
+  gap: 16px;
+  width: min(100%, 26rem);
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: max(var(--text-label), clamp(0.78rem, 0.72rem + 0.25vw, 0.9rem));
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
 }
+.about-hero__eyebrow-text { margin-right: -0.42em; }
 .about-hero__rule {
+  position: relative;
   display: block;
   height: var(--rule);
   border-block: 2px solid var(--gold);
 }
-.about-hero__rule--left { transform-origin: right center; }
-.about-hero__rule--right { transform-origin: left center; }
-.about-hero__diamond {
-  display: block;
-  width: 44px;
-  height: 22px;
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.5;
+.about-hero__rule::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  clip-path: var(--deco-star);
+  scale: 1.5;
 }
-.about-hero__diamond .about-hero__diamond-core { fill: var(--gold); stroke: none; }
+.about-hero__rule--left { transform-origin: 100% 50%; }
+.about-hero__rule--right { transform-origin: 0 50%; }
+.about-hero__rule--left::before { left: 0; transform: translate(-50%, -50%) rotate(45deg); }
+.about-hero__rule--right::before { right: 0; transform: translate(50%, -50%) rotate(45deg); }
+
+/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Cream, with
+   the key words in solid gold — no gradient text (decisions §1d). */
+.about-hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.75rem, min(8.4vw, 12svh), 9rem);
+  line-height: 0.94;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.about-hero__line { display: block; }
+.about-hero__line--key { color: var(--gold); }
+
+/* Chevron rule: a short double rule broken by a downward gold chevron. */
+.about-hero__chevron {
+  position: relative;
+  display: block;
+  width: clamp(120px, 18%, 200px);
+  height: var(--rule);
+  border-block: 2px solid var(--gold);
+}
+.about-hero__chevron::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--ink);
+  border: 2px solid var(--gold);
+  border-width: 2px 2px 0 0;
+  outline: 4px solid var(--ink);
+  transform: translate(-50%, -75%) rotate(135deg);
+}
 
 .about-hero__subtitle {
   margin: 0;
-  max-width: 62ch;
+  max-width: 30ch;
   font-family: var(--font-body);
-  font-weight: 600;
-  font-size: clamp(0.8rem, 0.68rem + 0.5vw, 1.06rem);
-  line-height: 1.6;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  font-weight: 400;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.45;
+  color: var(--fg);
   text-wrap: balance;
-  color: var(--champagne);
 }
 
-/* Two mirrored columns about a double-rule spine: left column set flush right, right column
-   flush left, so the text itself mirrors about the axis. */
+/* ---- body: the two paragraphs, mirrored about a gold spine ------------------------------ */
+
 .about-hero__body {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: stretch;
-  gap: clamp(20px, 3vw, 44px);
-  width: min(100%, 58rem);
-  margin-top: clamp(4px, 1svh, 12px);
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+  width: min(100%, 64rem);
+  padding-top: clamp(16px, 2.6svh, 28px);
+  border-top: var(--rule) double var(--gold);
+  position: relative;
+}
+/* a star jewel where the spine meets the double rule */
+.about-hero__body::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(-0.5 * var(--rule));
+  width: 10px;
+  height: 10px;
+  background: var(--gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+  clip-path: var(--deco-star);
+  scale: 1.5;
 }
 .about-hero__text {
   margin: 0;
-  max-width: none;
-  font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
-  line-height: 1.65;
+  max-width: 34ch;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-body);
+  line-height: 1.7;
   color: var(--fg);
   text-wrap: pretty;
 }
-.about-hero__text--left { text-align: right; }
-.about-hero__text--right { text-align: left; }
+.about-hero__text--left { justify-self: end; text-align: right; }
+.about-hero__text--right { justify-self: start; text-align: left; }
+/* The spine: a tall double rule stepped at both ends. */
 .about-hero__spine {
-  display: block;
+  position: relative;
+  align-self: stretch;
   width: var(--rule);
+  min-height: 72px;
   border-inline: 2px solid var(--gold);
 }
+.about-hero__spine::before,
+.about-hero__spine::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 6px;
+  border-block: 2px solid var(--gold);
+  transform: translateX(-50%);
+}
+.about-hero__spine::before { top: 0; }
+.about-hero__spine::after { bottom: 0; }
 
-/* ---- motion: stately, from the centre ------------------------------------------------- */
+/* ---- motion: stately, once on load -------------------------------------------------------
+   Armed by JS only when motion is allowed (data-reveal), so nothing hides without it. */
+
+.about-hero__draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .about-hero__frame        { animation: about-hero-fade 1200ms var(--ease) both; }
-  .about-hero__crown        { animation: about-hero-drop 1000ms var(--ease) 200ms both; }
-  .about-hero__line         { animation: about-hero-rise 1100ms var(--ease) both; }
-  .about-hero__line:nth-child(1) { animation-delay: 250ms; }
-  .about-hero__line:nth-child(2) { animation-delay: 400ms; }
-  .about-hero__line:nth-child(3) { animation-delay: 550ms; }
-  .about-hero__diamond      { animation: about-hero-jewel 900ms var(--ease) 700ms both; }
-  .about-hero__rule         { animation: about-hero-draw 1100ms var(--ease) 850ms both; }
-  .about-hero__subtitle     { animation: about-hero-rise 1000ms var(--ease) 1000ms both; }
-  .about-hero__body > *     { animation: about-hero-fade 1200ms var(--ease) 1150ms both; }
-  .about-hero__sunburst     { animation: about-hero-burst 1600ms var(--ease) 300ms both; }
-  .about-hero__orbits       { animation: about-hero-fade 1600ms var(--ease) both; }
-  .about-hero__orbit-spin   { animation: about-hero-spin 240s linear infinite; }
+  .about-hero[data-reveal] .about-hero__img {
+    transition: transform 2400ms var(--ease), opacity 1600ms var(--ease);
+  }
+  .about-hero[data-reveal] .about-hero__draw {
+    transition: stroke-dashoffset 1600ms var(--ease) calc(500ms + var(--i, 0) * 60ms);
+  }
+  .about-hero[data-reveal] .about-hero__survey .about-hero__draw { transition-duration: 2400ms; transition-delay: 300ms; }
+  .about-hero[data-reveal] :is(.about-hero__frame, .about-hero__target, .about-hero__fan-core, .about-hero__eyebrow-text, .about-hero__line, .about-hero__subtitle, .about-hero__text) {
+    transition: opacity 1000ms var(--ease), transform 1000ms var(--ease);
+  }
+  .about-hero[data-reveal] :is(.about-hero__rule, .about-hero__chevron, .about-hero__spine) {
+    transition: transform 900ms var(--ease) 450ms;
+  }
+
+  .about-hero[data-reveal="pending"] .about-hero__img { opacity: 0; transform: scale(1.06); }
+  .about-hero[data-reveal="pending"] .about-hero__draw { stroke-dashoffset: 1; }
+  .about-hero[data-reveal="pending"] :is(.about-hero__frame, .about-hero__target, .about-hero__fan-core, .about-hero__eyebrow-text) { opacity: 0; }
+  .about-hero[data-reveal="pending"] :is(.about-hero__line, .about-hero__subtitle, .about-hero__text) { opacity: 0; transform: translateY(0.6rem); }
+  .about-hero[data-reveal="pending"] :is(.about-hero__rule, .about-hero__chevron) { transform: scaleX(0); }
+  .about-hero[data-reveal="pending"] .about-hero__spine { transform: scaleY(0); }
+
+  .about-hero[data-reveal="done"] .about-hero__target { transition-delay: 1600ms; }
+  .about-hero[data-reveal="done"] .about-hero__fan-core { transition-delay: 300ms; }
+  .about-hero[data-reveal="done"] .about-hero__eyebrow-text { transition-delay: 500ms; }
+  .about-hero[data-reveal="done"] .about-hero__line:nth-child(1) { transition-delay: 600ms; }
+  .about-hero[data-reveal="done"] .about-hero__line:nth-child(2) { transition-delay: 760ms; }
+  .about-hero[data-reveal="done"] .about-hero__chevron { transition-delay: 900ms; }
+  .about-hero[data-reveal="done"] .about-hero__subtitle { transition-delay: 1000ms; }
+  .about-hero[data-reveal="done"] .about-hero__spine { transition-delay: 1150ms; }
+  /* the paragraphs rise together, as a mirrored pair */
+  .about-hero[data-reveal="done"] .about-hero__text { transition-delay: 1250ms; }
 }
 
-@keyframes about-hero-fade  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes about-hero-rise  { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
-@keyframes about-hero-drop  { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
-@keyframes about-hero-draw  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes about-hero-jewel { from { opacity: 0; transform: scale(0.4) rotate(-45deg); } to { opacity: 1; transform: none; } }
-@keyframes about-hero-burst { from { opacity: 0; transform: translateX(-50%) scale(0.86); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
-@keyframes about-hero-spin  { to { transform: rotate(360deg); } }
-.about-hero__sunburst { transform-origin: 50% 100%; }
-
-/* ---- phones (9:16): taller stack, single centred column ------------------------------- */
+/* ---- phones (9:16): the pair stacks, centred, the spine becomes a short rule ------------ */
 
 @media (max-width: 720px) {
   .about-hero {
-    min-height: calc(100svh - 72px);
-    padding-inline: calc(var(--inset) + 18px);
+    padding-inline: calc(var(--inset) + 14px);
+    padding-block: calc(var(--inset) + var(--step) + 14px);
   }
-  .about-hero__title { font-size: clamp(3rem, 16.5vw, 6.5rem); }
-  .about-hero__subtitle { max-width: 30ch; letter-spacing: 0.18em; }
+  .about-hero__title { font-size: clamp(2.5rem, 12.5vw, 4.75rem); }
+  .about-hero__survey { width: 140vw; }
+  .about-hero__eyebrow { letter-spacing: 0.34em; gap: 12px; }
+  .about-hero__eyebrow-text { margin-right: -0.34em; }
   .about-hero__body {
     grid-template-columns: 1fr;
     justify-items: center;
-    gap: 18px;
+    gap: 16px;
   }
-  .about-hero__text,
   .about-hero__text--left,
-  .about-hero__text--right { text-align: center; max-width: 34ch; }
+  .about-hero__text--right { justify-self: center; text-align: center; }
   .about-hero__spine {
+    align-self: center;
     width: 56px;
+    min-height: 0;
     height: var(--rule);
     border-inline: 0;
     border-block: 2px solid var(--gold);
   }
-  .about-hero__orbits { top: 34%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about-hero *, .about-hero__sunburst { animation: none !important; }
+  .about-hero__spine::before,
+  .about-hero__spine::after { display: none; }
 }
