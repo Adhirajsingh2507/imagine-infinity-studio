@@ -1,6 +1,5 @@
 import Nav from "../sections/nav.jsx";
 import Footer from "../sections/footer.jsx";
-import Soundtrack from "../sections/soundtrack.jsx";
 import ContactHero from "../sections/contact-hero.jsx";
 import Enquiry from "../sections/enquiry.jsx";
 
@@ -22,7 +21,6 @@ export default function ContactPage() {
         <Enquiry />
       </main>
       <Footer current="contact" />
-      <Soundtrack />
     </>
   );
 }

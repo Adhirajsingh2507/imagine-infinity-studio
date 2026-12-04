@@ -269,30 +269,8 @@
   outline-offset: -2px;
 }
 
-.opening .opening__muted {
-  display: block;
-  margin: 1.75rem auto 0;
-  min-height: 44px;
-  padding: 0.5em 1em;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  color: var(--muted);
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.5em;
-  transition: color var(--fade) var(--ease), text-decoration-color var(--fade) var(--ease);
-}
-.opening .opening__muted:hover { color: var(--champagne); text-decoration-color: var(--gold); }
 
 .opening .opening__enter:focus-visible { outline: 2px solid var(--champagne); outline-offset: 16px; }
-.opening .opening__muted:focus-visible,
 .opening .opening__skip:focus-visible { outline: 2px solid var(--champagne); outline-offset: 4px; }
 
 /* ---- entrance: stately, from the centre ----------------------------------------------- */

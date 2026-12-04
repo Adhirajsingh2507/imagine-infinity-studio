@@ -7,10 +7,9 @@ import { starPath } from "../lib/ornament.js";
 //
 //   loader   "AN IDEA TAKES SHAPE", 1px gold bar, "Imagine Infinity Studio · Entering orbit · N%".
 //            Progress follows the page's `load` event and the intro video's buffer.
-//   gate     "IMAGINE INFINITY" + Enter / Enter without sound. The click calls
-//            soundtrack.unlock() inside the gesture (browsers only allow audio from one).
+//   gate     "IMAGINE INFINITY" + Enter. No sound on the site (owner, 2026-12-04).
 //   intro    assets/intro.mp4 full-screen, contain, muted, playsinline; Skip intro, Escape,
-//            16.5 s safety timeout → soundtrack.introEnded() and a fade into the site.
+//            16.5 s safety timeout, then a fade into the site.
 //   done     the overlay unmounts; the root stays as an empty, hidden node.
 //
 // Reduced motion → loader and gate, no video, straight in. navigator.webdriver → the whole
@@ -21,15 +20,6 @@ import { starPath } from "../lib/ornament.js";
 // keystones, a gold sunburst fan crowning the centred word, and chevron rules either side of the
 // labels. Gold is line, type and ornament only. Everything decorative is aria-hidden.
 
-// soundtrack is its own task; until src/lib/soundtrack.js exists this resolves to nothing.
-const soundtrackModules = import.meta.glob("../lib/soundtrack.js", { eager: true });
-function audio() {
-  const mod = soundtrackModules["../lib/soundtrack.js"];
-  const api = mod?.default ?? mod;
-  if (api && typeof api.unlock === "function") return api;
-  if (typeof window !== "undefined" && window.__IIAudio) return window.__IIAudio;
-  return null;
-}
 
 const VIDEO_SRC = "/assets/intro.mp4";
 const FADE_MS = 900;
@@ -107,7 +97,6 @@ export default function Opening() {
 
   const videoRef = useRef(null);
   const enterRef = useRef(null);
-  const mutedRef = useRef(null);
   const skipRef = useRef(null);
   const ended = useRef(false);
   const timers = useRef([]);
@@ -197,11 +186,6 @@ export default function Opening() {
   const endIntro = useCallback(() => {
     if (ended.current) return;
     ended.current = true;
-    try {
-      audio()?.introEnded?.();
-    } catch {
-      /* the site must still open if audio fails */
-    }
     finish();
     later(() => {
       const v = videoRef.current;
@@ -214,15 +198,10 @@ export default function Opening() {
   }, [finish, later]);
 
   const enter = useCallback(
-    (withSound) => {
+    () => {
       if (stage !== "gate" || leaving) return;
       const v = videoRef.current;
       const hasIntro = !reduce && !!v && typeof v.canPlayType === "function" && v.canPlayType("video/mp4") !== "";
-      try {
-        audio()?.unlock?.(withSound, hasIntro); // inside the click: satisfies the autoplay rule
-      } catch {
-        /* the site must still open if audio fails */
-      }
       if (!hasIntro) {
         finish();
         return;
@@ -265,17 +244,11 @@ export default function Opening() {
   }, [stage, introReady]);
 
   // Keep Tab inside the gate while it is open (it is a modal step).
+  // One control on the gate: Tab keeps focus on Enter.
   const trapGate = (e) => {
     if (e.key !== "Tab") return;
-    const first = enterRef.current;
-    const last = mutedRef.current;
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last?.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first?.focus();
-    }
+    e.preventDefault();
+    enterRef.current?.focus();
   };
 
   // Skipped (automation) or finished: an empty, hidden root. The video stays referenced but
@@ -370,12 +343,9 @@ export default function Opening() {
           <Fan />
           <h2 className="opening__word">IMAGINE&nbsp;INFINITY</h2>
           <Rule />
-          <p className="opening__sub">An idea takes shape — best experienced with sound.</p>
-          <button ref={enterRef} type="button" className="opening__enter" onClick={() => enter(true)}>
+          <p className="opening__sub">An idea takes shape.</p>
+          <button ref={enterRef} type="button" className="opening__enter" onClick={enter}>
             <span className="opening__enter-text">Enter</span>
-          </button>
-          <button ref={mutedRef} type="button" className="opening__muted" onClick={() => enter(false)}>
-            Enter without sound
           </button>
         </div>
       )}

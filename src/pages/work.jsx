@@ -1,6 +1,5 @@
 import Nav from "../sections/nav.jsx";
 import Footer from "../sections/footer.jsx";
-import Soundtrack from "../sections/soundtrack.jsx";
 import WorkHero from "../sections/work-hero.jsx";
 import Projects from "../sections/projects.jsx";
 
@@ -23,7 +22,6 @@ export default function WorkPage() {
         <Projects />
       </main>
       <Footer current="work" />
-      <Soundtrack />
     </>
   );
 }

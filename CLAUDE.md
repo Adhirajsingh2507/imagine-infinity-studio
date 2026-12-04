@@ -78,25 +78,16 @@ what goes there. Never use stock photos, external URLs or invented client result
 
 ## Shared components (specs)
 
-- **soundtrack** (`src/lib/soundtrack.js` + `src/sections/soundtrack.jsx`, a floating sound
-  toggle): port the audio engine from the previous site — see
-  the audio engine in `content/old-site-intro.txt`. Two
-  tracks: `assets/audio/animation_video.mp3` (plays with the intro video) and
-  `assets/audio/Website.mp3` (ambient bed, looped). Volume knobs INTRO_VOL 0.75, AMB_VOL 0.55,
-  click-free stepped crossfades. API: `unlock(withSound, hasIntro)`, `introEnded()`, `toggle()`.
-  Sound preference in `localStorage` (`ii_sound`); ambient position saved every 500 ms and on
-  `pagehide` (`ii_amb_pos`) so the **next page resumes the bed where it left off**. On pages
-  without the intro, browsers block autoplay: resume the bed (fading in) on the visitor's first
-  `pointerdown`/`keydown` if their preference is sound-on. Pause on `visibilitychange` hidden.
-  Wrap every storage access in try/catch.
+- **No sound on the site (owner, 2026-12-04).** The soundtrack (music toggle and audio engine)
+  was removed; do not add audio or a sound control. The files in `assets/audio/` stay untouched
+  (protected) but unused. The intro video is muted and the Earth film has no audio track.
 - **opening** (`src/sections/opening.jsx`; home page only, **every time the home page loads**): loader → enter gate → intro
   video → site, ported from the previous site (its CSS, markup and logic are excerpted in
   `content/old-site-intro.txt`). Loader: "AN IDEA TAKES SHAPE", a 1px gold
   progress bar, "Imagine Infinity Studio · Entering orbit · N%". Enter gate: "IMAGINE INFINITY",
-  "An idea takes shape — best experienced with sound.", an **Enter** button and **Enter without
-  sound**; the click calls `soundtrack.unlock()` inside the gesture. Then
+  "An idea takes shape.", one **Enter** button (no sound since 2026-12-04). Then
   `assets/intro.mp4` full-screen (`object-fit: contain`, muted, playsinline), a "Skip intro"
-  button, Escape skips, 16.5 s safety timeout, then `introEnded()` and fade into the site.
+  button, Escape skips, 16.5 s safety timeout, then a fade into the site.
   Reduced motion → no video, straight in. **If `navigator.webdriver` is true, skip the whole
   sequence** (automated renderers and Weave's screenshots must see the page itself).
 - **Earth film (coming):** the globe below will be replaced by a pre-rendered Blender film of

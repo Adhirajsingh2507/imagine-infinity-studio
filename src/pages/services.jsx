@@ -1,6 +1,5 @@
 import Nav from "../sections/nav.jsx";
 import Footer from "../sections/footer.jsx";
-import Soundtrack from "../sections/soundtrack.jsx";
 import ServicesHero from "../sections/services-hero.jsx";
 import SvcMarketing from "../sections/svc-marketing.jsx";
 import SvcWebsiteCrm from "../sections/svc-website-crm.jsx";
@@ -30,7 +29,6 @@ export default function ServicesPage() {
         <ServicesCta />
       </main>
       <Footer current="services" />
-      <Soundtrack />
     </>
   );
 }

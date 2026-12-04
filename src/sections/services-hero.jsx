@@ -123,7 +123,9 @@ function PillarBar() {
     if (!list || !current || list.scrollWidth <= list.clientWidth + 1) return;
     const a = list.querySelector('[aria-current="true"]');
     if (!a) return;
-    const left = a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2;
+    // Measured against the row itself: a.offsetLeft is relative to its positioned <li>.
+    const left =
+      list.scrollLeft + (a.getBoundingClientRect().left - list.getBoundingClientRect().left) - (list.clientWidth - a.offsetWidth) / 2;
     list.scrollTo({ left, behavior: stillMode() ? "auto" : "smooth" });
   }, [current]);
 

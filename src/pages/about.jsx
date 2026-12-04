@@ -1,6 +1,5 @@
 import Nav from "../sections/nav.jsx";
 import Footer from "../sections/footer.jsx";
-import Soundtrack from "../sections/soundtrack.jsx";
 import AboutHero from "../sections/about-hero.jsx";
 import Philosophy from "../sections/philosophy.jsx";
 import Founder from "../sections/founder.jsx";
@@ -24,7 +23,6 @@ export default function AboutPage() {
         <Founder />
       </main>
       <Footer current="about" />
-      <Soundtrack />
     </>
   );
 }

@@ -1,7 +1,6 @@
 import Opening from "../sections/opening.jsx";
 import Nav from "../sections/nav.jsx";
 import Footer from "../sections/footer.jsx";
-import Soundtrack from "../sections/soundtrack.jsx";
 import EarthFilm from "../sections/earth-film.jsx";
 import HomeHero from "../sections/home-hero.jsx";
 import Pillars from "../sections/pillars.jsx";
@@ -37,7 +36,6 @@ export default function HomePage() {
         <HomeCta />
       </main>
       <Footer current="home" />
-      <Soundtrack />
     </>
   );
 }
