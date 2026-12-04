@@ -1,15 +1,14 @@
-/* Enquiry — Art Deco × orbita. A full-frame composition mirrored about the vertical axis:
-   double-ruled frame with stepped corners and a keystone, a mirrored star field and a half
-   sunburst rising from the foot; at the centre a stepped, double-ruled panel crowned by a fan,
-   holding the form in mirrored pairs with the call to action centred beneath; then a
-   double-rule divider and the three direct channels in a mirrored row. Gold is line, type and
-   ornament only — never a large fill. Motion: stately (opacity/transform), from the centre;
-   off under prefers-reduced-motion and for automated renderers. */
+/* Enquiry — Art Deco × orbita, visual-first (decisions §1d). A calm composition mirrored about
+   the vertical axis: one stepped, double-ruled frame (the form's panel, crowned by a fan) over a
+   faint mirrored star field; the fields in mirrored pairs with the call to action centred
+   beneath; then a double-rule divider and the three direct channels in a mirrored row. Gold is
+   line, type, ornament and focus only — never a large fill. Fields use --text-body (16 px
+   minimum). Motion: stately (opacity/transform), from the centre; off under
+   prefers-reduced-motion and for automated renderers. */
 
 .enquiry {
-  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
   --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
-  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
+  --step: clamp(18px, 2.2vw, 28px);    /* stepped-corner size */
   --gold: var(--colors-palette-gold);
   --champagne: var(--colors-palette-champagne);
   --ink: var(--colors-palette-ink);
@@ -24,11 +23,11 @@
   display: grid;
   place-items: center;
   min-height: 100svh;
-  padding: calc(var(--inset) + var(--step) + clamp(28px, 6svh, 72px)) calc(var(--inset) + var(--step) + clamp(0px, 2vw, 24px));
+  padding: clamp(72px, 12svh, 160px) clamp(20px, 5vw, 64px) clamp(72px, 10svh, 112px);
   background-color: var(--ink);
   background-image:
     radial-gradient(ellipse 48% 36% at 50% 34%, rgb(14 26 36 / 0.95), transparent 75%),
-    radial-gradient(ellipse 64% 40% at 50% 100%, rgb(11 94 81 / 0.34), transparent 72%);
+    radial-gradient(ellipse 64% 40% at 50% 100%, rgb(11 94 81 / 0.28), transparent 72%);
   scroll-margin-top: 84px;
 }
 
@@ -44,102 +43,19 @@
   border: 0;
 }
 
-/* ---- backdrop: stars, half sunburst ------------------------------------------------------ */
+/* ---- star field (mirrored) ------------------------------------------------------------- */
 
-.enquiry__backdrop {
+.enquiry__stars {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
-
-.enquiry__stars { position: absolute; inset: 0; }
 .enquiry__stars span {
   position: absolute;
   display: block;
   background: var(--champagne);
   transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds, centred */
-}
-
-.enquiry__burst-wrap {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--inset) + var(--rule));
-  width: min(120vw, 1400px);
-  aspect-ratio: 2;
-  transform: translateX(-50%);
-  transform-origin: 50% 100%;
-}
-.enquiry__sunburst {
-  display: block;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--gold);
-  overflow: visible;
-}
-.enquiry__sunburst line,
-.enquiry__sunburst path {
-  vector-effect: non-scaling-stroke;
-  stroke-width: 1;
-  opacity: 0.22;
-}
-.enquiry__sunburst .enquiry__ray--short { opacity: 0.13; }
-.enquiry__sunburst path { opacity: 0.34; }
-.enquiry__sunburst .enquiry__ring-fine { stroke-dasharray: 2 7; opacity: 0.4; }
-
-/* ---- frame: double rule, stepped corners, keystone -------------------------------------- */
-
-.enquiry__frame {
-  position: absolute;
-  inset: var(--inset);
-  border: var(--rule) double var(--gold);
-  pointer-events: none;
-}
-
-.enquiry__corner {
-  position: absolute;
-  width: calc(var(--step) + var(--rule));
-  height: calc(var(--step) + var(--rule));
-  background: var(--ink);
-  border: 0 double var(--gold);
-}
-.enquiry__corner::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background: var(--gold);
-  transform: rotate(45deg);
-  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
-  scale: 1.5;
-}
-.enquiry__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
-.enquiry__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
-.enquiry__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
-.enquiry__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
-.enquiry__corner--tl::after, .enquiry__corner--bl::after { left: 35%; }
-.enquiry__corner--tr::after, .enquiry__corner--br::after { right: 35%; }
-.enquiry__corner--tl::after, .enquiry__corner--tr::after { top: 35%; }
-.enquiry__corner--bl::after, .enquiry__corner--br::after { bottom: 35%; }
-
-.enquiry__keystone {
-  position: absolute;
-  left: 50%;
-  top: calc(-0.5 * var(--rule));
-  width: 14px;
-  height: 14px;
-  background: var(--ink);
-  border: 2px solid var(--gold);
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  /* the logo's four-point star (decisions §1b) */
-  background: var(--gold);
-  border: 0;
-  outline: 0;
-  clip-path: var(--deco-star);
-  scale: 1.4;
 }
 
 /* ---- composition ------------------------------------------------------------------------ */
@@ -155,23 +71,24 @@
   text-align: center;
 }
 
-/* ---- panel: double rule + an outer rule stepped at the corners, fan crown ---------------- */
+/* ---- panel: the section's one frame — a double rule stepped in at each corner ----------- */
 
 .enquiry__panel {
-  --notch: 16px;
+  --notch: calc(var(--step) - var(--rule)); /* clipped away; the corner pieces draw the step */
   position: relative;
+  isolation: isolate;
   width: min(100%, 52rem);
-  padding: clamp(48px, 7svh, 72px) clamp(20px, 5vw, 64px) clamp(32px, 5svh, 56px);
-  background: var(--midnight);
-  border: var(--rule) double var(--gold);
+  padding: clamp(56px, 8svh, 80px) clamp(24px, 5vw, 64px) clamp(36px, 5svh, 56px);
   text-align: center;
 }
-.enquiry__panel::after {
+/* Ground and double rule live on a notched layer, so the crown above stays unclipped. */
+.enquiry__panel::before {
   content: "";
   position: absolute;
-  inset: -11px;
-  border: 1px solid var(--gold);
-  opacity: 0.7;
+  inset: 0;
+  z-index: -1;
+  background: var(--midnight);
+  border: var(--rule) double var(--gold);
   pointer-events: none;
   clip-path: polygon(
     var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch),
@@ -180,29 +97,30 @@
     0 var(--notch), var(--notch) var(--notch)
   );
 }
-.enquiry__panel::before {
-  content: "";
+.enquiry__corner {
   position: absolute;
-  inset: -11px;
+  z-index: -1;
+  box-sizing: border-box;
+  width: var(--step);
+  height: var(--step);
+  border: 0 double var(--gold);
   pointer-events: none;
-  --j: 5px;
-  background:
-    linear-gradient(var(--gold), var(--gold)) left top / var(--j) var(--j) no-repeat,
-    linear-gradient(var(--gold), var(--gold)) right top / var(--j) var(--j) no-repeat,
-    linear-gradient(var(--gold), var(--gold)) left bottom / var(--j) var(--j) no-repeat,
-    linear-gradient(var(--gold), var(--gold)) right bottom / var(--j) var(--j) no-repeat;
 }
+.enquiry__corner--tl { top: 0; left: 0; border-right-width: var(--rule); border-bottom-width: var(--rule); }
+.enquiry__corner--tr { top: 0; right: 0; border-left-width: var(--rule); border-bottom-width: var(--rule); }
+.enquiry__corner--bl { bottom: 0; left: 0; border-right-width: var(--rule); border-top-width: var(--rule); }
+.enquiry__corner--br { bottom: 0; right: 0; border-left-width: var(--rule); border-top-width: var(--rule); }
 
 /* The fan sits astride the panel's top rule, on a stepped plinth of midnight. */
 .enquiry__crown {
   position: absolute;
   left: 50%;
-  top: calc(-1 * var(--rule));
+  top: 0;
   padding: 0 14px;
   /* Midnight only below the shoulders' step, so the plinth masks the panel's rules without
      painting a box onto the ink above. */
   background: linear-gradient(transparent 50%, var(--midnight) 50%);
-  transform: translate(-50%, -62%);
+  transform: translate(-50%, -56%);
 }
 .enquiry__crown::before,
 .enquiry__crown::after {
@@ -234,7 +152,7 @@
   padding: 0.8rem 1rem;
   border-block: var(--rule) double var(--gold);
   color: var(--champagne);
-  font-size: 0.9375rem;
+  font-size: var(--text-body);
   font-weight: 400;
 }
 
@@ -244,8 +162,8 @@
   max-width: none;
   margin: 0 0 1.75rem;
   color: var(--muted);
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
+  font-size: var(--text-card);
+  letter-spacing: 0.04em;
 }
 
 .enquiry__grid {
@@ -267,7 +185,7 @@
   justify-self: center;
   color: var(--champagne);
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: 0.22em;
   margin-right: -0.22em;
@@ -291,7 +209,9 @@
   border: var(--border, 2px) solid var(--control-line);
   border-radius: 0;
   font: inherit;
+  font-size: var(--text-body); /* ≥ 16 px: no zoom-on-focus on phones */
   font-weight: 400;
+  line-height: 1.5;
   transition: border-color 400ms var(--ease);
 }
 .enquiry__field textarea {
@@ -304,11 +224,12 @@
   border-color: var(--gold);
 }
 
-/* Focus: the field's own gold rule plus an offset outline — a double rule. */
+/* Focus: the field's own gold rule plus an offset gold outline — a double rule (gold on ink
+   ≈ 8:1). */
 .enquiry__field input:focus-visible,
 .enquiry__field textarea:focus-visible,
 .enquiry__field select:focus-visible {
-  outline: 2px solid var(--champagne);
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
   border-color: var(--gold);
 }
@@ -329,7 +250,7 @@
   max-width: none;
   margin: 0;
   color: var(--champagne);
-  font-size: 0.875rem;
+  font-size: var(--text-card);
   font-weight: 400;
   text-align: center;
 }
@@ -387,13 +308,13 @@
   font-size: 0.86rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  outline: 2px solid var(--gold);
+  outline: 1px solid var(--gold);
   outline-offset: 4px;
   border-radius: 0;
 }
 .enquiry__submit:focus-visible {
-  outline: 3px solid var(--champagne);
-  outline-offset: 6px;
+  outline: 3px solid var(--gold);
+  outline-offset: 5px;
 }
 
 /* ---- ready state ----------------------------------------------------------------------- */
@@ -406,7 +327,7 @@
 }
 .enquiry__ready:focus { outline: none; }
 .enquiry__ready:focus-visible {
-  outline: 2px solid var(--champagne);
+  outline: 2px solid var(--gold);
   outline-offset: 12px;
 }
 
@@ -448,6 +369,7 @@
 .enquiry__ready-body {
   max-width: 36rem;
   margin: 0;
+  font-size: var(--text-body);
   color: var(--fg);
 }
 
@@ -484,7 +406,7 @@
 }
 .enquiry__send:focus-visible,
 .enquiry__edit:focus-visible {
-  outline: 3px solid var(--champagne);
+  outline: 3px solid var(--gold);
   outline-offset: 4px;
 }
 
@@ -545,7 +467,8 @@
   width: 100%;
 }
 
-/* Owner: headlines in Anton, uppercase and tight. Solid champagne on ink (≈ 13:1). */
+/* Owner: headlines in Anton, uppercase and tight. Cream on ink with the key word in solid gold
+   (≈ 8:1; no gradient text). */
 .enquiry__direct-title {
   margin: 0;
   font-family: var(--font-display);
@@ -554,9 +477,10 @@
   line-height: 0.95;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--champagne);
+  color: var(--fg);
   text-wrap: balance;
 }
+.enquiry__key { color: var(--gold); }
 
 .enquiry__channels {
   display: grid;
@@ -576,6 +500,7 @@
   max-width: none;
   padding: 0.5rem clamp(10px, 2vw, 28px);
   color: var(--fg);
+  font-size: var(--text-body);
   font-weight: 400;
   overflow-wrap: anywhere;
 }
@@ -595,7 +520,7 @@
   text-decoration-color: var(--gold);
 }
 .enquiry__channel a:focus-visible {
-  outline: 2px solid var(--champagne);
+  outline: 2px solid var(--gold);
   outline-offset: 4px;
 }
 
@@ -607,8 +532,7 @@
 /* ---- motion: stately reveal from the centre (only once JS arms it) ---------------------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  .enquiry[data-reveal] .enquiry__frame,
-  .enquiry[data-reveal] .enquiry__burst-wrap,
+  .enquiry[data-reveal] .enquiry__stars,
   .enquiry[data-reveal] .enquiry__crown,
   .enquiry[data-reveal] .enquiry__panel,
   .enquiry[data-reveal] .enquiry__rule,
@@ -620,8 +544,7 @@
       transform 1100ms var(--ease) var(--d, 0ms);
   }
 
-  .enquiry[data-reveal="pending"] .enquiry__frame { opacity: 0; }
-  .enquiry[data-reveal="pending"] .enquiry__burst-wrap { opacity: 0; transform: translateX(-50%) scale(0.85); }
+  .enquiry[data-reveal="pending"] .enquiry__stars { opacity: 0; }
   .enquiry[data-reveal="pending"] .enquiry__panel { opacity: 0; transform: translateY(24px); }
   .enquiry[data-reveal="pending"] .enquiry__crown { opacity: 0; transform: translate(-50%, -30%); }
   .enquiry[data-reveal="pending"] .enquiry__rule { transform: scaleX(0); }
@@ -629,8 +552,7 @@
   .enquiry[data-reveal="pending"] .enquiry__direct-title,
   .enquiry[data-reveal="pending"] .enquiry__channel { opacity: 0; transform: translateY(16px); }
 
-  .enquiry__frame       { --d: 0ms; }
-  .enquiry__burst-wrap  { --d: 100ms; }
+  .enquiry__stars       { --d: 0ms; }
   .enquiry__panel       { --d: 150ms; }
   .enquiry__crown       { --d: 450ms; }
   .enquiry__diamond     { --d: 600ms; }
@@ -655,15 +577,10 @@
 
 @media (max-width: 720px) {
   .enquiry {
-    padding-inline: calc(var(--inset) + var(--rule) + 22px);
+    padding-inline: 16px;
     scroll-margin-top: 72px;
   }
-  .enquiry__panel {
-    --notch: 12px;
-    padding-inline: 18px;
-  }
-  .enquiry__panel::before,
-  .enquiry__panel::after { inset: -9px; }
+  .enquiry__panel { padding-inline: 18px; }
   .enquiry__grid { grid-template-columns: minmax(0, 1fr); }
   .enquiry__submit {
     width: 100%;
@@ -681,7 +598,6 @@
     border-inline: 0;
     border-block: var(--rule) double color-mix(in srgb, var(--gold) 55%, transparent);
   }
-  .enquiry__burst-wrap { width: 170vw; }
 }
 
 @media (max-width: 380px) {

@@ -1,12 +1,15 @@
 import { useEffect, useId, useRef, useState } from "react";
 import "./enquiry.css";
 
-// Contact · Enquiry — "Contact creates action". Art Deco, mirrored about the vertical axis:
-// a full-frame double-ruled frame with stepped corners, a mirrored star field and a half
-// sunburst rising from the foot of the section. At the centre, the form sits in a stepped,
-// double-ruled panel crowned by a fan; its fields come in mirrored pairs and the call to action
-// is centred beneath them. Below a double-rule divider, "Prefer a direct conversation?" with the
-// three direct channels in a mirrored row of thin gold line icons.
+// Contact · Enquiry — "Contact creates action". Visual-first redesign (content/decisions.md §1d,
+// batch 3): a calmer composition, mirrored about the vertical axis. One stepped, double-ruled
+// frame — the form's panel, crowned by a fan — over a faint mirrored star field; its fields come
+// in mirrored pairs and the call to action is centred beneath them. Below a double-rule divider,
+// "Prefer a direct conversation?" with the three direct channels in a mirrored row of thin gold
+// line icons. Fields use --text-body (16 px minimum, no zoom on phones); focus is gold.
+//
+// Pre-fill: contact-hero's invitations dispatch `enquiry:prefill` with one of NEEDS; the form
+// sets "What do you need help with?" to it and focuses the next empty field. No new fields.
 //
 // No backend (owner's decision): submitting validates the fields, then offers two hand-offs —
 // WhatsApp and email — each with the enquiry pre-filled and URL-encoded. Copy is from
@@ -80,6 +83,10 @@ export default function Enquiry() {
   const refs = useRef({});
   const readyRef = useRef(null);
   const sectionRef = useRef(null);
+  const submitRef = useRef(null);
+  const valuesRef = useRef(values);
+  const pendingFocus = useRef(null);
+  valuesRef.current = values;
 
   const id = (f) => `${uid}-${f}`;
 
@@ -103,6 +110,34 @@ export default function Enquiry() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  // contact-hero's invitations: choose that existing option, then focus the next empty field
+  // (after "need", wrapping to the top; the submit button if every field is filled). The hero
+  // is already scrolling smoothly to #enquiry, so focus does not scroll.
+  useEffect(() => {
+    function onPrefill(event) {
+      const option = typeof event.detail === "string" ? event.detail : "";
+      if (!NEEDS.includes(option)) return;
+      const next = { ...valuesRef.current, need: option };
+      setValues(next);
+      setErrors((prev) => (prev.need ? { ...prev, need: undefined } : prev));
+      setReady(null); // back to the form if the hand-off was showing
+      setStatus("");
+      const at = FIELDS.indexOf("need");
+      const order = [...FIELDS.slice(at + 1), ...FIELDS.slice(0, at)];
+      pendingFocus.current = order.find((f) => !next[f].trim()) ?? "submit";
+    }
+    window.addEventListener("enquiry:prefill", onPrefill);
+    return () => window.removeEventListener("enquiry:prefill", onPrefill);
+  }, []);
+
+  useEffect(() => {
+    const target = pendingFocus.current;
+    if (!target) return;
+    pendingFocus.current = null;
+    const el = target === "submit" ? submitRef.current : refs.current[target];
+    el?.focus({ preventScroll: true });
+  });
 
   function update(field, value) {
     const next = { ...values, [field]: value };
@@ -170,31 +205,22 @@ export default function Enquiry() {
       className="enquiry"
       aria-labelledby={id("title")}
     >
-      <div className="enquiry__backdrop" aria-hidden="true">
-        <div className="enquiry__stars">
-          {STARS.map((p, i) => (
-            <span
-              key={i}
-              style={{ left: `${p.x.toFixed(2)}%`, top: `${p.y.toFixed(2)}%`, width: p.s, height: p.s, opacity: p.o.toFixed(2) }}
-            />
-          ))}
-        </div>
-        <div className="enquiry__burst-wrap">
-          <HalfSunburst />
-        </div>
-      </div>
-
-      {/* Full-frame double rule, stepped at each corner, keystone on the top edge. */}
-      <div className="enquiry__frame" aria-hidden="true">
-        <span className="enquiry__corner enquiry__corner--tl" />
-        <span className="enquiry__corner enquiry__corner--tr" />
-        <span className="enquiry__corner enquiry__corner--bl" />
-        <span className="enquiry__corner enquiry__corner--br" />
-        <span className="enquiry__keystone" />
+      <div className="enquiry__stars" aria-hidden="true">
+        {STARS.map((p, i) => (
+          <span
+            key={i}
+            style={{ left: `${p.x.toFixed(2)}%`, top: `${p.y.toFixed(2)}%`, width: p.s, height: p.s, opacity: p.o.toFixed(2) }}
+          />
+        ))}
       </div>
 
       <div className="enquiry__inner">
+        {/* The section's one frame: a double rule stepped in at each corner, crowned by a fan. */}
         <div className="enquiry__panel">
+          <span className="enquiry__corner enquiry__corner--tl" aria-hidden="true" />
+          <span className="enquiry__corner enquiry__corner--tr" aria-hidden="true" />
+          <span className="enquiry__corner enquiry__corner--bl" aria-hidden="true" />
+          <span className="enquiry__corner enquiry__corner--br" aria-hidden="true" />
           <div className="enquiry__crown" aria-hidden="true">
             <Fan />
           </div>
@@ -295,7 +321,7 @@ export default function Enquiry() {
               </div>
 
               <div className="enquiry__submit-row">
-                <button type="submit" className="button enquiry__submit">
+                <button type="submit" className="button enquiry__submit" ref={submitRef}>
                   Start the Conversation <span aria-hidden="true">↗</span>
                 </button>
               </div>
@@ -311,7 +337,7 @@ export default function Enquiry() {
 
         <div className="enquiry__direct">
           <h2 id={id("direct")} className="enquiry__direct-title">
-            Prefer a direct conversation?
+            Prefer a <span className="enquiry__key">direct</span> conversation?
           </h2>
           <ul className="enquiry__channels">
             <li className="enquiry__channel">
@@ -368,33 +394,6 @@ function Fan() {
       <path d="M 6 60 A 54 54 0 0 1 114 60" />
       <path d="M 12 60 A 48 48 0 0 1 108 60" />
       <path d="M 46 60 A 14 14 0 0 1 74 60 Z" className="enquiry__fan-core" />
-    </svg>
-  );
-}
-
-// Half sunburst rising from the foot of the section: 13 rays over 180°, alternating long and
-// short, symmetric about the vertical axis, with two arcs at the hub.
-function HalfSunburst() {
-  const rays = Array.from({ length: 13 }, (_, i) => 180 + i * 15);
-  return (
-    <svg className="enquiry__sunburst" viewBox="-500 -500 1000 500" preserveAspectRatio="xMidYMax meet" focusable="false">
-      {rays.map((deg, i) => {
-        const a = (deg * Math.PI) / 180;
-        const r0 = 130;
-        const r1 = i % 2 ? 330 : 490;
-        return (
-          <line
-            key={deg}
-            x1={(r0 * Math.cos(a)).toFixed(2)}
-            y1={(r0 * Math.sin(a)).toFixed(2)}
-            x2={(r1 * Math.cos(a)).toFixed(2)}
-            y2={(r1 * Math.sin(a)).toFixed(2)}
-            className={i % 2 ? "enquiry__ray--short" : undefined}
-          />
-        );
-      })}
-      <path d="M -110 0 A 110 110 0 0 1 110 0" />
-      <path d="M -120 0 A 120 120 0 0 1 120 0" className="enquiry__ring-fine" />
     </svg>
   );
 }
