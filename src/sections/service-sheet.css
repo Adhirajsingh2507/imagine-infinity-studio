@@ -1,0 +1,71 @@
+.sheet {
+  --bar-h: 52px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: calc(100% - 2 * var(--gutter));
+  margin-inline: auto;
+  border-top: 1px solid var(--hair);
+  background: rgb(5 5 5 / 0.72);
+}
+.sheet__visual { border-right: 1px solid var(--hair); background: radial-gradient(closest-side, rgb(5 5 5 / 0.85), transparent); }
+.sheet__sticky {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--bar-h));
+  height: calc(100svh - var(--nav-h) - var(--bar-h));
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 3vw, 48px);
+}
+.sheet__model { --model-ratio: 1; width: min(100%, calc(100svh - var(--nav-h) - var(--bar-h) - 64px)); }
+
+.sheet__body {
+  display: grid;
+  align-content: start;
+  gap: clamp(40px, 7svh, 88px);
+  padding: clamp(96px, 16svh, 180px) 0 clamp(64px, 10svh, 120px) clamp(24px, 5vw, 88px);
+}
+.sheet__head { display: grid; gap: 22px; }
+.sheet__title { max-width: 13ch; }
+
+/* The pillar scene as the sheet's schematic (Fig. B). */
+.sheet__scene { max-width: 560px; margin: 0; }
+.sheet__scene .ps__caption { font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
+.sheet__subtitle { padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+.sheet__groups { list-style: none; margin: 0; padding: 0; }
+.sheet__group {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 28px;
+  border-bottom: 1px solid var(--hair);
+}
+.sheet__index { margin: 4px 0 0; font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.12em; color: var(--gold); }
+.sheet__group-title { margin: 0 0 14px; font-family: var(--font-display); font-weight: 400; font-size: clamp(21px, 1.7vw, 27px); letter-spacing: -0.02em; line-height: 1.15; color: var(--cream); }
+.sheet__dash { color: var(--muted); }
+.sheet__group-body { margin: 0; color: var(--muted); font-size: var(--text-body); max-width: 52ch; }
+.sheet__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.sheet__items li {
+  display: flex;
+  gap: 14px;
+  padding-block: 9px;
+  color: var(--muted);
+  font-size: var(--text-body);
+  border-top: 1px dashed rgb(201 162 39 / 0.12);
+}
+.sheet__items li:first-child { border-top: 0; padding-top: 0; }
+.sheet__items li::before { content: "+"; color: var(--gold); font-family: var(--font-mono); }
+
+.sheet__close { display: grid; gap: 22px; }
+.sheet__statement { margin: 0; font-size: clamp(22px, 2vw, 32px); line-height: 1.25; letter-spacing: -0.02em; color: var(--cream); max-width: 26ch; }
+.sheet__note { margin: 0; font-size: var(--text-card); font-style: italic; color: var(--muted); max-width: 56ch; }
+.sheet__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+
+@media (max-width: 960px) {
+  .sheet { grid-template-columns: 1fr; width: 100%; }
+  .sheet__visual { border-right: 0; }
+  .sheet__sticky { position: relative; top: auto; height: auto; padding: calc(var(--bar-h) + 24px) var(--gutter) 0; }
+  .sheet__model { width: min(100%, 520px); }
+  .sheet__body { padding: 40px var(--gutter) 72px; }
+}

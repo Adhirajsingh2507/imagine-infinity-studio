@@ -1,12 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import "./enquiry.css";
 
-// Contact · Enquiry — "Contact creates action". Visual-first redesign (content/decisions.md §1d,
-// batch 3): a calmer composition, mirrored about the vertical axis. One stepped, double-ruled
-// frame — the form's panel, crowned by a fan — over a faint mirrored star field; its fields come
-// in mirrored pairs and the call to action is centred beneath them. Below a double-rule divider,
-// "Prefer a direct conversation?" with the three direct channels in a mirrored row of thin gold
-// line icons. Fields use --text-body (16 px minimum, no zoom on phones); focus is gold.
+// Contact · Enquiry (decisions §7): the form on the left as a clean spec sheet of underlined
+// fields, the direct channels on the right. Fields use --text-body (16 px minimum, no zoom on
+// phones); focus is gold.
 //
 // Pre-fill: contact-hero's invitations dispatch `enquiry:prefill` with one of NEEDS; the form
 // sets "What do you need help with?" to it and focuses the next empty field. No new fields.
@@ -61,17 +58,6 @@ function isAutomated() {
 }
 
 // Deterministic star field: generated for the left half only, then mirrored.
-const STARS = (() => {
-  let seed = 41;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const left = Array.from({ length: 20 }, () => ({
-    x: 3 + rand() * 40,
-    y: 3 + rand() * 92,
-    s: rand() < 0.2 ? 3 : rand() < 0.55 ? 2 : 1,
-    o: 0.2 + rand() * 0.38,
-  }));
-  return left.flatMap((p) => [p, { ...p, x: 100 - p.x }]);
-})();
 
 export default function Enquiry() {
   const uid = useId();
@@ -205,26 +191,8 @@ export default function Enquiry() {
       className="enquiry"
       aria-labelledby={id("title")}
     >
-      <div className="enquiry__stars" aria-hidden="true">
-        {STARS.map((p, i) => (
-          <span
-            key={i}
-            style={{ left: `${p.x.toFixed(2)}%`, top: `${p.y.toFixed(2)}%`, width: p.s, height: p.s, opacity: p.o.toFixed(2) }}
-          />
-        ))}
-      </div>
-
-      <div className="enquiry__inner">
-        {/* The section's one frame: a double rule stepped in at each corner, crowned by a fan. */}
+      <div className="enquiry__inner wrap">
         <div className="enquiry__panel">
-          <span className="enquiry__corner enquiry__corner--tl" aria-hidden="true" />
-          <span className="enquiry__corner enquiry__corner--tr" aria-hidden="true" />
-          <span className="enquiry__corner enquiry__corner--bl" aria-hidden="true" />
-          <span className="enquiry__corner enquiry__corner--br" aria-hidden="true" />
-          <div className="enquiry__crown" aria-hidden="true">
-            <Fan />
-          </div>
-
           <h2 id={id("title")} className="enquiry__sr">
             Enquiry form
           </h2>
@@ -234,11 +202,7 @@ export default function Enquiry() {
 
           {ready ? (
             <div className="enquiry__ready" ref={readyRef} tabIndex={-1} aria-labelledby={id("ready")}>
-              <p className="enquiry__eyebrow">
-                <span className="enquiry__flank enquiry__flank--left" aria-hidden="true" />
-                <span className="enquiry__eyebrow-text">Ready to send</span>
-                <span className="enquiry__flank enquiry__flank--right" aria-hidden="true" />
-              </p>
+              <p className="label">Ready to send</p>
               <h3 id={id("ready")} className="enquiry__ready-title">
                 Thank you, {values.name.trim().split(/\s+/)[0]}.
               </h3>
@@ -247,11 +211,11 @@ export default function Enquiry() {
                 you can review it before it goes.
               </p>
               <div className="enquiry__actions">
-                <a className="enquiry__send" href={ready.whatsapp} target="_blank" rel="noopener noreferrer">
+                <a className="btn enquiry__send" href={ready.whatsapp} target="_blank" rel="noopener noreferrer">
                   Send on WhatsApp <span aria-hidden="true">↗</span>
                   <span className="enquiry__sr"> (opens in a new tab)</span>
                 </a>
-                <a className="enquiry__send" href={ready.email}>
+                <a className="btn btn--quiet enquiry__send" href={ready.email}>
                   Send by email <span aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -321,7 +285,7 @@ export default function Enquiry() {
               </div>
 
               <div className="enquiry__submit-row">
-                <button type="submit" className="button enquiry__submit" ref={submitRef}>
+                <button type="submit" className="btn enquiry__submit" ref={submitRef}>
                   Start the Conversation <span aria-hidden="true">↗</span>
                 </button>
               </div>
@@ -329,11 +293,6 @@ export default function Enquiry() {
           )}
         </div>
 
-        <div className="enquiry__divider" aria-hidden="true">
-          <span className="enquiry__rule enquiry__rule--left" />
-          <span className="enquiry__diamond" />
-          <span className="enquiry__rule enquiry__rule--right" />
-        </div>
 
         <div className="enquiry__direct">
           <h2 id={id("direct")} className="enquiry__direct-title">
@@ -371,30 +330,6 @@ function Req() {
     <span className="enquiry__req" aria-hidden="true">
       *
     </span>
-  );
-}
-
-// Fan crowning the panel: a half-disc of ribs under two arcs and a solid keystone.
-function Fan() {
-  const ribs = [20, 40, 60, 80, 100, 120, 140, 160];
-  return (
-    <svg className="enquiry__fan" viewBox="0 0 120 64" focusable="false">
-      {ribs.map((deg) => {
-        const a = (deg * Math.PI) / 180;
-        return (
-          <line
-            key={deg}
-            x1={(60 + 14 * Math.cos(a)).toFixed(2)}
-            y1={(60 - 14 * Math.sin(a)).toFixed(2)}
-            x2={(60 + 46 * Math.cos(a)).toFixed(2)}
-            y2={(60 - 46 * Math.sin(a)).toFixed(2)}
-          />
-        );
-      })}
-      <path d="M 6 60 A 54 54 0 0 1 114 60" />
-      <path d="M 12 60 A 48 48 0 0 1 108 60" />
-      <path d="M 46 60 A 14 14 0 0 1 74 60 Z" className="enquiry__fan-core" />
-    </svg>
   );
 }
 

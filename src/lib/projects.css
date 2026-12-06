@@ -1,0 +1,41 @@
+/* Project plate: a framed placeholder with a giant monogram, a line motif and the image's ratio. */
+.project-plate {
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  transition: border-color 600ms var(--ease);
+}
+.project-plate__mono {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(64px, 9vw, 150px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--cream);
+  opacity: 0.92;
+  transition: transform 1200ms var(--ease), color 600ms var(--ease);
+}
+.project-plate__motif {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+}
+.project-plate__cap {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

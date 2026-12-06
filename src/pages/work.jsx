@@ -1,18 +1,14 @@
+import Space from "../sections/space.jsx";
 import Nav from "../sections/nav.jsx";
 import Footer from "../sections/footer.jsx";
 import WorkHero from "../sections/work-hero.jsx";
 import Projects from "../sections/projects.jsx";
 
-// Work page — sections in brief order: work-hero, projects.
-//
-// Art Deco: each section brings its own mirrored composition — work-hero's stepped portal,
-// sunburst and setback towers; projects' double-ruled stepped frame, fan crown, chevron rule and
-// symmetrical panel wall — over the ink ground from styles/theme.css + styles/brand.css; the
-// page adds no decoration of its own.
-// The only <h1> lives in work-hero; projects uses <h2> and below.
+// Work — hero and the project catalogue, over the wireframe space. The only <h1> is in work-hero.
 export default function WorkPage() {
   return (
     <>
+      <Space />
       <a className="skip-link" href="#main">
         Skip to content
       </a>

@@ -1,0 +1,22 @@
+.cta-block {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding-block: clamp(96px, 14svh, 160px);
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+}
+.cta-block__canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; }
+.cta-block::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(48% 30% at 50% 50%, rgb(5 5 5 / 0.82), transparent);
+  pointer-events: none;
+}
+.cta-block__inner { display: grid; justify-items: center; gap: clamp(20px, 3svh, 32px); }
+.cta-block__title { max-width: 14ch; text-wrap: balance; }
+.cta-block .lead { text-align: center; }

@@ -1,6 +1,6 @@
 # Weave brief — Imagine Infinity Studio. Copy and specs: CLAUDE.md + content/site-copy.md.
 # Run from this repo:  weave run --brief weave.brief --assets ./design --name infinity
-style: art-deco
+style: art-deco  # generated tokens only; the look is styles/brand.css (decisions §7)
 packs: a11y web-security performance seo
 page: home / opening home-hero pillars selected-work difference home-cta
 page: services /services services-hero svc-marketing svc-website-crm svc-optimisation svc-ai services-cta

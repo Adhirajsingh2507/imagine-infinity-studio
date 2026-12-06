@@ -381,3 +381,64 @@
   .opening__meta { flex-direction: column; gap: 0.35rem; }
   .opening__dot { display: none; }
 }
+
+/* ---- cinematic restyle (decisions §7, 2026-12-07) ----------------------------------------
+   Same markup, states and timing; the Art Deco ornament is retired: no frame, fan or rule; a
+   black ground with four target brackets, light display type, mono meta, a hairline bar and a
+   thin gold Enter button. */
+.opening { background: var(--ink); }
+.opening__frame, .opening__fan, .opening__rule, .opening__stars { display: none; }
+.opening__ground {
+  inset: clamp(14px, 2.2vw, 32px);
+  --b: 22px;
+  --c: var(--gold);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px var(--b),
+    linear-gradient(var(--c), var(--c)) top right / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px var(--b),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--b),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--b);
+  background-repeat: no-repeat;
+  opacity: 0.6;
+}
+.opening .opening__word {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.2rem, 1rem + 5vw, 5rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-transform: none;
+}
+.opening__gate .opening__word { text-transform: uppercase; letter-spacing: 0.02em; }
+.opening__bar { height: 1px; border: 0; background: var(--hair); }
+.opening__bar span { inset: 0; background: var(--gold-hi); transform-origin: left; }
+.opening__meta, .opening__sub { font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.opening__sub { color: var(--gold-hi); }
+.opening .opening__enter {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 2.4em;
+  background: transparent;
+  color: var(--gold-hi);
+  border: 1px solid var(--gold);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+}
+.opening .opening__enter::before, .opening .opening__enter::after { display: none; }
+.opening .opening__enter:hover { background: var(--gold); color: var(--ink); }
+.opening .opening__skip {
+  background: rgb(5 5 5 / 0.6);
+  border: 1px solid var(--hair-strong);
+  color: var(--gold-hi);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: var(--text-label);
+  letter-spacing: 0.16em;
+}

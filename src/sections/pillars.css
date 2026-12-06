@@ -1,405 +1,59 @@
-/* Four pillars — visual-first redesign (content/decisions.md §1d).
-   One double-ruled frame with stepped corners and star keystones (the only frame in the
-   section); a half sunburst crowning the heading (the only sunburst); a cream headline with its
-   key word in gold, closed by a chevron double rule. The visual is the colonnade: four
-   identical plates — a stepped top rule, a single fine rule down the sides and base, and the
-   pillar's animated scene from src/lib/pillar-scenes.js. The inner pair stands higher than the
-   outer pair, so the row mirrors about the vertical axis.
-   Gold is line, type and ornament only; no gold fills, no gradient text, no rounded corners,
-   no shadows. Contrast on ink/midnight: gold ≈ 7:1, champagne ≈ 12:1, cream ≈ 15:1.
-   Motion: stately, once — ornament draws in from the centre, the inner pair rises, then the
-   outer pair. Phones: a horizontal swipe row with visible previous/next controls. */
-
 .pillars {
-  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
-  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
-  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
-  --gold: var(--colors-palette-gold);
-  --champagne: var(--colors-palette-champagne);
-  --ink: var(--colors-palette-ink);
-  --ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
-  --raise: clamp(16px, 3.2svh, 40px);  /* how much higher the inner pair stands */
-
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); /* never let the swipe row widen the section */
-  min-height: 100svh;                  /* fill the 16:9 / 9:16 frame */
-  padding:
-    calc(var(--inset) + var(--step) + clamp(8px, 2.4svh, 32px))
-    calc(var(--inset) + var(--step) + clamp(0px, 1vw, 16px));
-  background-color: var(--ink);
-  background-image: radial-gradient(ellipse 60% 46% at 50% 64%, rgb(14 26 36 / 0.95), transparent 80%);
-  text-align: center;
-  scroll-margin-top: 84px;
-}
-
-.pillars__sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* ---- the one frame: double rule, stepped corners, star keystones ------------------------- */
-
-.pillars__frame {
-  position: absolute;
-  inset: var(--inset);
-  z-index: -1;
-  border: var(--rule) double var(--gold);
-  pointer-events: none;
-}
-
-.pillars__step {
-  position: absolute;
-  width: calc(var(--step) + var(--rule));
-  height: calc(var(--step) + var(--rule));
-  background: var(--ink);
-  border: 0 double var(--gold);
-}
-.pillars__step::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background: var(--gold);
-  transform: rotate(45deg);
-  clip-path: var(--deco-star);
-  scale: 1.5;
-}
-.pillars__step--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
-.pillars__step--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
-.pillars__step--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
-.pillars__step--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
-.pillars__step--tl::after, .pillars__step--bl::after { left: 35%; }
-.pillars__step--tr::after, .pillars__step--br::after { right: 35%; }
-.pillars__step--tl::after, .pillars__step--tr::after { top: 35%; }
-.pillars__step--bl::after, .pillars__step--br::after { bottom: 35%; }
-
-.pillars__keystone {
-  position: absolute;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  background: var(--gold);
-  transform: translate(-50%, -50%) rotate(45deg);
-  clip-path: var(--deco-star);
-  scale: 1.4;
-}
-.pillars__keystone--top { top: calc(-0.5 * var(--rule)); }
-.pillars__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
-
-/* ---- shared SVG line work ------------------------------------------------------------------ */
-
-.pillars :is(.pillars__sunburst, .pillars__rule, .pillars__top) {
-  display: block;
-  overflow: visible;
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-.pillars .pillars__ray { stroke: var(--champagne); stroke-width: 1; }
-.pillars .pillars__jewel { fill: var(--gold); stroke: none; }
-
-/* ---- layout: heading / colonnade (fills the rest) --------------------------------------- */
-
-.pillars__inner {
+  min-height: 100svh;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(16px, 3.6svh, 52px);
-  width: 100%;
-  min-width: 0;
-}
-
-.pillars__head {
-  display: grid;
-  justify-items: center;
-  gap: clamp(8px, 1.6svh, 18px);
-}
-
-.pillars__sunburst { width: clamp(88px, min(11vw, 16svh), 150px); height: auto; }
-
-.pillars__eyebrow {
-  margin: 0;
-  max-width: none;
-  color: var(--gold);                  /* 7:1 on ink */
-  font-family: var(--font-body);
-  font-size: var(--text-label);
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.32em;
-  margin-right: -0.32em;               /* optical centring of tracked caps */
-  text-transform: uppercase;
-}
-
-.pillars__title {
-  margin: 0;
-  max-width: 22ch;
-  color: var(--fg);                    /* cream headline … */
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.4rem, min(4.4vw, 7.6svh), 5.25rem);
-  line-height: 0.95;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.pillars__key { color: var(--gold); }  /* … with its key word in solid gold (no gradient) */
-
-.pillars__rule { width: clamp(180px, 22vw, 280px); height: auto; }
-
-/* ---- the colonnade --------------------------------------------------------------------------- */
-
-.pillars__stage {
-  display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
   justify-content: center;
-  width: min(100%, 1360px);
-  min-width: 0;
+  gap: clamp(36px, 6svh, 72px);
+  padding-block: clamp(96px, 14svh, 160px);
 }
+.pillars__head { display: grid; gap: 20px; }
+.pillars__head .title { max-width: 16ch; }
 
-.pillars__list {
+.pillars__row {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  width: calc(100% - 2 * var(--gutter));
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: stretch;
-  gap: clamp(14px, 2vw, 32px);
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  border-block: 1px solid var(--hair);
 }
-
-.pillars__item { display: flex; max-width: none; }
-/* Mirrored: the inner pair stands highest, the outer pair matches each other exactly. */
-.pillars__item--outer { padding-top: var(--raise); }
-.pillars__item--inner { padding-bottom: var(--raise); }
-
-/* A plate, not a framed box (decisions §1d): theme.css's article border and surface are
-   replaced by a stepped top and one fine rule down the sides and base. */
-.pillars__plate {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  padding: 0 clamp(14px, 1.4vw, 24px) clamp(14px, 2svh, 22px);
-  background: rgb(14 26 36 / 0.72);   /* midnight ground — not a gold fill */
-  border: 1px solid rgb(201 162 39 / 0.45);
-  border-top: 0;
-  cursor: pointer;
-  transition: transform 400ms var(--ease);
+.pillars__item + .pillars__item { border-left: 1px solid var(--hair); }
+.pillars__card {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  transition: background 700ms var(--ease);
 }
-
-.pillars__top {
-  width: calc(100% + 2 * clamp(14px, 1.4vw, 24px) + 2px);
-  height: 20px;
-  margin-inline: calc(-1 * clamp(14px, 1.4vw, 24px) - 1px);
+.pillars__card:hover { background: rgb(201 162 39 / 0.035); }
+.pillars__model { --model-ratio: 1; background: none; }
+.pillars__model::before { display: none; }
+.pillars__text {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 8px clamp(18px, 2vw, 32px) 32px;
 }
+.pillars__name { font-size: clamp(28px, 2.6vw, 44px); line-height: 1; }
+.pillars__copy { margin: 0; font-size: var(--text-card); color: var(--muted); max-width: 32ch; }
+.pillars__copy strong { color: var(--cream); font-weight: 600; }
+.pillars__link { justify-self: start; margin-top: 8px; }
 
-.pillars__index {
-  margin-top: 6px;
-  color: var(--gold);                  /* 7:1 on midnight */
-  font-family: var(--font-body);
-  font-size: var(--text-label);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.4em;
-  margin-right: -0.4em;
-}
-
-.pillars__name {
-  margin: 6px 0 clamp(8px, 1.4svh, 14px);
-  max-width: none;
-  color: var(--champagne);
-  font-family: var(--font-display);
-  font-size: clamp(1.375rem, 0.9rem + 0.9vw, 1.875rem);
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: 0.12em;
-  margin-right: -0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.pillars .pillars__scene {
-  width: min(100%, 36svh * 1.6);       /* short laptop screens: the scene gives way first */
-  margin-bottom: clamp(12px, 2.4svh, 22px);
-}
-
-.pillars__copy {
-  margin: 0 0 clamp(8px, 1.6svh, 16px);
-  max-width: 30ch;
-  color: var(--fg);                    /* cream, 15:1 */
-  font-size: var(--text-card);
-  font-weight: 400;
-  line-height: 1.55;
-}
-.pillars__tagline {
-  display: block;
-  margin-bottom: 2px;
-  color: var(--champagne);
-  font-weight: 600;
-}
-
-.pillars__link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6em;
-  min-height: 44px;
-  margin-top: auto;
-  color: var(--gold);                  /* 7:1 on midnight */
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  margin-right: -0.2em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-.pillars__arrow { flex: none; transition: transform 400ms var(--ease); }
-
-/* The whole plate is one link target; focus shows on the plate. */
-.pillars__link::after { content: ""; position: absolute; inset: 0; z-index: 2; }
-.pillars__link:focus-visible { outline: none; }
-.pillars__plate:has(.pillars__link:focus-visible) {
-  outline: 2px solid var(--champagne);
-  outline-offset: 4px;
-}
-
-@media (hover: hover) {
-  .pillars__plate:hover { transform: translate3d(0, -6px, 0); }
-  .pillars__plate:hover .pillars__link { color: var(--champagne); }
-  .pillars__plate:hover .pillars__arrow { transform: translate3d(2px, -2px, 0); }
-}
-.pillars__plate:has(.pillars__link:focus-visible) { transform: translate3d(0, -6px, 0); }
-
-/* Phone controls: only in the swipe row. */
-.pillars__controls { display: none; }
-
-/* ---- reveal (JS sets data-reveal only when motion is allowed) ------------------------------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  .pillars[data-reveal] .pillars__draw {
-    stroke-dasharray: 1 1;
-    transition: stroke-dashoffset 1600ms var(--ease) var(--d, 0ms);
-  }
-  .pillars[data-reveal="pending"] .pillars__draw { stroke-dashoffset: 1; }
-  .pillars[data-reveal="done"] .pillars__draw { stroke-dashoffset: 0; }
-  .pillars__ray { --d: calc(var(--i, 0) * 70ms); }
-
-  .pillars[data-reveal] :is(.pillars__eyebrow, .pillars__title, .pillars__jewel, .pillars__item, .pillars__controls) {
-    transition:
-      opacity 1200ms var(--ease) var(--d, 0ms),
-      transform 1200ms var(--ease) var(--d, 0ms);
-  }
-  .pillars[data-reveal="pending"] :is(.pillars__eyebrow, .pillars__title, .pillars__item, .pillars__controls) {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0);
-  }
-  .pillars[data-reveal="pending"] .pillars__jewel { opacity: 0; }
-  .pillars__eyebrow { --d: 150ms; }
-  .pillars__title { --d: 280ms; }
-  .pillars__rule .pillars__draw { --d: 500ms; }
-  .pillars__jewel { --d: 600ms; }
-  /* Inner pair first, then both outer plates together — the motion stays symmetrical. */
-  .pillars__item--inner { --d: 700ms; }
-  .pillars__item--outer { --d: 950ms; }
-  .pillars__controls { --d: 1100ms; }
-}
-
-/* ---- tablets: two mirrored pairs -------------------------------------------------------------- */
-
-@media (max-width: 1024px) {
-  .pillars__list {
-    grid-template-columns: repeat(2, minmax(0, 24rem));
-    justify-content: center;
-    row-gap: clamp(28px, 4svh, 48px);
-  }
-  .pillars__item--outer, .pillars__item--inner { padding: 0; }
-}
-
-/* ---- phones: a horizontal swipe row (decisions §1d) ------------------------------------------ */
-
-@media (max-width: 720px) {
-  .pillars {
-    --card: min(84vw, 360px);
-    padding-inline: calc(var(--inset) + var(--rule) + 4px);
-  }
-  .pillars__title { font-size: clamp(2.2rem, 11vw, 4rem); }
-
-  .pillars__list {
+@media (max-width: 960px) {
+  .pillars__row {
+    width: 100%;
     display: flex;
-    justify-content: flex-start;       /* centring an overflowing row would strand plates off-scroll */
-    gap: 16px;
-    position: relative;                /* offsetParent for the plates */
-    padding-inline: calc((100% - var(--card)) / 2);
-    padding-block: 4px 8px;            /* room for the focus outline */
     overflow-x: auto;
-    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    border: 0;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    gap: 12px;
   }
-  .pillars__list::-webkit-scrollbar { display: none; }
-  .pillars__item { flex: 0 0 var(--card); scroll-snap-align: center; }
-  .pillars__plate:hover { transform: none; }
-
-  .pillars__scene .ps__svg { aspect-ratio: 16 / 10; }
-  .pillars__copy { max-width: 32ch; }
-
-  .pillars__controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    margin-top: clamp(14px, 2.4svh, 24px);
-  }
-  .pillars__nav {
-    display: inline-grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    padding: 0;
-    background: transparent;
-    color: var(--gold);
-    border: 4px double var(--gold);
-    border-radius: 0;
-  }
-  .pillars__nav[aria-disabled="true"] { opacity: 0.4; cursor: default; }
-  .pillars__nav:focus-visible { outline: 2px solid var(--champagne); outline-offset: 3px; }
-  .pillars__count {
-    min-width: 7ch;
-    margin: 0;
-    color: var(--muted);
-    font-size: var(--text-label);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.24em;
-    margin-right: -0.24em;
-  }
-  .pillars__count-now { color: var(--champagne); }
-}
-
-/* Below 600 px the plates lose their side and base rules: spacing and the stepped top only. */
-@media (max-width: 600px) {
-  .pillars__plate { border: 0; background: none; padding-inline: 4px; }
-  .pillars__top { width: 100%; margin-inline: 0; }
-  .pillars__eyebrow { letter-spacing: 0.22em; margin-right: -0.22em; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pillars :is(.pillars__eyebrow, .pillars__title, .pillars__jewel, .pillars__item, .pillars__plate, .pillars__arrow, .pillars__controls) {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-  .pillars__list { scroll-behavior: auto; }
+  .pillars__row::-webkit-scrollbar { display: none; }
+  .pillars__item { flex: 0 0 min(82vw, 380px); scroll-snap-align: start; border: 1px solid var(--hair); }
+  .pillars__item + .pillars__item { border-left: 1px solid var(--hair); }
+  .pillars__controls { display: flex; }
 }

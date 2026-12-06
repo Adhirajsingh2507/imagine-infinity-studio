@@ -1,370 +1,67 @@
-/* The Difference — visual-first redesign (content/decisions.md §1d).
-   One double-ruled frame with stepped corners and four-point-star keystones (the only frame in
-   the section); a half sunburst crowning the heading (the only sunburst); a cream headline with
-   its key word in gold; and one large central visual — the three disciplines under a stepped
-   roof, a chevron shaft breaking through "the curve" — flanked by the two paragraphs, mirrored.
-   Gold is line, type and ornament only; no fills, no gradient text, no rounded corners.
-   Motion: stately — ornament draws in from the centre (stroke-dashoffset), text fades up. */
-
 .difference {
-  --inset: clamp(10px, 1.6vw, 24px);
-  --rule: 6px;                          /* double rule: 2px · 2px gap · 2px */
-  --step: clamp(20px, 2.6vw, 36px);
-  --gold: var(--colors-palette-gold);
-  --champagne: var(--colors-palette-champagne);
-  --ground: var(--colors-palette-ink);
-  --ease: var(--motion-easing);
-
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
   min-height: 100svh;
-  padding: calc(var(--inset) + var(--step) + clamp(12px, 3svh, 40px)) calc(var(--inset) + var(--step) + 8px);
-  background-color: var(--ground);
-  background-image:
-    radial-gradient(ellipse 60% 46% at 50% 78%, rgb(11 94 81 / 0.3), transparent 72%),
-    radial-gradient(ellipse 50% 40% at 50% 8%, rgb(14 26 36 / 0.9), transparent 75%);
-}
-
-/* ---- backdrop: faint mirrored star field --------------------------------------------------- */
-
-.difference__backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.difference__backdrop span {
-  position: absolute;
-  display: block;
-  background: var(--champagne);
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-/* ---- the one frame: double rule, stepped corners, star keystones ------------------------- */
-
-.difference__frame {
-  position: absolute;
-  inset: var(--inset);
-  border: var(--rule) double var(--gold);
-  pointer-events: none;
-}
-
-/* An opaque square over each corner whose two inner edges carry the same double rule, so the
-   corner reads as a notched step; a small gold star sits in the notch. */
-.difference__step {
-  position: absolute;
-  width: calc(var(--step) + var(--rule));
-  height: calc(var(--step) + var(--rule));
-  background: var(--ground);
-  border: 0 double var(--gold);
-}
-.difference__step::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background: var(--gold);
-  transform: rotate(45deg);
-  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
-  scale: 1.5;
-}
-.difference__step--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
-.difference__step--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
-.difference__step--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
-.difference__step--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
-.difference__step--tl::after, .difference__step--bl::after { left: 35%; }
-.difference__step--tr::after, .difference__step--br::after { right: 35%; }
-.difference__step--tl::after, .difference__step--tr::after { top: 35%; }
-.difference__step--bl::after, .difference__step--br::after { bottom: 35%; }
-
-.difference__keystone {
-  position: absolute;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  background: var(--gold);
-  transform: translate(-50%, -50%) rotate(45deg);
-  clip-path: var(--deco-star);
-  scale: 1.4;
-}
-.difference__keystone--top { top: calc(-0.5 * var(--rule)); }
-.difference__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
-
-/* ---- layout -------------------------------------------------------------------------------- */
-
-.difference__inner {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: clamp(14px, 3svh, 36px);
-  width: 100%;
-  text-align: center;
+  justify-content: center;
+  gap: clamp(28px, 5svh, 56px);
+  padding-block: clamp(96px, 14svh, 160px);
 }
+.difference__head { display: grid; gap: 18px; }
 
-.difference__head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(8px, 1.6svh, 18px);
-}
-
-/* ---- heading: sunburst crown, cream headline with a gold key word ------------------------- */
-
-.difference__sunburst {
-  display: block;
-  width: clamp(96px, min(10vw, 12svh), 150px);
-  height: auto;
-  overflow: visible;
-}
-.difference__sunburst line,
-.difference__sunburst path { fill: none; stroke: var(--gold); stroke-width: 1.5; }
-.difference__sunburst .difference__ray:nth-child(odd) { opacity: 0.6; }
-.difference__sunburst .difference__sun-core { fill: var(--gold); stroke: none; }
-
-/* Owner: Anton, uppercase, set tight at poster scale (wide tracking is for small labels).
-   Cream with the key word in gold (§1d) — gold #C9A227 on ink is ≈ 8:1. */
-.difference__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.5rem, min(5.6vw, 9svh), 6.25rem);
-  line-height: 0.95;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: var(--fg);
-  text-wrap: balance;
-}
-.difference__key { color: var(--gold); }
-
-.difference__divider {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  width: min(100%, 26rem);
-}
-.difference__rule {
-  display: block;
-  height: var(--rule);
-  border-block: 2px solid var(--gold);
-}
-.difference__rule--left { transform-origin: right center; }
-.difference__rule--right { transform-origin: left center; }
-.difference__ribbon {
-  display: block;
-  width: 44px;
-  height: 22px;
+.difference__fig { margin: 0 auto; position: relative; }
+.difference__svg { --p: 0; display: block; width: 100%; height: auto; max-height: 58svh; overflow: visible; }
+.difference__grid path { stroke: var(--hair); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.55; }
+.difference__axis { fill: none; stroke: var(--hair-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.difference__curve { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 8; vector-effect: non-scaling-stroke; opacity: 0.8; }
+.difference__beyond {
   fill: none;
   stroke: var(--gold);
-  stroke-width: 1.5;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p));
 }
-.difference__ribbon .difference__ribbon-core { fill: var(--gold); stroke: none; }
-
-.difference__subtitle {
-  margin: 0;
-  max-width: none;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: clamp(0.95rem, 0.8rem + 0.45vw, 1.2rem);
-  line-height: 1.5;
-  letter-spacing: 0.26em;
+.difference__mark {
+  opacity: clamp(0, (var(--p) - var(--at)) * 6, 1);
+  transition: opacity 300ms linear;
+}
+.difference__mark path { stroke: var(--hair-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.difference__mark rect { fill: var(--ink); stroke: var(--gold-hi); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.difference__mark text {
+  fill: var(--cream);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--champagne);
 }
-
-/* ---- stage: text | visual | text, mirrored -------------------------------------------------- */
-
-.difference__stage {
-  --fig: clamp(320px, min(46vw, calc((100svh - 360px) * 1.53)), 700px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, var(--fig)) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 3vw, 56px);
-  width: min(100%, 1320px);
+.difference__n { fill: var(--gold); }
+.difference__legend {
+  display: none;
+  list-style: none;
+  counter-reset: m;
+  margin: 18px 0 0;
+  padding: 0;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream);
 }
+.difference__legend li::before { counter-increment: m; content: "0" counter(m) "  "; color: var(--gold); }
+.difference__cap { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
 
 .difference__text {
-  margin: 0;
-  max-width: 27ch;
-  font-size: var(--text-body);
-  font-weight: 400;
-  line-height: 1.65;
-  color: var(--fg);
-  text-wrap: pretty;
-}
-.difference__text--left { justify-self: end; text-align: right; }
-.difference__text--right { justify-self: start; text-align: left; }
-
-.difference__visual {
-  margin: 0;
-  width: 100%;
-}
-
-.difference__svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.difference__svg path,
-.difference__svg line,
-.difference__svg circle { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: miter; stroke-linecap: square; }
-
-.difference__orbits circle { stroke: var(--champagne); stroke-width: 1; stroke-dasharray: 2 8; opacity: 0.3; }
-.difference__curve .difference__curve-inner { stroke-width: 1; opacity: 0.7; }
-.difference__roof .difference__roof-inner { stroke-width: 1; opacity: 0.6; }
-.difference__roof .difference__ground { stroke-width: 1; opacity: 0.5; }
-.difference__paths path { stroke-width: 1.5; }
-.difference__shaft { stroke-width: 2; }
-.difference__chevron { stroke-width: 2; }
-.difference__brackets path { stroke: var(--champagne); stroke-width: 1.5; }
-.difference__jewels rect,
-.difference__jewels path { fill: var(--gold); stroke: none; }
-.difference__jewels rect { fill: var(--ground); stroke: var(--gold); stroke-width: 2; }
-
-/* Followers: a short champagne light rides each half of the curve in to the apex. Hidden
-   unless motion runs. */
-.difference__follower {
-  stroke: var(--champagne) !important;
-  stroke-width: 3 !important;
-  stroke-dasharray: 0.05 2;
-  stroke-dashoffset: -0.95;
-  opacity: 0;
-}
-
-.difference__labels {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: clamp(10px, 1.6svh, 18px) 0 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px clamp(24px, 6vw, 96px);
+  padding-top: clamp(20px, 3svh, 36px);
+  border-top: 1px solid var(--hair);
 }
-.difference__label {
-  max-width: none;
-  padding-inline: 4px;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: max(var(--text-label), 0.8rem);
-  line-height: 1.45;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--champagne);
-}
-.difference__label span { display: block; }
-
-/* ---- motion -------------------------------------------------------------------------------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  .difference[data-reveal] .difference__draw {
-    stroke-dasharray: 1 1;
-    transition: stroke-dashoffset 1600ms var(--ease) var(--d, 0ms);
-  }
-  .difference[data-reveal="pending"] .difference__draw { stroke-dashoffset: 1; }
-  .difference[data-reveal="done"] .difference__draw { stroke-dashoffset: 0; }
-
-  .difference[data-reveal] :is(.difference__title, .difference__subtitle, .difference__text, .difference__labels,
-    .difference__jewels, .difference__chevrons, .difference__brackets, .difference__sun-core,
-    .difference__orbits, .difference__ribbon, .difference__rule) {
-    transition:
-      opacity 1200ms var(--ease) var(--d, 0ms),
-      transform 1200ms var(--ease) var(--d, 0ms);
-  }
-  .difference[data-reveal="pending"] :is(.difference__title, .difference__subtitle, .difference__text, .difference__labels) {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  .difference[data-reveal="pending"] :is(.difference__jewels, .difference__chevrons, .difference__brackets,
-    .difference__sun-core, .difference__orbits, .difference__ribbon) { opacity: 0; }
-  .difference[data-reveal="pending"] .difference__rule { transform: scaleX(0); }
-
-  /* Order: crown → headline → rules → the visual from its centre outward → the copy. */
-  .difference__sunburst .difference__draw { --d: calc(var(--i, 0) * 70ms); }
-  .difference__sun-core   { --d: 0ms; }
-  .difference__title      { --d: 250ms; }
-  .difference__ribbon     { --d: 450ms; }
-  .difference__rule       { --d: 550ms; }
-  .difference__subtitle   { --d: 650ms; }
-  .difference__paths .difference__draw { --d: 700ms; }
-  .difference__jewels     { --d: 700ms; }
-  .difference__roof .difference__draw  { --d: 900ms; }
-  .difference__shaft      { --d: 1100ms; }
-  .difference__curve .difference__draw { --d: 1300ms; }
-  .difference__orbits     { --d: 1500ms; }
-  .difference__brackets   { --d: 1700ms; }
-  .difference__chevrons   { --d: 1800ms; }
-  .difference__labels     { --d: 1100ms; }
-  .difference__text       { --d: 1300ms; }
-
-  /* Loops, once revealed; paused while the section is off screen. */
-  .difference[data-reveal="done"] .difference__chevron {
-    animation: difference-rise 3.2s var(--ease) calc(2.4s + var(--i) * 0.4s) infinite both;
-  }
-  .difference[data-reveal="done"] .difference__follower {
-    animation: difference-follow 6.4s var(--ease) 2.8s infinite both;
-  }
-  .difference[data-reveal="done"] .difference__beyond {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: difference-glint 6.4s var(--ease) 2.8s infinite both;
-  }
-  .difference[data-active="false"] :is(.difference__chevron, .difference__follower, .difference__beyond) {
-    animation-play-state: paused;
-  }
-}
-
-/* Chevrons brighten bottom to top: the line moving beyond the curve. */
-@keyframes difference-rise {
-  0%, 100% { opacity: 0.35; }
-  30%      { opacity: 1; }
-  60%      { opacity: 0.35; }
-}
-
-@keyframes difference-follow {
-  0%   { stroke-dashoffset: -0.95; opacity: 0; }
-  10%  { opacity: 0.9; }
-  55%  { stroke-dashoffset: 0; opacity: 0.9; }
-  65%  { stroke-dashoffset: 0; opacity: 0; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
-}
-
-@keyframes difference-glint {
-  0%, 55%, 100% { transform: scale(1); }
-  70%           { transform: scale(1.25); }
-}
-
-/* ---- phones (9:16): one centred column — text, the tall visual, text ------------------- */
-
-@media (max-width: 720px) {
-  .difference {
-    padding-inline: calc(var(--inset) + 14px);
-    padding-block: calc(var(--inset) + var(--step) + 20px);
-  }
-  .difference__title { font-size: clamp(2.4rem, 12.5vw, 4.5rem); }
-  .difference__subtitle { letter-spacing: 0.2em; }
-  .difference__stage {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: clamp(18px, 3svh, 28px);
-  }
-  .difference__text,
-  .difference__text--left,
-  .difference__text--right {
-    justify-self: center;
-    max-width: 32ch;
-    text-align: center;
-  }
-  .difference__visual { width: min(100%, 26rem); }
-  .difference__label {
-    padding-inline: 2px;
-    font-size: var(--text-label);
-    letter-spacing: 0.1em;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .difference * { animation: none !important; transition: none !important; }
+@media (max-width: 760px) {
+  .difference__text { grid-template-columns: 1fr; }
+  .difference__mark text { font-size: 40px; }
+  .difference__t { display: none; }
+  .difference__legend { display: grid; }
 }

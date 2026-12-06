@@ -5,9 +5,39 @@ override older guidance anywhere else in the repo (including the "aurora" look i
 history). When something here is marked **PROPOSED**, it is waiting for the owner — do not build
 it as final.
 
-Last updated: 2026-12-03.
+Last updated: 2026-12-07.
 
 ---
+
+## 7. Cinematic black & gold redesign (owner, 2026-12-07) — supersedes §1, §1b ornament, §1d look
+
+Owner's brief: "revamp whole aesthetic website. keep the blender video, content and everything but
+change aesthetic and make it look good with vibe; keep the golden and black aesthetic", with these
+references: device-orientation prompt, immersive vertical drive, scroll-controlled cinematic
+sequences, tap-to-lock, full-screen visual storytelling, motion-based transitions; full-screen 3D
+environment, ice-sculpture hero, spatial navigation, wireframe backgrounds, scroll-driven camera,
+minimalist typography; 3D product presentation, multiple product angles, editorial product
+gallery, technical line drawings, minimalist product catalogue, scroll-triggered image sequences,
+product specifications. Branch **`redesign/cinematic`** (from `main` b0367b4).
+
+**Kept unchanged:** the Earth film (clips, stills, stage timing, behaviour), the opening sequence
+(behaviour; restyled only), the intro video, the hero globe (component and shader untouched), all
+copy word for word, five pages, the contact form hand-off, the case-study dialog, map credits,
+labelled placeholders, no sound, no new dependencies. All 795 protected-asset checksums identical.
+
+| Reference | How it is built |
+|---|---|
+| Wireframe backgrounds · full-screen 3D environment · vertical drive · scroll-driven camera | `sections/space.jsx`: a faceted gold wireframe valley with a road, behind every page; the scroll drives the camera down the road. |
+| Ice-sculpture hero | Home hero: the globe held in a glass-like wireframe cage (shell + two orbits with satellites) that turns with the scroll. |
+| Device-orientation prompt · tap-to-lock | Phones: the hero's "Tilt to look around" button grants motion access; the view follows the phone; tap to lock the angle, tap to follow again (`lib/look.js`). The film shows "Turn your phone upright" when a phone is held sideways. |
+| 3D product presentation · multiple angles · product catalogue · specifications | Pillars as wireframe products (`lib/pillar-models.js`: lens, devices, network, agents). Home: a four-column catalogue (swipe row on phones). Services: product sheets — the model pinned and turning through four views (front, three-quarter, profile, plan) as the sheet scrolls, the schematic (pillar scene), the full spec list. |
+| Technical line drawings | Mono figure captions, hairline axes, the pillar scenes as schematics, The Difference as a scroll-drawn chart (the curve, and the line beyond it). |
+| Editorial product gallery | Home work strip pins and travels sideways with the scroll; Work page an editorial index and a 12-column plate grid. |
+| Scroll-triggered image sequences | About hero pins while the film's five stills cross-fade from orbit to Kolkata. |
+| Minimalist typography | Inter Tight 300 headlines, mono labels; Anton retired from the page (still self-hosted). |
+
+**Open for the owner:** the globe keeps its emerald land and white clouds (owner's 2026-11-07 "keep
+hero globe as is"); a black-and-gold re-tint of the globe is a colours-only change if wanted.
 
 ## 1. Visual theme — redesign (started 2026-11-04)
 
@@ -203,3 +233,8 @@ Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISA
 - 2026-12-04 — **Batch 2 built** (Weave run `run-1796325982136`, done; owner approved each gate): services-hero (Earth still + pinned pillar bar), svc-marketing, svc-website-crm, svc-optimisation, svc-ai (shared PillarScene, all lists visible), services-cta. services-hero's first agent ran `pnpm install` (network closed), leaving an empty `node_modules` that made `link-deps` skip and every build fail; fixed with an agent rule in CLAUDE.md (9a213c7) — after it, no egress gates and no build failures. Same three policy waivers as batch 1. All 795 protected-asset checksums identical. Fast-forwarded into `redesign/visual-first`.
 - 2026-12-04 — **Batch 3 built** (Weave run `run-1796361858145`, done; owner approved each gate; one pause on the subscription usage limit, resumed): work-hero, projects (in-page case-study dialog), about-hero (West Bengal still), philosophy, founder, contact-hero (Kolkata still; the four invitations pre-fill the enquiry service via `enquiry:prefill`), enquiry. Tested: dialog open/Esc/focus return, all four pre-fills, validation errors, WhatsApp/email hand-off, credits on every page. Same three policy waivers. All 795 protected-asset checksums identical. **The whole visual-first redesign (§1d) is now on `redesign/visual-first`, awaiting the owner's review before any merge to `main`.**
 - 2026-12-04 — **Sound removed** (owner): toggle and audio engine deleted, opening gate reduced to one Enter (§1d "No sound"); audio files untouched. **Mobile check** (390 × 844 and 360 × 740, touch, plus 844 × 390 landscape, with the real opening and film): no sideways scroll on any page; opening, muted intro, Skip and the five 9:16 film stages work; menu, swipe rows, case-study dialog, filters, contact pre-fill and footer reach all work. Fixed: the Services pillar bar did not keep the current pillar in view on phones (`offsetLeft` was relative to its `<li>`). Known small items left: "Skip film" and the film's place label are 11.5 px (the protected `earth-film`); the contact-detail links are 27 px tall.
+- 2026-12-07 — **Cinematic black & gold redesign** (§7) on `redesign/cinematic`, built directly (no
+  Weave run): shared wireframe space, pillar models, product sheets, editorial work, scroll
+  sequences; all five pages restyled. Checked: build + check pass; one h1 per page; no sideways
+  scroll at 360 × 740 or 844 × 390; no text under 12 px; opening, intro, film stages, scroll views
+  and the About sequence verified in a real-visitor run; 795 protected checksums identical.

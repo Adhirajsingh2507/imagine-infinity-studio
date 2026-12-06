@@ -1,0 +1,44 @@
+/* A pillar model sits on a technical-drawing sheet: hairline axes through the centre, target
+   brackets in the corners, a mono caption naming the figure (and, when scroll-driven, the view). */
+.pillar-model {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: var(--model-ratio, 1);
+  background:
+    linear-gradient(var(--hair), var(--hair)) center / 100% 1px no-repeat,
+    linear-gradient(var(--hair), var(--hair)) center / 1px 100% no-repeat;
+}
+.pillar-model::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --b: 14px;
+  --c: var(--hair-strong);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px var(--b),
+    linear-gradient(var(--c), var(--c)) top right / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px var(--b),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--b),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--b);
+  background-repeat: no-repeat;
+}
+.pillar-model__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pillar-model__caption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

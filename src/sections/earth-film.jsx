@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { starPath } from "../lib/ornament.js";
 import "./earth-film.css";
 
 // Home · the Earth film (decisions §2): five pre-rendered stage clips, one per scroll step —
@@ -14,11 +13,11 @@ import "./earth-film.css";
 // and pauses when the film is off-screen or the tab is hidden.
 
 const STAGES = [
-  { id: "1-sun", line: "The next version of your business starts here." },
-  { id: "2-earth", line: "Not built to follow the curve. Built to move beyond it." },
-  { id: "3-india", line: "Four pillars. Infinite possibilities." },
-  { id: "4-bengal", line: "Everything starts somewhere." },
-  { id: "5-kolkata", line: "Your next big move starts with an idea.", place: "Kolkata, India" },
+  { id: "1-sun", name: "Orbit", line: "The next version of your business starts here." },
+  { id: "2-earth", name: "Earth", line: "Not built to follow the curve. Built to move beyond it." },
+  { id: "3-india", name: "India", line: "Four pillars. Infinite possibilities." },
+  { id: "4-bengal", name: "West Bengal", line: "Everything starts somewhere." },
+  { id: "5-kolkata", name: "Kolkata", line: "Your next big move starts with an idea.", place: "Kolkata, India" },
 ];
 const SRC = (id, aspect, ext) => `/assets/film/${id}-${aspect}.${ext}`;
 const AV1 = 'video/webm; codecs="av01.0.08M.08"';
@@ -187,12 +186,14 @@ export default function EarthFilm() {
           )}
         </div>
         <div className="earth-film__scrim" aria-hidden="true" />
-        <div className="earth-film__frame" aria-hidden="true">
-          <span className="earth-film__target earth-film__target--tl" />
-          <span className="earth-film__target earth-film__target--tr" />
-          <span className="earth-film__target earth-film__target--bl" />
-          <span className="earth-film__target earth-film__target--br" />
+        <div className="earth-film__hud" aria-hidden="true">
+          <span>
+            Stage {String(active + 1).padStart(2, "0")} / 05 — {STAGES[active].name}
+          </span>
         </div>
+        <p className="earth-film__rotate" aria-hidden="true">
+          Turn your phone upright for the full film
+        </p>
 
         <a className="earth-film__skip" href="#home-hero">
           Skip film
@@ -205,16 +206,11 @@ export default function EarthFilm() {
               {s.place && <span className="earth-film__place">{s.place}</span>}
             </p>
           ))}
-          <svg className="earth-film__progress" viewBox="0 0 120 12" focusable="false" aria-hidden="true">
-            <path d="M 0 6 H 120" className="earth-film__progress-rule" />
+          <div className="earth-film__progress" aria-hidden="true">
             {STAGES.map((s, i) => (
-              <path
-                key={s.id}
-                d={starPath(12 + i * 24, 6, i === active ? 6 : 3.5)}
-                className={i <= active ? "earth-film__progress-star--on" : undefined}
-              />
+              <span key={s.id} data-on={i <= active ? "" : undefined} />
             ))}
-          </svg>
+          </div>
         </div>
       </div>
 

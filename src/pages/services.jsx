@@ -1,3 +1,4 @@
+import Space from "../sections/space.jsx";
 import Nav from "../sections/nav.jsx";
 import Footer from "../sections/footer.jsx";
 import ServicesHero from "../sections/services-hero.jsx";
@@ -7,15 +8,12 @@ import SvcOptimisation from "../sections/svc-optimisation.jsx";
 import SvcAi from "../sections/svc-ai.jsx";
 import ServicesCta from "../sections/services-cta.jsx";
 
-// Services page — sections in brief order: services-hero, svc-marketing, svc-website-crm,
-// svc-optimisation, svc-ai, services-cta.
-//
-// The ground and the aurora light come from styles/theme.css + styles/brand.css (body
-// background) and each section's own static blooms; the page adds no decoration of its own.
-// The only <h1> lives in services-hero; every pillar section uses <h2> and below.
+// Services — hero, the four pillar sheets, the closing CTA, over the wireframe space.
+// The only <h1> lives in services-hero.
 export default function ServicesPage() {
   return (
     <>
+      <Space />
       <a className="skip-link" href="#main">
         Skip to content
       </a>

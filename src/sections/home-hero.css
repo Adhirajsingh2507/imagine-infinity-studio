@@ -1,577 +1,85 @@
-/* Home hero — "The next version of your business starts here." Art Deco × orbita, visual-first
-   (content/decisions.md §1d). The first screen, mirrored about the vertical axis and filling the
-   viewport below the nav:
-   - one frame: a double rule with stepped corners and star keystones; chevron pilasters at the
-     sides on wide screens;
-   - the heading, crowned by the section's only fan: wide-tracked eyebrow, then a cream Anton
-     headline (tight, owner's decision) with "starts here." in solid gold — no gradient text;
-   - one large central visual: the ray-marched planet in a double gold halo and a star ring, with
-     the flat ∞ orbit and target brackets;
-   - laptops (landscape ≥ 900 px): lede and pillars flank the planet symmetrically, the actions
-     sit below; phones and tablets: a tall stacked column.
-   Gold is line, type and ornament only — never a large fill. Square corners only (the planet
-   and its halo are the only circles).
-   Motion: stately (opacity/transform, and stroke-dashoffset for ornament that draws in from the
-   centre), once, after the opening overlay; nothing moves under prefers-reduced-motion. */
-
 .home-hero {
-  --inset: clamp(10px, 1.6vw, 24px);   /* frame distance from the section edge */
-  --rule: 6px;                         /* double rule: 2px line · 2px gap · 2px line */
-  --step: clamp(20px, 2.6vw, 36px);    /* stepped-corner size */
-  --nav-h: 84px;
-  --pad-y: calc(var(--inset) + var(--step) + clamp(6px, 1.4svh, 18px));
-  --pad-x: calc(var(--inset) + var(--step) + clamp(0px, 5vw, 96px));
-  --gold: var(--colors-palette-gold);
-  --champagne: var(--colors-palette-champagne);
-  --ink: var(--colors-palette-ink);
-  --midnight: var(--colors-palette-midnight);
-  --ease: var(--motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
-  --dur: var(--motion-duration, 400ms);
-  --label: max(var(--text-label, 12px), 12px);
-
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
+  min-height: 100svh;
   display: grid;
-  min-height: calc(100svh - var(--nav-h));   /* fill the frame below the sticky nav */
-  padding: var(--pad-y) var(--pad-x);
-  background-color: var(--ink);
-  background-image: radial-gradient(ellipse 60% 55% at 50% 55%, rgb(14 26 36 / 0.95), transparent 75%);
-  text-align: center;
+  grid-template-rows: auto 1fr auto auto;
+  padding: calc(var(--nav-h) + 20px) 0 clamp(28px, 5svh, 56px);
+  overflow: hidden;
+  isolation: isolate;
 }
 
-/* ---- backdrop: mirrored star field ----------------------------------------------------- */
-
-.home-hero__backdrop {
+/* The globe and its cage share one box; the cage's camera is fitted to the globe's planet. */
+.home-hero__stage {
+  --q: 0;
+  position: absolute;
+  inset: 0 0 8svh;
+  z-index: -1;
+  container-type: size;
+  transform: translateY(calc(var(--q) * -10%)) scale(calc(1 + var(--q) * 0.14));
+  opacity: calc(1 - var(--q) * 0.6);
+}
+.home-hero .home-hero__globe {
+  --globe-size: calc(min(100cqw, 100cqh) * 0.78);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  margin: 0;
+}
+.home-hero__cage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.home-hero__stage::after {
+  content: "";
   position: absolute;
   inset: 0;
-  z-index: -2;
-  pointer-events: none;
-}
-.home-hero__stars { position: absolute; inset: 0; }
-.home-hero__stars span {
-  position: absolute;
-  display: block;
-  background: var(--champagne);
-  transform: translate(-50%, -50%) rotate(45deg); /* tiny diamonds: square corners */
+  background: linear-gradient(to top, rgb(5 5 5 / 0.92) 0%, rgb(5 5 5 / 0.4) 26%, transparent 46%);
 }
 
-/* ---- the frame: double rule, stepped corners, keystones -------------------------------- */
+.home-hero__top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
-.home-hero__frame {
-  position: absolute;
-  inset: var(--inset);
-  border: var(--rule) double var(--gold);
-  pointer-events: none;
-}
-
-/* Each corner is notched inward by one step: an ink square over the frame's corner whose two
-   inner edges carry the same double rule, with a small gold star in the notch. */
-.home-hero__corner {
-  position: absolute;
-  width: calc(var(--step) + var(--rule));
-  height: calc(var(--step) + var(--rule));
-  background: var(--ink);
-  border: 0 double var(--gold);
-}
-.home-hero__corner::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background: var(--gold);
-  transform: rotate(45deg);
-  clip-path: var(--deco-star); /* four-point star (decisions §1b) */
-  scale: 1.5;
-}
-.home-hero__corner--tl { top: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-bottom-width: var(--rule); }
-.home-hero__corner--tr { top: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-bottom-width: var(--rule); }
-.home-hero__corner--bl { bottom: calc(-1 * var(--rule)); left: calc(-1 * var(--rule)); border-right-width: var(--rule); border-top-width: var(--rule); }
-.home-hero__corner--br { bottom: calc(-1 * var(--rule)); right: calc(-1 * var(--rule)); border-left-width: var(--rule); border-top-width: var(--rule); }
-.home-hero__corner--tl::after, .home-hero__corner--bl::after { left: 35%; }
-.home-hero__corner--tr::after, .home-hero__corner--br::after { right: 35%; }
-.home-hero__corner--tl::after, .home-hero__corner--tr::after { top: 35%; }
-.home-hero__corner--bl::after, .home-hero__corner--br::after { bottom: 35%; }
-
-/* Keystones: the logo's four-point star, centred on the top and bottom rules. */
-.home-hero__keystone {
-  position: absolute;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  background: var(--gold);
-  transform: translate(-50%, -50%) rotate(45deg);
-  clip-path: var(--deco-star);
-  scale: 1.4;
-}
-.home-hero__keystone--top { top: calc(-0.5 * var(--rule)); }
-.home-hero__keystone--bottom { top: calc(100% + 0.5 * var(--rule)); }
-
-/* ---- pilasters: chevron columns, mirrored (wide screens only) ---------------------------- */
-
-.home-hero__pilaster {
-  position: absolute;
-  top: 50%;
-  display: none;
-  width: clamp(28px, 2.4vw, 40px);
-  height: min(56%, 520px);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.home-hero__pilaster--left  { left: calc(var(--inset) + var(--step) + clamp(8px, 1.4vw, 28px)); }
-.home-hero__pilaster--right { right: calc(var(--inset) + var(--step) + clamp(8px, 1.4vw, 28px)); }
-.home-hero__pilaster svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.home-hero__pil-rule {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.6;
-}
-.home-hero__pil-rule--inner { stroke-width: 1; opacity: 0.35; }
-.home-hero__chevron {
-  fill: none;
-  stroke: var(--champagne);
-  stroke-width: 1.25;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.55;
-}
-/* The chevrons point up on both sides, so a plain flip keeps the pair an exact mirror. */
-.home-hero__pilaster--right svg { transform: scaleX(-1); }
-
-/* ---- layout: a tall stacked column (phones, tablets) ------------------------------------ */
-
-.home-hero__inner {
-  position: relative;
+.home-hero__copy {
+  grid-row: 3;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "head"
-    "stage"
-    "lede"
-    "pillars"
-    "actions";
-  justify-items: center;
-  align-items: center;
-  align-content: center;
-  row-gap: clamp(14px, 2.4svh, 26px);
-  width: 100%;
-  max-width: var(--content-width);
-  margin-inline: auto;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
+  align-items: end;
+  gap: clamp(24px, 4vw, 72px);
 }
+.home-hero__title { max-width: 12.5ch; text-wrap: balance; }
+.home-hero__aside { display: grid; gap: 20px; justify-items: start; padding-bottom: 0.6em; }
+.home-hero__pillars { color: var(--gold-hi); letter-spacing: 0.12em; }
+.home-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.home-hero__head    { grid-area: head; }
-.home-hero__stage   { grid-area: stage; }
-.home-hero__lede    { grid-area: lede; }
-.home-hero__pillars { grid-area: pillars; }
-.home-hero__actions { grid-area: actions; }
-
-.home-hero__head {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(8px, 1.4svh, 16px);
-  width: 100%;
-}
-
-/* ---- heading: fan crown, eyebrow, headline --------------------------------------------- */
-
-.home-hero__fan {
-  display: block;
-  width: clamp(56px, min(5vw, 7svh), 84px);
-  height: auto;
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.5;
-}
-.home-hero__fan .home-hero__fan-core { fill: var(--gold); stroke: none; }
-
-/* Eyebrow: small wide-tracked caps in champagne (≥ 12:1 on ink), between mirrored chevron rules. */
-.home-hero__eyebrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(10px, 1.6vw, 22px);
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  color: var(--champagne);
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: max(var(--label), clamp(0.75rem, 0.68rem + 0.3vw, 0.9rem));
-  line-height: 1.4;
-  letter-spacing: 0.36em;
-  text-transform: uppercase;
-}
-/* Trailing tracking would push the text off-centre; pull it back. */
-.home-hero__eyebrow-text { margin-right: -0.36em; }
-
-/* Double rule ending in a chevron that points at the text. */
-.home-hero__rule {
-  position: relative;
-  flex: 0 1 clamp(32px, 9vw, 140px);
-  height: 6px;
-  border-block: 1px solid var(--gold);
-}
-.home-hero__rule::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  border: solid var(--gold);
-  border-width: 1.5px 1.5px 0 0;
-}
-.home-hero__rule--left::after  { right: -2px; transform: translateY(-50%) rotate(45deg); }
-.home-hero__rule--right::after { left: -2px;  transform: translateY(-50%) rotate(-135deg); }
-
-/* Headline: Anton, uppercase, tight at poster scale (owner's decision, brand.css). Cream with
-   the key words in solid gold (§1d: no gradient-filled text) — gold #C9A227 on ink ≈ 8:1. */
-.home-hero__title {
-  margin: 0;
-  max-width: 18ch;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.4rem, 11.5vw, 4rem);
-  line-height: 0.94;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: var(--fg);
-  text-wrap: balance;
-}
-.home-hero__line--key { color: var(--gold); }
-
-/* ---- the stage: halo, orbit, planet ---------------------------------------------------- */
-
-/* The stage is a size container: the planet's disc (--d) is the largest that fits it, and the
-   halo, star ring and orbit are sized from the disc. */
-.home-hero__stage {
-  position: relative;
-  z-index: 0;
-  container-type: size;
-  justify-self: stretch;
-  align-self: stretch;
-  height: clamp(260px, 92vw, 500px);
-  pointer-events: none;
-}
-.home-hero__stage::before {
-  /* low warmth behind the planet: a glow, never a flat fill */
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--d) * 1.9);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side,
-    color-mix(in srgb, var(--gold) 12%, transparent) 30%,
-    color-mix(in srgb, var(--colors-palette-emerald) 8%, transparent) 58%,
-    transparent 100%);
-}
-.home-hero__stage > * { --d: calc(min(100cqw, 100cqh) * 0.84); }
-.home-hero__stage::before { --d: calc(min(100cqw, 100cqh) * 0.84); }
-
-.home-hero__halos,
-.home-hero__orbit-wrap,
-.home-hero__globe.globe {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-}
-
-/* Halo box: ring r = 214 of 1000 sits just outside the disc (r = 0.5 d). */
-.home-hero__halos {
-  width: calc(var(--d) * 2.44);
-  aspect-ratio: 1;
-  overflow: visible;
-}
-.home-hero__halo {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.9;
-}
-.home-hero__halo--outer { stroke: var(--champagne); stroke-width: 1; opacity: 0.55; }
-.home-hero__stud { fill: var(--gold); }
-
-/* The flat ∞ orbit spans the stage, wider than the planet, with brackets at its tips. */
-.home-hero__orbit-wrap {
-  width: min(100cqw, calc(var(--d) * 1.9));
-  z-index: 1;
-}
-.home-hero__orbit {
-  display: block;
-  width: 100%;
-  height: auto;
-  fill: none;
-  stroke: var(--champagne);
-  overflow: visible;
-}
-.home-hero__ribbon { vector-effect: non-scaling-stroke; stroke-width: 1; opacity: 0.38; }
-.home-hero__target {
-  vector-effect: non-scaling-stroke;
-  stroke: var(--gold);
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  opacity: 0.75;
-}
-
-/* The ray-cast sphere's radius is 0.6725 of the globe box's half-width, so a box of
-   d / 0.6725 gives a disc of diameter d. */
-.home-hero__globe.globe {
-  --globe-size: calc(var(--d) / 0.6725);
-  width: var(--globe-size);
-  max-width: none;
-  margin: 0;
-}
-
-/* ---- lede and pillars ------------------------------------------------------------------ */
-
-.home-hero__flank {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-}
-
-/* Body: 16–18 px cream, weight 400 (§1d) — ≥ 15:1 on ink. */
-.home-hero__lede {
-  max-width: 40rem;
-  color: var(--fg);
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: var(--text-body);
-  line-height: 1.65;
-  text-wrap: balance;
-}
-
-.home-hero__pillars {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 0;
-  max-width: none;
-  padding: 0;
-  list-style: none;
-  color: var(--champagne);
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: max(var(--label), clamp(0.75rem, 0.7rem + 0.2vw, 0.85rem));
-  line-height: 1.4;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-}
-.home-hero__pillars li { max-width: none; }
-/* Separators: the logo's four-point star in gold (decisions §1b). */
-.home-hero__pillars li + li::before,
-.home-hero__pillars li::after {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  vertical-align: 0.2em;
-  background: var(--gold);
-  transform: rotate(45deg);
-  clip-path: var(--deco-star);
-  scale: 1.5;
-}
-.home-hero__pillars li + li::before { margin-inline: 0.6em calc(0.6em + 0.28em); }
-.home-hero__pillars li::after { display: none; }
-
-/* ---- actions: two equal, mirrored, double-ruled ---------------------------------------- */
-
-/* Ink plates with a double gold rule (no frame inside the frame). Gold text on ink ≈ 8:1,
-   champagne ≈ 14:1; on hover the plate turns gold with ink text (≈ 8:1). */
-.home-hero__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(16px, 2.4vw, 32px);
-}
-
-.home-hero__action {
-  position: relative;
+.home-hero__tilt {
+  grid-row: 4;
+  justify-self: center;
+  margin-top: 22px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.7em;
-  min-height: 52px;
-  padding: 0.9em 1.8em;
-  background: var(--ink);
-  color: var(--gold);
-  border: var(--rule) double var(--gold);
-  border-radius: 0;
-  box-shadow: none;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: max(var(--label), clamp(0.8rem, 0.76rem + 0.2vw, 0.9rem));
-  letter-spacing: 0.24em;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--hair-strong);
+  background: rgb(5 5 5 / 0.6);
+  color: var(--gold-hi);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
+  border-radius: 0;
+  cursor: pointer;
 }
-.home-hero__action--primary { color: var(--champagne); }
-.home-hero__action-text { margin-right: -0.24em; }
+.home-hero__tilt:disabled { opacity: 0.6; cursor: default; }
+.home-hero__tilt-dot { width: 7px; height: 7px; border: 1px solid var(--gold); border-radius: 50%; }
+.home-hero__tilt-dot[data-mode="follow"] { background: var(--gold); animation: tilt-pulse 1.6s ease-in-out infinite; }
+.home-hero__tilt-dot[data-mode="locked"] { background: var(--gold); border-radius: 0; }
+@keyframes tilt-pulse { 50% { opacity: 0.3; } }
 
-.home-hero__arrow { flex: none; transition: transform var(--dur) var(--ease); }
-
-.home-hero__action:hover {
-  background: var(--gold);
-  color: var(--ink);
-  border-color: var(--ink);
-  outline: 2px solid var(--gold);
-  outline-offset: -2px;
+@media (max-width: 860px) {
+  .home-hero { grid-template-rows: auto 1fr auto auto; }
+  .home-hero__stage { inset: 0 0 auto; height: 64svh; }
+  .home-hero__stage::after { background: linear-gradient(to top, var(--ink) 0%, transparent 30%); }
+  .home-hero__copy { grid-template-columns: 1fr; gap: 20px; }
+  .home-hero__title { max-width: none; }
 }
-.home-hero__action:hover .home-hero__arrow { transform: translate3d(2px, -2px, 0); }
-.home-hero__action:focus-visible {
-  outline: 2px solid var(--champagne);
-  outline-offset: 4px;
-}
-
-/* ---- tablets ------------------------------------------------------------------------- */
-
-@media (min-width: 761px) {
-  .home-hero__title { font-size: clamp(3rem, 8vw, 5.5rem); max-width: 20ch; }
-  .home-hero__stage { height: clamp(320px, 64vw, 560px); }
-}
-
-/* ---- laptops (landscape): the planet flanked by the lede and the pillars ---------------- */
-
-@media (min-width: 900px) and (orientation: landscape) {
-  .home-hero__pilaster { display: block; }
-
-  .home-hero__inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(260px, 1fr) auto;
-    grid-template-areas:
-      "head    head  head"
-      "lede    stage pillars"
-      "actions actions actions";
-    column-gap: clamp(20px, 2.4vw, 40px);
-    row-gap: clamp(10px, 1.8svh, 22px);
-    /* the 1fr row takes every pixel the heading and actions leave */
-    min-height: calc(100svh - var(--nav-h) - 2 * var(--pad-y));
-  }
-
-  .home-hero__stage { height: auto; }
-
-  /* One line each: "The next version of your business" / "starts here." */
-  .home-hero__title {
-    max-width: none;
-    font-size: clamp(2.6rem, min(5.2vw, 8svh), 7rem);
-    text-wrap: initial;
-  }
-  .home-hero__line { display: block; }
-
-  /* Flanks mirror each other about the planet: each is set toward it, between a short double
-     rule above and below that ends on the planet's side. */
-  .home-hero__flank {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    max-width: 21rem;
-  }
-  .home-hero__flank::before,
-  .home-hero__flank::after {
-    content: "";
-    display: block;
-    width: 64px;
-    height: 6px;
-    border-block: 1px solid var(--gold);
-  }
-  .home-hero__flank--left  { justify-self: end;   align-items: flex-end;   text-align: end; }
-  .home-hero__flank--right { justify-self: start; align-items: flex-start; text-align: start; }
-
-  .home-hero__lede { text-wrap: pretty; }
-
-  /* Pillars as a column, each name led by a star on the planet's side. */
-  .home-hero__pillars { flex-wrap: nowrap; gap: 0.9em; }
-  .home-hero__pillars li { display: flex; align-items: center; gap: 0.9em; }
-  .home-hero__pillars li + li::before { display: none; }
-  .home-hero__pillars li::after { display: inline-block; order: -1; margin: 0; vertical-align: 0; }
-
-  .home-hero__actions { margin-top: 4px; }
-}
-
-/* ---- phones: the 9:16 frame ----------------------------------------------------------- */
-
-@media (max-width: 760px) {
-  .home-hero {
-    --nav-h: 72px;
-    --pad-x: calc(var(--inset) + var(--step) * 0.6);
-  }
-  .home-hero__actions {
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    max-width: 22rem;
-    gap: 14px;
-  }
-  .home-hero__action { white-space: normal; padding-inline: 1em; }
-}
-
-@media (max-width: 400px) {
-  .home-hero__eyebrow { letter-spacing: 0.24em; }
-  .home-hero__eyebrow-text { margin-right: -0.24em; }
-  .home-hero__pillars { letter-spacing: 0.18em; }
-  .home-hero__pillars li + li::before { margin-inline: 0.5em calc(0.5em + 0.18em); }
-}
-
-/* ---- entrance: armed by JS only, played after the opening ------------------------------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  .home-hero--armed :is(.home-hero__fan, .home-hero__eyebrow, .home-hero__title,
-                        .home-hero__lede, .home-hero__pillars, .home-hero__actions) {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
-  }
-  .home-hero--armed .home-hero__rule { opacity: 0; transform: scaleX(0); }
-  .home-hero--armed .home-hero__rule--left  { transform-origin: right center; }
-  .home-hero--armed .home-hero__rule--right { transform-origin: left center; }
-  .home-hero--armed .home-hero__orbit { opacity: 0; transform: scaleX(0.2); }
-  .home-hero--armed :is(.home-hero__frame, .home-hero__pilaster, .home-hero__stud) { opacity: 0; }
-
-  /* Ornament draws in from the centre: halo arcs from the top, fan ribs from the hub. */
-  .home-hero--armed .home-hero__draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
-
-  .home-hero--armed :is(.home-hero__fan, .home-hero__eyebrow, .home-hero__title, .home-hero__lede,
-                        .home-hero__pillars, .home-hero__actions, .home-hero__rule,
-                        .home-hero__orbit, .home-hero__frame, .home-hero__pilaster, .home-hero__stud) {
-    transition:
-      opacity calc(var(--dur) * 3) var(--ease),
-      transform calc(var(--dur) * 3) var(--ease);
-  }
-  .home-hero--armed .home-hero__draw { transition: stroke-dashoffset calc(var(--dur) * 4) var(--ease); }
-
-  .home-hero--in :is(.home-hero__fan, .home-hero__eyebrow, .home-hero__title, .home-hero__lede,
-                     .home-hero__pillars, .home-hero__actions, .home-hero__rule,
-                     .home-hero__orbit, .home-hero__frame, .home-hero__pilaster, .home-hero__stud) {
-    opacity: 1;
-    transform: none;
-  }
-  .home-hero--in .home-hero__draw { stroke-dashoffset: 0; }
-
-  /* Order: the planet's halo and the frame first, then crown, headline, flanks, actions. */
-  .home-hero--in .home-hero__halo      { transition-delay: 0ms; }
-  .home-hero--in .home-hero__frame     { transition-delay: 100ms; }
-  .home-hero--in .home-hero__fan,
-  .home-hero--in .home-hero__fan .home-hero__draw { transition-delay: 200ms; }
-  .home-hero--in .home-hero__orbit     { transition-delay: 300ms; }
-  .home-hero--in .home-hero__eyebrow   { transition-delay: 300ms; }
-  .home-hero--in .home-hero__rule      { transition-delay: 450ms; }
-  .home-hero--in .home-hero__title     { transition-delay: 450ms; }
-  .home-hero--in .home-hero__stud      { transition-delay: 900ms; }
-  .home-hero--in .home-hero__pilaster  { transition-delay: 600ms; }
-  .home-hero--in .home-hero__lede      { transition-delay: 700ms; }
-  .home-hero--in .home-hero__pillars   { transition-delay: 700ms; }
-  .home-hero--in .home-hero__actions   { transition-delay: 900ms; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-hero__arrow,
-  .home-hero__action:hover .home-hero__arrow { transition: none; transform: none; }
+@media (max-width: 860px) and (orientation: landscape) {
+  .home-hero__stage { height: 100svh; opacity: 0.5; }
 }
