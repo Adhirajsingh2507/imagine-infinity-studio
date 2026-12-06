@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useReveal } from "../lib/reveal.js";
 import "./founder.css";
+import Split from "../lib/split.js";
 
 // About · a note from the founder: the portrait (labelled placeholder until the photo arrives)
 // and the note in full, signed. Copy unchanged.
@@ -11,7 +12,7 @@ export default function Founder() {
   return (
     <section ref={ref} id="founder" data-design-node="founder" className="founder" aria-labelledby="founder-title">
       <div className="founder__inner wrap">
-        <figure className="founder__portrait media-placeholder rv" aria-label="Image coming soon: portrait of Mohit Shaw, founder">
+        <figure className="founder__portrait media-placeholder rv mask" aria-label="Image coming soon: portrait of Mohit Shaw, founder">
           <span className="founder__mono" aria-hidden="true">
             MS
           </span>
@@ -23,8 +24,8 @@ export default function Founder() {
 
         <div className="founder__note">
           <p className="label rv">A note from the founder</p>
-          <h2 id="founder-title" className="title rv" style={{ "--d": 1 }}>
-            Built on a <span className="gold">bigger vision.</span>
+          <h2 id="founder-title" className="title split" style={{ "--d": 1 }}>
+            <Split>Built on a <span className="gold">bigger vision.</span></Split>
           </h2>
           <div className="founder__text">
             <p className="lead rv" style={{ "--d": 2 }}>

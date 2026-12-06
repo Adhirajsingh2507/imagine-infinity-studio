@@ -41,3 +41,9 @@
 @media (max-width: 960px) {
   .selected-work__card .project-plate { height: auto; width: min(78vw, 420px); aspect-ratio: var(--ratio); max-height: 60svh; }
 }
+
+.selected-work__arrow { display: inline-block; color: var(--gold); opacity: 0; transform: translate(-6px, 6px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.selected-work__card:hover .selected-work__arrow, .selected-work__card:focus-visible .selected-work__arrow { opacity: 1; transform: none; }
+.selected-work__progress { display: none; align-items: center; justify-content: flex-end; gap: 20px; }
+.selected-work[data-pinned] .selected-work__progress { display: flex; }
+.selected-work__bar { flex: 0 1 280px; height: 1px; background: linear-gradient(var(--gold-hi), var(--gold-hi)) left / calc(var(--p, 0) * 100%) 100% no-repeat, var(--hair); }

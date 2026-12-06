@@ -157,7 +157,7 @@ export default function EarthFilm() {
       className="earth-film"
       aria-label="From orbit to Kolkata"
     >
-      <div className="earth-film__screen">
+      <div className="earth-film__screen" data-cursor="Scroll">
         <div className="earth-film__media" aria-hidden="true">
           {STAGES.map((s, i) =>
             still ? (
@@ -191,6 +191,9 @@ export default function EarthFilm() {
             Stage {String(active + 1).padStart(2, "0")} / 05 — {STAGES[active].name}
           </span>
         </div>
+        <p className="earth-film__cue" aria-hidden="true" data-on={active === 0 ? "" : undefined}>
+          Scroll to explore
+        </p>
         <p className="earth-film__rotate" aria-hidden="true">
           Turn your phone upright for the full film
         </p>

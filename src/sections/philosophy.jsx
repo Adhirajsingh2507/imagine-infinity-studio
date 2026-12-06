@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { box, draw, merge, sphere, ring, transformed, useCanvasLoop, prefersStill } from "../lib/wire3d.js";
 import { useReveal } from "../lib/reveal.js";
 import "./philosophy.css";
+import Split from "../lib/split.js";
 
 // About · Our philosophy: three uniform principles, each with a small wireframe emblem turning
 // slowly — curiosity a sphere with an orbit (looking around), execution a built cube, progress
@@ -26,7 +27,7 @@ function Emblem({ m }) {
     s.item.ry = s.spin;
     draw(ctx, w, h, [s.item], { x: 0, y: 0, z: -3.8, fov: 0.75 }, { width: 1.1 });
   });
-  return <canvas ref={ref} className="philosophy__emblem" aria-hidden="true" />;
+  return <canvas ref={ref} className="philosophy__emblem mask" aria-hidden="true" />;
 }
 
 export default function Philosophy() {
@@ -35,8 +36,8 @@ export default function Philosophy() {
   return (
     <section ref={ref} id="philosophy" data-design-node="philosophy" className="philosophy" aria-labelledby="philosophy-title">
       <div className="wrap">
-        <h2 id="philosophy-title" className="title rv">
-          Our <span className="gold">philosophy</span>
+        <h2 id="philosophy-title" className="title split">
+          <Split>Our <span className="gold">philosophy</span></Split>
         </h2>
         <ol className="philosophy__list">
           {PRINCIPLES.map((p, i) => (

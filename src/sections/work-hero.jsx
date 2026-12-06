@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { PROJECTS, PILLAR_LABEL, indexOf } from "../lib/projects.js";
 import { useReveal } from "../lib/reveal.js";
 import "./work-hero.css";
+import Split from "../lib/split.js";
 
 // Work hero: the headline over the wireframe space, and the catalogue's contents — the five
 // projects as an editorial index (each links down to the catalogue). Copy unchanged.
@@ -14,8 +15,8 @@ export default function WorkHero() {
       <div className="work-hero__inner wrap">
         <div className="work-hero__copy">
           <p className="label rv">Selected work</p>
-          <h1 id="work-hero-title" className="display rv" style={{ "--d": 1 }}>
-            Ideas are only <span className="gold">the beginning.</span>
+          <h1 id="work-hero-title" className="display split" style={{ "--d": 1 }}>
+            <Split>Ideas are only <span className="gold">the beginning.</span></Split>
           </h1>
           <p className="lead rv" style={{ "--d": 2 }}>
             Explore the campaigns, content and digital experiences we&rsquo;ve created for businesses with different ambitions.

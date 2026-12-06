@@ -3,6 +3,7 @@ import { prefersStill } from "../lib/wire3d.js";
 import { useReveal } from "../lib/reveal.js";
 import "./still-hero.css";
 import "./contact-hero.css";
+import Split from "../lib/split.js";
 
 // Contact hero: the film's Kolkata still (untouched) under an ink tint; the four invitations are
 // buttons that pre-fill "What do you need help with?" in the enquiry form (enquiry:prefill) and
@@ -34,8 +35,8 @@ export default function ContactHero() {
 
       <div className="still-hero__copy wrap">
         <p className="label rv">Everything starts somewhere.</p>
-        <h1 id="contact-hero-title" className="display rv" style={{ "--d": 1 }}>
-          Tell us what you’re <span className="gold">imagining.</span>
+        <h1 id="contact-hero-title" className="display split" style={{ "--d": 1 }}>
+          <Split>Tell us what you’re <span className="gold">imagining.</span></Split>
         </h1>
       </div>
 

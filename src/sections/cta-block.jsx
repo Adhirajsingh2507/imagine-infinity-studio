@@ -3,6 +3,7 @@ import { draw, infinity, progressOf, useCanvasLoop, prefersStill } from "../lib/
 import { look } from "../lib/look.js";
 import { useReveal } from "../lib/reveal.js";
 import "./cta-block.css";
+import Split from "../lib/split.js";
 
 // Shared closing call to action (home-cta, services-cta): a wireframe ∞ — the studio's mark as a
 // glass-like line sculpture — turning slowly while the scroll dollies the camera towards it.
@@ -29,8 +30,8 @@ export default function CtaBlock({ id, title, line, action, href }) {
     <section ref={ref} id={id} data-design-node={id} className="cta-block" aria-labelledby={`${id}-title`}>
       <canvas ref={canvasRef} className="cta-block__canvas" aria-hidden="true" />
       <div className="cta-block__inner wrap">
-        <h2 id={`${id}-title`} className="cta-block__title display rv">
-          {title}
+        <h2 id={`${id}-title`} className="cta-block__title display split">
+          <Split>{title}</Split>
         </h2>
         <p className="lead rv" style={{ "--d": 1 }}>
           {line}

@@ -3,6 +3,7 @@ import { PillarModel } from "../lib/pillar-models.js";
 import PillarScene from "../lib/pillar-scenes.js";
 import { useReveal } from "../lib/reveal.js";
 import "./service-sheet.css";
+import Split from "../lib/split.js";
 
 // One pillar on the Services page as a product sheet (decisions §7), shared by svc-marketing,
 // svc-website-crm, svc-optimisation and svc-ai so all four are uniform. Laptops: the pillar's
@@ -18,7 +19,7 @@ export default function ServiceSheet({ id, pillar, n, name, title, intro, subtit
     <section ref={ref} id={id} data-design-node={id} className="sheet" aria-labelledby={`${id}-title`}>
       <div className="sheet__visual">
         <div className="sheet__sticky">
-          <PillarModel pillar={pillar} track={ref} className="sheet__model" />
+          <PillarModel pillar={pillar} track={ref} className="sheet__model mask" />
         </div>
       </div>
 
@@ -27,8 +28,8 @@ export default function ServiceSheet({ id, pillar, n, name, title, intro, subtit
           <p className="label rv">
             {n} — {name}
           </p>
-          <h2 id={`${id}-title`} className="sheet__title title rv" style={{ "--d": 1 }}>
-            {title}
+          <h2 id={`${id}-title`} className="sheet__title title split" style={{ "--d": 1 }}>
+            <Split>{title}</Split>
           </h2>
           <p className="lead rv" style={{ "--d": 2 }}>
             {intro}

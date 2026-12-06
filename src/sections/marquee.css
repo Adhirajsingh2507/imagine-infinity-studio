@@ -1,0 +1,23 @@
+.marquee {
+  --x: 0.5;
+  overflow: hidden;
+  padding-block: clamp(24px, 5svh, 56px);
+  border-block: 1px solid var(--hair);
+  background: rgb(5 5 5 / 0.6);
+  pointer-events: none;
+  user-select: none;
+}
+.marquee__row {
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(56px, 11vw, 190px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--gold);
+  transform: translate3d(calc(-10% - var(--x) * 30%), 0, 0);
+  will-change: transform;
+}
+.marquee__row--back { -webkit-text-stroke-color: var(--hair-strong); transform: translate3d(calc(-40% + var(--x) * 30%), 0, 0); }

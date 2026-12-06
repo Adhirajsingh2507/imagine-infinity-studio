@@ -12,7 +12,8 @@
   overflow: hidden;
   isolation: isolate;
 }
-.still-hero__media { position: absolute; inset: 0; z-index: -1; background: var(--ink); }
+.still-hero__media { position: absolute; inset: 0; z-index: -1; background: var(--ink); animation: still-open 1800ms var(--ease) both; }
+@keyframes still-open { from { clip-path: inset(14% 18% 14% 18%); } to { clip-path: inset(0); } }
 .still-hero__media img {
   width: 100%;
   height: 100%;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PILLARS, PillarModel } from "../lib/pillar-models.js";
 import { useReveal } from "../lib/reveal.js";
 import "./pillars.css";
+import Split from "../lib/split.js";
 
 // Home · the four pillars as a minimal product catalogue (decisions §7): one wireframe model
 // per pillar on a technical sheet, its number, name, line and link. Four columns on laptops; a
@@ -39,16 +40,16 @@ export default function Pillars() {
     <section ref={ref} id="pillars" data-design-node="pillars" className="pillars" aria-labelledby="pillars-title">
       <header className="pillars__head wrap">
         <p className="label rv">Four pillars. Infinite possibilities.</p>
-        <h2 id="pillars-title" className="title rv" style={{ "--d": 1 }}>
-          Everything your business needs to <span className="gold">move forward.</span>
+        <h2 id="pillars-title" className="title split" style={{ "--d": 1 }}>
+          <Split>Everything your business needs to <span className="gold">move forward.</span></Split>
         </h2>
       </header>
 
       <ul ref={rowRef} className="pillars__row" aria-label="The four pillars">
         {PILLARS.map((p, i) => (
           <li key={p.id} className="pillars__item rv" style={{ "--d": i + 2 }}>
-            <article className="pillars__card" aria-labelledby={`pillar-${p.id}`}>
-              <PillarModel pillar={p.id} className="pillars__model" />
+            <article className="pillars__card" aria-labelledby={`pillar-${p.id}`} data-cursor="Explore">
+              <PillarModel pillar={p.id} className="pillars__model mask" />
               <div className="pillars__text">
                 <p className="pillars__num label">{p.n}</p>
                 <h3 id={`pillar-${p.id}`} className="pillars__name">

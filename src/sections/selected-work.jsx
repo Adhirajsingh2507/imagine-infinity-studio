@@ -3,6 +3,7 @@ import { PROJECTS, PILLAR_LABEL, ProjectPlate, indexOf } from "../lib/projects.j
 import { useReveal } from "../lib/reveal.js";
 import { prefersStill } from "../lib/wire3d.js";
 import "./selected-work.css";
+import Split from "../lib/split.js";
 
 // Home · selected work as an editorial gallery (decisions §7). On laptops the section pins and
 // the five plates travel sideways as the visitor scrolls down (a scroll-controlled sequence);
@@ -11,6 +12,7 @@ import "./selected-work.css";
 export default function SelectedWork() {
   const ref = useRef(null);
   const trackRef = useRef(null);
+  const countRef = useRef(null);
   useReveal(ref);
 
   useEffect(() => {
@@ -33,6 +35,9 @@ export default function SelectedWork() {
       const r = sec.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
       track.style.transform = `translate3d(${(-p * span).toFixed(1)}px,0,0)`;
+      sec.style.setProperty("--p", p.toFixed(4));
+      const n = String(Math.min(PROJECTS.length, 1 + Math.floor(p * PROJECTS.length))).padStart(2, "0");
+      if (countRef.current && countRef.current.textContent !== n) countRef.current.textContent = n;
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(tick);
@@ -55,8 +60,8 @@ export default function SelectedWork() {
         <header className="selected-work__head wrap">
           <div>
             <p className="label rv">Less talk. More creation.</p>
-            <h2 id="selected-work-title" className="title rv" style={{ "--d": 1 }}>
-              We imagine it. <span className="gold">We make it happen.</span>
+            <h2 id="selected-work-title" className="title split" style={{ "--d": 1 }}>
+              <Split>We imagine it. <span className="gold">We make it happen.</span></Split>
             </h2>
           </div>
           <div className="selected-work__aside rv" style={{ "--d": 2 }}>
@@ -70,19 +75,28 @@ export default function SelectedWork() {
         <ul ref={trackRef} className="selected-work__track" aria-label="Selected projects">
           {PROJECTS.map((p, i) => (
             <li key={p.id} className="selected-work__item rv" style={{ "--d": i + 2, "--ratio": p.ratio }}>
-              <a className="selected-work__card" href="work.html">
-                <ProjectPlate project={p} />
+              <a className="selected-work__card" href="work.html" data-cursor="Explore">
+                <ProjectPlate project={p} className="mask" />
                 <span className="selected-work__meta">
                   <span className="label">
                     {indexOf(p)} — {PILLAR_LABEL[p.pillar]}
                   </span>
-                  <span className="selected-work__name">{p.name}</span>
+                  <span className="selected-work__name">
+                    {p.name} <span className="selected-work__arrow" aria-hidden="true">↗</span>
+                  </span>
                   <span className="selected-work__disc">{p.discipline}</span>
                 </span>
               </a>
             </li>
           ))}
         </ul>
+
+        <div className="selected-work__progress wrap" aria-hidden="true">
+          <span className="label">
+            <span ref={countRef}>01</span> / 05
+          </span>
+          <span className="selected-work__bar" />
+        </div>
       </div>
     </section>
   );

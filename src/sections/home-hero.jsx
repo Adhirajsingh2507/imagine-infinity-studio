@@ -4,6 +4,7 @@ import { box, draw, merge, ring, sphere, transformed, useCanvasLoop, prefersStil
 import { canTilt, look, onTiltChange, tapTilt, tiltMode } from "../lib/look.js";
 import { useReveal } from "../lib/reveal.js";
 import "./home-hero.css";
+import Split from "../lib/split.js";
 
 // Home hero (after the Earth film): the spinning globe (unchanged, decisions §2) held in a
 // glass-like wireframe cage — a lat/long shell and two tilted orbits carrying small satellites.
@@ -89,8 +90,8 @@ export default function HomeHero() {
       </div>
 
       <div className="home-hero__copy wrap">
-        <h1 id="home-hero-title" className="home-hero__title display rv" style={{ "--d": 1 }}>
-          The next version of your business <span className="gold">starts here.</span>
+        <h1 id="home-hero-title" className="home-hero__title display split" style={{ "--d": 1 }}>
+          <Split>The next version of your business <span className="gold">starts here.</span></Split>
         </h1>
         <div className="home-hero__aside">
           <p className="lead rv" style={{ "--d": 2 }}>

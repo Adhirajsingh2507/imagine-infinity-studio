@@ -69,6 +69,8 @@
 .projects__open:focus-visible { outline: none; }
 .projects__card:has(.projects__open:focus-visible) { outline: 1px solid var(--gold-hi); outline-offset: 8px; }
 .projects__open:hover { color: var(--gold-hi); }
+.projects__arrow { display: inline-block; color: var(--gold); opacity: 0; transform: translate(-6px, 6px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.projects__card:hover .projects__arrow, .projects__open:focus-visible .projects__arrow { opacity: 1; transform: none; }
 .projects__disc { margin: 0; color: var(--muted); font-size: var(--text-card); }
 .projects__soon { margin: 4px 0 0; }
 .projects__empty { grid-column: 1 / -1; color: var(--muted); }

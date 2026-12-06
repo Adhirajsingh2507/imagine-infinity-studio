@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useReveal } from "../lib/reveal.js";
 import { prefersStill, progressOf } from "../lib/wire3d.js";
 import "./difference.css";
+import Split from "../lib/split.js";
 
 // Home · The Difference as a technical drawing (decisions §7): the expected curve, dashed, and
 // the studio's line, which follows it and then rises beyond it — drawn by the scroll. The three
@@ -50,8 +51,8 @@ export default function Difference() {
     <section ref={ref} id="difference" data-design-node="difference" className="difference" aria-labelledby="difference-title">
       <header className="difference__head wrap">
         <p className="label rv">Not built to follow the curve.</p>
-        <h2 id="difference-title" className="title rv" style={{ "--d": 1 }}>
-          Built to move <span className="gold">beyond it.</span>
+        <h2 id="difference-title" className="title split" style={{ "--d": 1 }}>
+          <Split>Built to move <span className="gold">beyond it.</span></Split>
         </h2>
       </header>
 

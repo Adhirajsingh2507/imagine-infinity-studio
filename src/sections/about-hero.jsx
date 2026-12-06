@@ -3,6 +3,7 @@ import { prefersStill } from "../lib/wire3d.js";
 import { useReveal } from "../lib/reveal.js";
 import "./still-hero.css";
 import "./about-hero.css";
+import Split from "../lib/split.js";
 
 // About hero as a scroll-triggered image sequence (decisions §7): the hero pins while the Earth
 // film's five stills (untouched) cross-fade from orbit down to Kolkata as the visitor scrolls,
@@ -64,8 +65,8 @@ export default function AboutHero() {
 
         <div className="still-hero__copy wrap">
           <p className="label rv">About</p>
-          <h1 id="about-hero-title" className="display rv" style={{ "--d": 1 }}>
-            We think <span className="gold">beyond the obvious.</span>
+          <h1 id="about-hero-title" className="display split" style={{ "--d": 1 }}>
+            <Split>We think <span className="gold">beyond the obvious.</span></Split>
           </h1>
           <p className="still-hero__statement rv" style={{ "--d": 2 }}>
             A studio for businesses that refuse to stand still.

@@ -1,0 +1,59 @@
+.chapters {
+  position: fixed;
+  left: var(--gutter);
+  bottom: 22px;
+  z-index: 45;
+  display: none;
+}
+@media (min-width: 1100px) and (hover: hover) { .chapters { display: block; } }
+.chapters { transition: opacity 500ms var(--ease), transform 500ms var(--ease), visibility 0s; }
+.chapters[data-away] { opacity: 0; transform: translateY(12px); visibility: hidden; transition: opacity 500ms var(--ease), transform 500ms var(--ease), visibility 0s 500ms; }
+.chapters__now {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: rgb(5 5 5 / 0.66);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cream);
+  cursor: pointer;
+}
+.chapters__now:hover { border-color: var(--hair-strong); }
+.chapters__now:focus-visible { outline: 1px solid var(--gold-hi); outline-offset: 3px; }
+.chapters__n { color: var(--gold); }
+.chapters__bar { --p: 0; grid-column: 1 / -1; height: 1px; width: 168px; background: linear-gradient(var(--gold-hi), var(--gold-hi)) left / calc(var(--p) * 100%) 100% no-repeat, var(--hair); }
+.chapters__list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 6px 0;
+  min-width: 220px;
+  background: rgb(5 5 5 / 0.92);
+  border: 1px solid var(--hair-strong);
+}
+.chapters__list[hidden] { display: none; }
+.chapters--open .chapters__list { animation: chapters-in 400ms var(--ease); }
+@keyframes chapters-in { from { opacity: 0; transform: translateY(8px); } }
+.chapters__list a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+}
+.chapters__list a:hover, .chapters__list a[aria-current="true"] { color: var(--gold-hi); background: rgb(201 162 39 / 0.06); }

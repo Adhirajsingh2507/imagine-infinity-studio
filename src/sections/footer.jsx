@@ -26,6 +26,17 @@ export default function Footer({ current } = {}) {
   return (
     <footer ref={ref} id="footer" data-design-node="footer" className="footer">
       <div className="footer__inner wrap">
+        {current !== "contact" && (
+          <a className="footer__cta rv" href="contact.html" data-cursor="Explore">
+            <span className="label">Start the conversation</span>
+            <span className="footer__cta-word">
+              Contact
+              <span className="footer__cta-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+          </a>
+        )}
         <div className="footer__top">
           <img className="footer__logo rv" src="/assets/logo.webp" alt="Imagine Infinity Studio" width="800" height="341" loading="lazy" decoding="async" />
           <div className="footer__lines rv" style={{ "--d": 1 }}>
@@ -73,6 +84,10 @@ export default function Footer({ current } = {}) {
             <p className="footer__place">Kolkata, India</p>
           </div>
         </div>
+
+        <p className="footer__mark" aria-hidden="true">
+          Imagine Infinity Studio
+        </p>
 
         <div className="footer__base">
           <p className="footer__legal">© 2026 Imagine Infinity Studio. All rights reserved.</p>

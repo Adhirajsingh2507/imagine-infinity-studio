@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { FILTERS, FORMAT, PILLAR_LABEL, PROJECTS, ProjectPlate, indexOf } from "../lib/projects.js";
 import { useReveal } from "../lib/reveal.js";
 import "./projects.css";
+import Split from "../lib/split.js";
 
 // Work · the catalogue (decisions §7): the case-study format, pillar filters, and the five
 // projects as an editorial grid of plates. Choosing one opens an in-page panel (native
@@ -64,8 +65,8 @@ export default function Projects() {
     <section ref={ref} id="projects" data-design-node="projects" className="projects" aria-labelledby="projects-title">
       <div className="wrap">
         <header className="projects__head">
-          <h2 id="projects-title" className="title rv">
-            <span className="gold">Projects</span>
+          <h2 id="projects-title" className="title split">
+            <Split><span className="gold">Projects</span></Split>
           </h2>
           <div className="projects__format rv" style={{ "--d": 1 }}>
             <p className="label label--muted">Every case study shows</p>
@@ -97,14 +98,14 @@ export default function Projects() {
         <ul id={`${uid}-list`} className="projects__grid" aria-label="Projects" key={filter}>
           {visible.map((p) => (
             <li key={p.id} className={`projects__item projects__item--${p.id}`}>
-              <article className="projects__card" aria-labelledby={`${uid}-${p.id}`}>
-                <ProjectPlate project={p} />
+              <article className="projects__card" aria-labelledby={`${uid}-${p.id}`} data-cursor="Explore">
+                <ProjectPlate project={p} className="mask" />
                 <p className="projects__meta label">
                   {indexOf(p)} — {PILLAR_LABEL[p.pillar]}
                 </p>
                 <h3 className="projects__name">
                   <button id={`${uid}-${p.id}`} type="button" className="projects__open" aria-haspopup="dialog" aria-controls={`${uid}-panel`} onClick={(e) => openPanel(p, e.currentTarget)}>
-                    {p.name}
+                    {p.name} <span className="projects__arrow" aria-hidden="true">↗</span>
                   </button>
                 </h3>
                 <p className="projects__disc">{p.discipline}</p>

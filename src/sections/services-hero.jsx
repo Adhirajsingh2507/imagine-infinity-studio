@@ -4,6 +4,7 @@ import { prefersStill } from "../lib/wire3d.js";
 import { useReveal } from "../lib/reveal.js";
 import "./still-hero.css";
 import "./services-hero.css";
+import Split from "../lib/split.js";
 
 // Services hero: the Earth film's still (2-earth, untouched) full-bleed under an ink tint,
 // slowly pushing in as the page scrolls; the headline; a catalogue index of the four pillars.
@@ -104,8 +105,8 @@ export default function ServicesHero() {
 
       <div className="still-hero__copy wrap">
         <p className="label rv">Services</p>
-        <h1 id="services-hero-title" className="display rv" style={{ "--d": 1 }}>
-          Four pillars. <span className="gold">One connected studio.</span>
+        <h1 id="services-hero-title" className="display split" style={{ "--d": 1 }}>
+          <Split>Four pillars. <span className="gold">One connected studio.</span></Split>
         </h1>
         <div className="still-hero__text">
           <p className="still-hero__statement rv" style={{ "--d": 2 }}>

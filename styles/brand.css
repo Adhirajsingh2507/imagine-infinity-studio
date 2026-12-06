@@ -164,6 +164,26 @@ h1, h2 { line-height: 0.98; }
 .swipe-controls button[aria-disabled="true"] { opacity: 0.35; }
 .swipe-controls p { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; color: var(--muted); min-width: 64px; text-align: center; }
 
+/* Headlines (decisions §8): each word rises out of its own mask, one after another (lib/split.js). */
+.w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.w__i { display: inline-block; transition: transform 1200ms var(--ease); transition-delay: calc(var(--d, 0) * 110ms + var(--w, 0) * 55ms); }
+[data-reveal="pending"] .w__i { transform: translateY(112%); }
+
+/* Mask reveal: images and models open from a smaller frame to full size as they come in. */
+.mask { transition: clip-path 1500ms var(--ease); transition-delay: calc(var(--d, 0) * 110ms); clip-path: inset(0); }
+[data-reveal="pending"] .mask { clip-path: inset(12% 10% 12% 10%); }
+
+/* Page-to-page: the new page wipes up over the old one (native cross-document view transitions;
+   browsers without them simply load the page). */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: page-out 700ms var(--ease) both; }
+::view-transition-new(root) { animation: page-in 900ms var(--ease) both; }
+@keyframes page-out { to { opacity: 0.25; transform: translateY(-4%) scale(0.98); } }
+@keyframes page-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
 @media (prefers-reduced-motion: reduce) {
   [data-reveal="pending"] .rv { opacity: 1; transform: none; }
+  [data-reveal="pending"] .w__i { transform: none; }
+  [data-reveal="pending"] .mask { clip-path: none; }
+  @view-transition { navigation: none; }
 }

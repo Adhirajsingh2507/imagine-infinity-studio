@@ -9,6 +9,23 @@ Last updated: 2026-12-07.
 
 ---
 
+## 8. Cinematic motion pass (owner, 2026-12-07)
+
+The owner passed on a redesign spec (Lando Norris for motion, Santioni Spirits for storytelling).
+Built on `redesign/cinematic` without new dependencies (CLAUDE.md forbids GSAP, Lenis, Three.js):
+
+| Spec item | Built as |
+|---|---|
+| Cinematic video hero | The Earth film (unchanged) gains a "Scroll to explore" cue on stage 1; the hero globe stage already scales with the scroll (§7). |
+| Screen-wipe transitions | Native cross-document view transitions: the new page wipes up over the old (`@view-transition` in brand.css); no-op in browsers without them and under reduced motion. Mask reveals (`.mask`): plates, models, portrait and film-still heroes open from a smaller frame. |
+| Sticky storytelling · horizontal gallery | Already in §7 (film, service sheets, work strip); the work strip gains a 01/05 counter and progress line. |
+| Animated typography | Every display headline rises word by word out of masks (`lib/split.js`); an oversized outlined marquee of the four pillars slides with the scroll on Home. |
+| Custom cursor | `sections/cursor.jsx`: gold ring; grows on links; "Explore" disc on cards, "Scroll" on the film; pinches on click. Mouse only — off on touch, reduced motion and automation; text fields keep their cursor. |
+| Interactive project cards | Hover zoom, gold arrow slides in, "Explore" cursor; the case-study panel as before. |
+| Chapter navigation | `sections/chapters.jsx`: bottom-left readout (number, chapter, page-progress line) opening into the list of chapters; laptops only; steps aside when the footer arrives. |
+| Cinematic footer | Oversized "Contact ↗" action (not on the Contact page) and an outlined full-width "Imagine Infinity Studio" sign-off. |
+| Avoid list | No forced rotation (the film's upright hint never blocks), no hover-only content, no new 3D beyond §7. |
+
 ## 7. Cinematic black & gold redesign (owner, 2026-12-07) — supersedes §1, §1b ornament, §1d look
 
 Owner's brief: "revamp whole aesthetic website. keep the blender video, content and everything but
@@ -238,3 +255,6 @@ Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISA
   sequences; all five pages restyled. Checked: build + check pass; one h1 per page; no sideways
   scroll at 360 × 740 or 844 × 390; no text under 12 px; opening, intro, film stages, scroll views
   and the About sequence verified in a real-visitor run; 795 protected checksums identical.
+- 2026-12-07 — **Motion pass** (§8): page wipes, word-by-word headlines, mask reveals, custom
+  cursor, chapter readout, marquee, cinematic footer, film scroll cue, gallery progress. Build +
+  check pass; no sideways scroll at 360 × 740 / 844 × 390; visitor-mode run with no errors.

@@ -1,0 +1,46 @@
+.cursor { display: none; }
+.has-cursor .cursor {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 300; /* above the opening (200) */
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.has-cursor .cursor::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--gold-hi);
+  border-radius: 50%;
+  translate: -50% -50%;
+  left: 0;
+  top: 0;
+  transition: width 450ms var(--ease), height 450ms var(--ease), background 450ms var(--ease), opacity 300ms, scale 200ms var(--ease);
+}
+.cursor[data-state="link"]::before { width: 48px; height: 48px; background: rgb(201 162 39 / 0.12); }
+.cursor[data-state="word"]::before { width: 84px; height: 84px; background: var(--gold); border-color: var(--gold); }
+.cursor[data-state="hidden"]::before { opacity: 0; }
+.cursor--down::before { scale: 0.75; }
+.cursor__label {
+  position: absolute;
+  translate: -50% -50%;
+  left: 0;
+  top: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+  white-space: nowrap;
+}
+.cursor[data-state="word"] .cursor__label { opacity: 1; }
+/* The ring replaces the arrow; text fields keep their normal cursor. */
+.has-cursor, .has-cursor * { cursor: none !important; }
+.has-cursor :is(input, textarea, select, [contenteditable]) { cursor: auto !important; }
