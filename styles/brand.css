@@ -115,7 +115,7 @@ h1, h2 { line-height: 0.98; }
   text-decoration: none;
   cursor: pointer;
   border-radius: 0;
-  transition: background 400ms var(--ease), color 400ms var(--ease), border-color 400ms var(--ease);
+  transition: background 400ms var(--ease), color 400ms var(--ease), border-color 400ms var(--ease), translate 500ms var(--ease);
 }
 .btn:hover { background: var(--gold); color: var(--ink); }
 .btn--quiet { border-color: var(--hair-strong); color: var(--cream); }

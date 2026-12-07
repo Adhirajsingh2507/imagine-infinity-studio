@@ -9,6 +9,15 @@ Last updated: 2026-12-07.
 
 ---
 
+## 10. Grain, light and magnetism (owner, 2026-12-07)
+
+From the owner's "cinema reel meets interactive story" spec — everything else in it was already
+built (§7–§9). Added: a faint animated **film grain** over the whole page (#37; still under
+reduced motion); a soft **gold light** behind the wireframe that drifts across the frame over
+the length of the page, so the colour shifts from chapter to chapter (#16/#38, transform only);
+**magnetic buttons** on laptops (#28 — `.btn` leans up to 8 px towards the mouse). No new
+dependencies; touch and reduced motion unaffected except the still grain.
+
 ## 9. Mobile-first pass (owner, 2026-12-07)
 
 From the owner's mobile blueprint (thumb-zone chrome, film-reel chapter scrubber, sticky
@@ -276,3 +285,5 @@ Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISA
 - 2026-12-07 — **Mobile-first pass** (§9): phone chapter pill with scrub, pinned service models
   with view switcher, swipe-row focus, angled section wipes, work-row controls, 52 px phone bar.
   Build + check pass; no sideways scroll at 360 × 740 / 844 × 390; tested on an emulated Pixel 7.
+- 2026-12-07 — **Grain, light, magnetism** (§10). Build + check pass; no sideways scroll at
+  360 × 740 / 844 × 390; protected checksums identical.

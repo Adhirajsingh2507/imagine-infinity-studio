@@ -6,7 +6,9 @@ import "./space.css";
 // The wireframe space behind every page (decisions §7): a faceted gold valley — ice-cut ridges
 // either side of a straight road — under a faint star field. Scrolling drives the camera down
 // the road (the "vertical drive"); the mouse, or the phone's tilt once the visitor allows it,
-// turns the view a little. Decorative only. Reduced motion: one still frame, no drift.
+// turns the view a little. A soft gold light drifts behind the lines as the page goes on (the
+// colour shifts from chapter to chapter), and a faint film grain sits over the whole page.
+// Decorative only. Reduced motion: one still frame, no drift, still grain.
 
 const STEP = 2; // grid spacing, world units
 const SCROLL_UNITS = 1 / 28; // world units per scrolled pixel
@@ -30,6 +32,7 @@ const STARS = (() => {
 
 export default function Space() {
   const ref = useRef(null);
+  const glowRef = useRef(null);
   const st = useRef(null);
   if (!st.current) st.current = { z: 0, drift: 0, terrain: { m: mesh(), fade: [4, 64], nearFade: [0.5, 5], alpha: 0.9 } };
 
@@ -43,6 +46,10 @@ export default function Space() {
       const target = window.scrollY * SCROLL_UNITS + s.drift;
       s.z += (target - s.z) * (still || !dt ? 1 : 1 - Math.exp(-dt * 4));
       const l = look(dt);
+      // the light wanders across the frame over the length of the page
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const f = max > 0 ? scrollY / max : 0;
+      glowRef.current?.style.setProperty("transform", `translate3d(${(Math.sin(f * Math.PI * 3) * w * 0.28).toFixed(0)}px, ${((0.18 + 0.5 * Math.sin(f * Math.PI)) * h).toFixed(0)}px, 0)`);
       const cam = { x: l.x * 0.6, y: 2.1, z: s.z, yaw: l.x * 0.14, pitch: -0.12 - l.y * 0.05, fov: phone ? 1.15 : 0.95, near: 0.1 };
 
       // stars: fixed to the sky, they only turn with the view
@@ -89,9 +96,13 @@ export default function Space() {
   );
 
   return (
-    <div id="space" data-design-node="space" className="space" aria-hidden="true">
-      <canvas ref={ref} className="space__canvas" />
-      <div className="space__veil" />
-    </div>
+    <>
+      <div id="space" data-design-node="space" className="space" aria-hidden="true">
+        <div ref={glowRef} className="space__glow" />
+        <canvas ref={ref} className="space__canvas" />
+        <div className="space__veil" />
+      </div>
+      <div className="grain" aria-hidden="true" />
+    </>
   );
 }

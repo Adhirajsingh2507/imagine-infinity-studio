@@ -5,7 +5,8 @@ import "./cursor.css";
 // Custom cursor (decisions §8), mouse only: a small gold ring that trails the pointer. Over a link
 // or button it grows; over anything marked data-cursor="Explore" (cards) or "Scroll" (the film) it
 // becomes a disc carrying that word; it pinches on click. Off on touch screens, under reduced
-// motion and for automation; over text fields the normal cursor returns.
+// motion and for automation; over text fields the normal cursor returns. Buttons (.btn) are
+// magnetic: they lean a little towards the pointer and settle back when it leaves.
 
 export default function Cursor() {
   const ref = useRef(null);
@@ -16,6 +17,11 @@ export default function Cursor() {
     const root = document.documentElement;
     const label = el.firstElementChild;
     let x = -100, y = -100, cx = x, cy = y, raf = 0, seen = false;
+    let magnet = null;
+    const release = () => {
+      if (magnet) magnet.style.translate = "";
+      magnet = null;
+    };
 
     const loop = () => {
       cx += (x - cx) * 0.22;
@@ -34,6 +40,14 @@ export default function Cursor() {
         root.classList.add("has-cursor");
       }
       if (!raf) raf = requestAnimationFrame(loop);
+      const btn = e.target instanceof Element ? e.target.closest(".btn") : null;
+      if (btn !== magnet) release();
+      if (btn) {
+        magnet = btn;
+        const r = btn.getBoundingClientRect();
+        const lean = (d, max) => Math.max(-max, Math.min(max, d * 0.2)).toFixed(1);
+        btn.style.translate = `${lean(x - r.left - r.width / 2, 8)}px ${lean(y - r.top - r.height / 2, 5)}px`;
+      }
     };
     const onOver = (e) => {
       const t = e.target instanceof Element ? e.target : null;
@@ -53,6 +67,7 @@ export default function Cursor() {
     document.addEventListener("pointerup", onUp);
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
+      release();
       cancelAnimationFrame(raf);
       root.classList.remove("has-cursor");
       removeEventListener("pointermove", onMove);
