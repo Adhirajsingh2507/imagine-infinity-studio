@@ -26,7 +26,7 @@ export default function AboutHero() {
     let raf = 0;
     const tick = () => {
       raf = 0;
-      const r = el.getBoundingClientRect();
+      const r = (el.querySelector(".about-hero__track") ?? el).getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
       el.style.setProperty("--q", p.toFixed(3));
       setFrame(Math.min(FRAMES.length - 1, Math.floor(p * FRAMES.length)));
@@ -47,6 +47,7 @@ export default function AboutHero() {
 
   return (
     <section ref={ref} id="about-hero" data-design-node="about-hero" className={`about-hero${seq ? " about-hero--seq" : ""}`} aria-labelledby="about-hero-title">
+      <div className="about-hero__track">
       <div className="about-hero__pin still-hero">
         <div className="still-hero__media" aria-hidden="true">
           {shown.map((id, i) => (
@@ -71,14 +72,18 @@ export default function AboutHero() {
           <p className="still-hero__statement rv" style={{ "--d": 2 }}>
             A studio for businesses that refuse to stand still.
           </p>
-          <div className="still-hero__text">
-            <p className="body rv" style={{ "--d": 3 }}>
-              Imagine Infinity Studio brings marketing, digital experiences, optimisation and AI together to help businesses adapt to a changing world.
-            </p>
-            <p className="body rv" style={{ "--d": 4 }}>
-              We believe the best work happens when creative thinking meets technical execution — and both are connected to a real business objective.
-            </p>
-          </div>
+        </div>
+      </div>
+      </div>
+
+      <div className="about-hero__after">
+        <div className="still-hero__text">
+          <p className="body rv" style={{ "--d": 1 }}>
+            Imagine Infinity Studio brings marketing, digital experiences, optimisation and AI together to help businesses adapt to a changing world.
+          </p>
+          <p className="body rv" style={{ "--d": 2 }}>
+            We believe the best work happens when creative thinking meets technical execution — and both are connected to a real business objective.
+          </p>
         </div>
       </div>
     </section>

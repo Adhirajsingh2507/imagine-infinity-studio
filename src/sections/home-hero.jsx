@@ -67,7 +67,9 @@ export default function HomeHero() {
     );
     const items = [...s.items, { m: satMesh }];
     // the globe's planet fills 67% of its box; its box is the stage's shorter side × 0.78
-    const planetPx = Math.min(w, h) * 0.78 * 0.6725 * 0.5;
+    // (× 0.94 on upright phones, where the globe has its own stage — home-hero.css)
+    const k = innerWidth <= 860 && innerHeight > innerWidth ? 0.94 : 0.78;
+    const planetPx = Math.min(w, h) * k * 0.6725 * 0.5;
     const fov = 0.6;
     const f = h / 2 / Math.tan(fov / 2);
     const d = (f * 1.04) / planetPx;

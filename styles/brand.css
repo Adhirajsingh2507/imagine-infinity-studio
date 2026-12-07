@@ -122,6 +122,10 @@ h1, h2 { line-height: 0.98; }
 .btn--quiet:hover { border-color: var(--gold); background: transparent; color: var(--gold-hi); }
 
 .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.16em;
@@ -165,7 +169,7 @@ h1, h2 { line-height: 0.98; }
 .swipe-controls p { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; color: var(--muted); min-width: 64px; text-align: center; }
 
 /* Headlines (decisions §8): each word rises out of its own mask, one after another (lib/split.js). */
-.w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.04em 0 0.26em; margin: -0.04em 0 -0.26em; }
 .w__i { display: inline-block; transition: transform 1200ms var(--ease); transition-delay: calc(var(--d, 0) * 110ms + var(--w, 0) * 55ms); }
 [data-reveal="pending"] .w__i { transform: translateY(112%); }
 

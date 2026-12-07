@@ -211,6 +211,7 @@
 
 @media (max-width: 760px) {
   .earth-film__line { font-size: clamp(2rem, 10vw, 3.2rem); }
+  .earth-film__hud { top: calc(var(--nav-h) + 64px); left: 50%; transform: translateX(-50%); white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

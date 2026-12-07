@@ -1,7 +1,11 @@
-.about-hero--seq { height: 300svh; }
+.about-hero--seq .about-hero__track { height: 300svh; }
 .about-hero--seq .about-hero__pin { position: sticky; top: 0; height: 100svh; min-height: 0; }
 .about-hero .still-hero__media picture { position: absolute; inset: 0; opacity: 0; transition: opacity 1200ms var(--ease); }
 .about-hero .still-hero__media picture[data-on] { opacity: 1; }
 .about-hero .still-hero__media::after { z-index: 1; }
 .about-hero__hud { position: absolute; top: calc(var(--nav-h) + 24px); right: var(--gutter); color: var(--gold-hi); }
 .about-hero .still-hero__copy .display { max-width: 12ch; }
+
+/* The two paragraphs follow the sequence, on a calm ink band — the images carry the hero. */
+.about-hero__after { padding-block: clamp(48px, 9svh, 96px); background: rgb(5 5 5 / 0.85); width: 100%; padding-inline: max(var(--gutter), (100% - var(--content-width)) / 2); }
+.about-hero__after .still-hero__text { margin: 0; }

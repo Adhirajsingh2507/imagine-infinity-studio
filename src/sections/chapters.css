@@ -67,6 +67,7 @@
     transform: translateX(-50%);
   }
   .chapters[data-away] { transform: translate(-50%, 12px); }
+  .chapters[data-down]:not(.chapters--open) { opacity: 0; visibility: hidden; transform: translate(-50%, 24px); transition: opacity 400ms var(--ease), transform 400ms var(--ease), visibility 0s 400ms; }
   .chapters__now { border-radius: 999px; padding: 8px 18px; min-width: 200px; white-space: nowrap; touch-action: pan-y; }
   .chapters__bar { width: 100%; }
   .chapters__list { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; }

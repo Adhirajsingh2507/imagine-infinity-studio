@@ -17,7 +17,14 @@ export default function Chapters({ chapters }) {
 
   useEffect(() => {
     let raf = 0;
+    let lastY = scrollY;
     const tick = () => {
+      // phones: the pill gets out of the way while reading down, returns on the way back up
+      const dy = scrollY - lastY;
+      if (Math.abs(dy) > 6) {
+        boxRef.current?.toggleAttribute("data-down", dy > 0 && scrollY > 120);
+        lastY = scrollY;
+      }
       raf = 0;
       const max = document.documentElement.scrollHeight - innerHeight;
       barRef.current?.style.setProperty("--p", (max > 0 ? scrollY / max : 0).toFixed(4));

@@ -39,3 +39,5 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+.project-plate__cap span { white-space: nowrap; }
+@media (max-width: 480px) { .project-plate__cap span:first-child { display: none; } }

@@ -9,7 +9,9 @@ import Split from "../lib/split.js";
 // svc-website-crm, svc-optimisation and svc-ai so all four are uniform. Laptops: the pillar's
 // wireframe model pinned on the left, turning through four views as the visitor scrolls the
 // sheet; on the right the heading, the schematic drawing (pillar scene), the full spec list —
-// every item visible, word for word — the closing line, the CTA and the next pillar.
+// every item visible, word for word — the closing line, the CTA and the next pillar. On phones
+// the groups become a swipe row of cards, so the page reads as pictures and cards, not a wall
+// of text (decisions §11).
 
 export default function ServiceSheet({ id, pillar, n, name, title, intro, subtitle, groups, statement, note, action, next }) {
   const ref = useRef(null);
@@ -39,8 +41,14 @@ export default function ServiceSheet({ id, pillar, n, name, title, intro, subtit
         <PillarScene pillar={pillar} className="sheet__scene rv" />
 
         <div className="sheet__spec">
-          <h3 className="sheet__subtitle label">{subtitle}</h3>
-          <ol className="sheet__groups">
+          <h3 className="sheet__subtitle label">
+            {subtitle}
+            <span className="sheet__swipe" aria-hidden="true">
+              Swipe →
+            </span>
+          </h3>
+          {/* Phones: one card per group in a swipe row (every item still on its card). */}
+          <ol className="sheet__groups" tabIndex={0} aria-label={`${name}: ${subtitle}`}>
             {groups.map((g, i) => (
               <li key={g.title} className="sheet__group rv">
                 <p className="sheet__index" aria-hidden="true">

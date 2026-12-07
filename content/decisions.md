@@ -9,6 +9,26 @@ Last updated: 2026-12-07.
 
 ---
 
+## 11. Mobile audit and visual-first phones (owner, 2026-12-07)
+
+Owner: "open a mobile emulator and find all the gaps — overlapping text, missing text and more —
+and fix it; keep it visual heavy, not text heavy." Audited every page in visitor mode on iPhone SE
+(375 × 667), Pixel 7, Galaxy S9+ and iPhone 14 Pro Max (script: overlaps, clipped and invisible
+text, small type, tap targets, sideways scroll; plus screenshots every half screen).
+
+**Fixed:** headline word masks clipped descenders (g, p) on every heading; the phone chapter pill
+covered buttons and headlines (it now steps away while scrolling down and returns on the way
+up); the film's stage readout ran into "Skip film"; the About stage readout sat on the headline;
+plate and model captions broke mid-label; the service model's two caption halves collided; view
+buttons wrapped; text links were ~33 px tall (now 44 px).
+
+**Visual-first on phones** (copy unchanged, nothing removed): the home globe gets its own stage
+above the words (bigger, nothing on top of it); the About sequence carries only the headline and
+its line — the two paragraphs follow on an ink band; the Services lists become a swipe row of
+cards per pillar (every item still on its card, "Swipe →" cue, keyboard-scrollable), so each
+pillar reads as model → cards rather than a wall of text; on short phones (≤ 760 px tall) the
+model no longer pins.
+
 ## 10. Grain, light and magnetism (owner, 2026-12-07)
 
 From the owner's "cinema reel meets interactive story" spec — everything else in it was already

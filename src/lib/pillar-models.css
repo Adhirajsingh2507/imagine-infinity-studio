@@ -27,6 +27,8 @@
     linear-gradient(var(--c), var(--c)) bottom right / 1px var(--b);
   background-repeat: no-repeat;
 }
+.pillar-model__caption span { white-space: nowrap; }
+.pillar-model__views button { white-space: nowrap; }
 .pillar-model__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pillar-model__caption {
   position: absolute;
