@@ -44,3 +44,9 @@
 /* The ring replaces the arrow; text fields keep their normal cursor. */
 .has-cursor, .has-cursor * { cursor: none !important; }
 .has-cursor :is(input, textarea, select, [contenteditable]) { cursor: auto !important; }
+/* A modal <dialog> (the case-study panel) sits in the browser's top layer, above the ring, so the
+   ring can't be seen there: while one is open, the normal cursor comes back and the ring steps aside. */
+.has-cursor:has(dialog[open]) .cursor { display: none; }
+.has-cursor:has(dialog[open]), .has-cursor:has(dialog[open]) * { cursor: auto !important; }
+.has-cursor dialog[open] :is(a, button, [role="button"], label) { cursor: pointer !important; }
+.has-cursor dialog[open]::backdrop { cursor: auto; }
