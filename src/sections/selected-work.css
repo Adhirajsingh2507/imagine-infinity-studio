@@ -39,6 +39,7 @@
 .selected-work__disc { font-size: var(--text-card); color: var(--muted); }
 
 @media (max-width: 960px) {
+  .selected-work__controls { display: flex; margin-top: 0; }
   .selected-work__card .project-plate { height: auto; width: min(78vw, 420px); aspect-ratio: var(--ratio); max-height: 60svh; }
 }
 

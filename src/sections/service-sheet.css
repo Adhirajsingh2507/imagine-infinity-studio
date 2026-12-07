@@ -17,7 +17,7 @@
   place-items: center;
   padding: clamp(16px, 3vw, 48px);
 }
-.sheet__model { --model-ratio: 1; width: min(100%, calc(100svh - var(--nav-h) - var(--bar-h) - 64px)); }
+.sheet__model { --model-ratio: 1; width: min(100%, calc(100svh - var(--nav-h) - var(--bar-h) - 120px)); }
 
 .sheet__body {
   display: grid;
@@ -64,8 +64,18 @@
 
 @media (max-width: 960px) {
   .sheet { grid-template-columns: 1fr; width: 100%; }
-  .sheet__visual { border-right: 0; }
-  .sheet__sticky { position: relative; top: auto; height: auto; padding: calc(var(--bar-h) + 24px) var(--gutter) 0; }
-  .sheet__model { width: min(100%, 520px); }
+  /* Phones: the model stays pinned in the top of the screen while the copy scrolls beneath it
+     (sticky scrollytelling); the view switcher sits under it. */
+  .sheet__visual {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--bar-h));
+    z-index: 2;
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+    background: var(--ink);
+  }
+  .sheet__sticky { position: static; height: auto; padding: 10px var(--gutter) 12px; }
+  .sheet__model .pillar-model { height: 30svh; aspect-ratio: auto; }
+  .sheet__model .pillar-model__views button { padding: 0 9px; }
   .sheet__body { padding: 40px var(--gutter) 72px; }
 }

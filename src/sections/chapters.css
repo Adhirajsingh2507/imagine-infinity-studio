@@ -57,3 +57,19 @@
   text-decoration: none;
 }
 .chapters__list a:hover, .chapters__list a[aria-current="true"] { color: var(--gold-hi); background: rgb(201 162 39 / 0.06); }
+
+/* Phones: a pill in the thumb zone, centred above the safe area; drag across it to scrub. */
+@media (max-width: 1099px), (hover: none) {
+  .chapters {
+    display: block;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+  }
+  .chapters[data-away] { transform: translate(-50%, 12px); }
+  .chapters__now { border-radius: 999px; padding: 8px 18px; min-width: 200px; white-space: nowrap; touch-action: pan-y; }
+  .chapters__bar { width: 100%; }
+  .chapters__list { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; }
+}
+.chapters[data-film] { opacity: 0; visibility: hidden; transition: opacity 500ms var(--ease), visibility 0s 500ms; }
+body:has(:is(input, textarea, select):focus) .chapters { opacity: 0; visibility: hidden; }

@@ -10,7 +10,7 @@ export default function Founder() {
   const ref = useRef(null);
   useReveal(ref);
   return (
-    <section ref={ref} id="founder" data-design-node="founder" className="founder" aria-labelledby="founder-title">
+    <section ref={ref} id="founder" data-design-node="founder" className="founder wipe" aria-labelledby="founder-title">
       <div className="founder__inner wrap">
         <figure className="founder__portrait media-placeholder rv mask" aria-label="Image coming soon: portrait of Mohit Shaw, founder">
           <span className="founder__mono" aria-hidden="true">

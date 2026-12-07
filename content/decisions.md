@@ -9,6 +9,21 @@ Last updated: 2026-12-07.
 
 ---
 
+## 9. Mobile-first pass (owner, 2026-12-07)
+
+From the owner's mobile blueprint (thumb-zone chrome, film-reel chapter scrubber, sticky
+scrollytelling, view switcher, GPU-only motion). Built without new dependencies:
+
+| Spec item | Built as |
+|---|---|
+| Thumb-zone chrome | Top bar 52 px on phones; the chapter readout becomes a pill above the bottom safe area. |
+| Film-reel chapter scrubber | Tap the pill for the chapter list; drag across it to scrub chapter to chapter (touch). Hidden over the Earth film (own stage readout), while a form field has focus and at the footer. |
+| Sticky scrollytelling | Services on phones: the pillar model stays pinned in the top of the screen while the spec copy scrolls beneath it, turning through its views. |
+| Director's-cut view switcher | Front · Three-quarter · Profile · Plan buttons under every service model (phones and laptops); a tap picks the view until the scroll moves on. |
+| Work / pillars carousels | Native swipe rows: the centred card full size, neighbours recede (CSS scroll-driven `view(inline)`); the home work row gains previous/next controls and a counter. |
+| Section transitions | Sections with their own ground wipe in on an angle (CSS scroll-driven `view()`), clip-path only. |
+| Not built (conflicts) | Services lists as accordions/tabs — the owner's rule is that all lists stay visible (§1d). Curtain-reveal footer — the sections are transparent over the wireframe space, so a footer underneath would show through. Weight-shifting headlines — letter-spacing/weight animate layout, not GPU-only. |
+
 ## 8. Cinematic motion pass (owner, 2026-12-07)
 
 The owner passed on a redesign spec (Lando Norris for motion, Santioni Spirits for storytelling).
@@ -258,3 +273,6 @@ Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISA
 - 2026-12-07 — **Motion pass** (§8): page wipes, word-by-word headlines, mask reveals, custom
   cursor, chapter readout, marquee, cinematic footer, film scroll cue, gallery progress. Build +
   check pass; no sideways scroll at 360 × 740 / 844 × 390; visitor-mode run with no errors.
+- 2026-12-07 — **Mobile-first pass** (§9): phone chapter pill with scrub, pinned service models
+  with view switcher, swipe-row focus, angled section wipes, work-row controls, 52 px phone bar.
+  Build + check pass; no sideways scroll at 360 × 740 / 844 × 390; tested on an emulated Pixel 7.

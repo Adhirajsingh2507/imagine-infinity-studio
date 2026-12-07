@@ -34,7 +34,7 @@ export default function Philosophy() {
   const ref = useRef(null);
   useReveal(ref);
   return (
-    <section ref={ref} id="philosophy" data-design-node="philosophy" className="philosophy" aria-labelledby="philosophy-title">
+    <section ref={ref} id="philosophy" data-design-node="philosophy" className="philosophy wipe" aria-labelledby="philosophy-title">
       <div className="wrap">
         <h2 id="philosophy-title" className="title split">
           <Split>Our <span className="gold">philosophy</span></Split>

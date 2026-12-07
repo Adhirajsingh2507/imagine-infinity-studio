@@ -16,7 +16,7 @@ export default function ServiceSheet({ id, pillar, n, name, title, intro, subtit
   useReveal(ref, 0.05);
 
   return (
-    <section ref={ref} id={id} data-design-node={id} className="sheet" aria-labelledby={`${id}-title`}>
+    <section ref={ref} id={id} data-design-node={id} className="sheet wipe" aria-labelledby={`${id}-title`}>
       <div className="sheet__visual">
         <div className="sheet__sticky">
           <PillarModel pillar={pillar} track={ref} className="sheet__model mask" />

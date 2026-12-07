@@ -188,7 +188,7 @@ export default function Enquiry() {
       ref={sectionRef}
       id="enquiry"
       data-design-node="enquiry"
-      className="enquiry"
+      className="enquiry wipe"
       aria-labelledby={id("title")}
     >
       <div className="enquiry__inner wrap">

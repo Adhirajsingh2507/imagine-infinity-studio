@@ -181,9 +181,25 @@ h1, h2 { line-height: 0.98; }
 @keyframes page-out { to { opacity: 0.25; transform: translateY(-4%) scale(0.98); } }
 @keyframes page-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 
+/* Phones: a slimmer top bar (decisions §9). */
+@media (max-width: 860px) { :root { --nav-h: 52px; } }
+
+/* Native scroll-driven motion (decisions §9), where supported; elsewhere nothing changes.
+   Sections with their own ground wipe in on an angle as they arrive; in phone swipe rows the
+   card in the middle is full size and its neighbours recede. Transform/opacity/clip only. */
+@supports (animation-timeline: view()) {
+  .wipe { animation: wipe-in linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+  @media (max-width: 960px) {
+    :is(.pillars__item, .selected-work__item) { animation: card-focus linear both; animation-timeline: view(inline); }
+  }
+}
+@keyframes wipe-in { from { clip-path: polygon(0 14%, 100% 0, 100% 100%, 0 100%); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+@keyframes card-focus { 0%, 100% { transform: scale(0.94); opacity: 0.55; } 45%, 60% { transform: none; opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   [data-reveal="pending"] .rv { opacity: 1; transform: none; }
   [data-reveal="pending"] .w__i { transform: none; }
   [data-reveal="pending"] .mask { clip-path: none; }
   @view-transition { navigation: none; }
+  .wipe, .pillars__item, .selected-work__item { animation: none !important; }
 }

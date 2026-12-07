@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PROJECTS, PILLAR_LABEL, ProjectPlate, indexOf } from "../lib/projects.js";
 import { useReveal } from "../lib/reveal.js";
 import { prefersStill } from "../lib/wire3d.js";
@@ -13,6 +13,7 @@ export default function SelectedWork() {
   const ref = useRef(null);
   const trackRef = useRef(null);
   const countRef = useRef(null);
+  const [current, setCurrent] = useState(0);
   useReveal(ref);
 
   useEffect(() => {
@@ -54,6 +55,34 @@ export default function SelectedWork() {
     };
   }, []);
 
+  // Phones (a native swipe row): track the card in view for the previous/next controls.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const mid = track.scrollLeft + track.clientWidth / 2;
+        let best = 0;
+        [...track.children].forEach((c, i) => {
+          if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(track.children[best].offsetLeft + track.children[best].offsetWidth / 2 - mid)) best = i;
+        });
+        setCurrent(best);
+      });
+    };
+    track.addEventListener("scroll", onScroll, { passive: true });
+    return () => track.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const go = useCallback((i) => {
+    const track = trackRef.current;
+    const c = track?.children[i];
+    if (c) track.scrollTo({ left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, behavior: prefersStill() ? "auto" : "smooth" });
+  }, []);
+  const last = PROJECTS.length - 1;
+
   return (
     <section ref={ref} id="selected-work" data-design-node="selected-work" className="selected-work" aria-labelledby="selected-work-title">
       <div className="selected-work__pin">
@@ -90,6 +119,18 @@ export default function SelectedWork() {
             </li>
           ))}
         </ul>
+
+        <div className="swipe-controls selected-work__controls">
+          <button type="button" aria-label="Previous project" aria-disabled={current === 0} onClick={() => go(Math.max(0, current - 1))}>
+            ←
+          </button>
+          <p aria-live="polite">
+            {String(current + 1).padStart(2, "0")} / {String(PROJECTS.length).padStart(2, "0")}
+          </p>
+          <button type="button" aria-label="Next project" aria-disabled={current === last} onClick={() => go(Math.min(last, current + 1))}>
+            →
+          </button>
+        </div>
 
         <div className="selected-work__progress wrap" aria-hidden="true">
           <span className="label">

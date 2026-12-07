@@ -27,8 +27,9 @@
   transition: background 700ms var(--ease);
 }
 .pillars__card:hover { background: rgb(201 162 39 / 0.035); }
-.pillars__model { --model-ratio: 1; background: none; }
-.pillars__model::before { display: none; }
+.pillars__model { --model-ratio: 1; }
+.pillars__model .pillar-model { background: none; }
+.pillars__model .pillar-model::before { display: none; }
 .pillars__text {
   display: grid;
   align-content: start;

@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import "./chapters.css";
 
-// Chapter navigation (decisions §8): a small readout fixed bottom-left on laptops — the current
-// chapter's number and name and a line filling with the page's scroll. It opens into the list
-// of chapters (plain anchors). Hidden on phones, where the menu already covers the page.
+// Chapter navigation (decisions §8–9): a small readout — the current chapter's number and name
+// and a line filling with the page's scroll — fixed bottom-left on laptops and as a pill in the
+// thumb zone on phones. Tap it for the list of chapters (plain anchors); on a phone, dragging
+// across the pill scrubs from chapter to chapter like a film reel. It steps aside over the
+// Earth film (which has its own stage readout), while a form field has focus, and at the footer.
 // chapters = [{ id, label }] in page order; labels are short names for the page's sections.
 
 export default function Chapters({ chapters }) {
@@ -29,6 +31,7 @@ export default function Chapters({ chapters }) {
       // out of the way once the footer comes up
       const foot = document.getElementById("footer");
       boxRef.current?.toggleAttribute("data-away", !!foot && foot.getBoundingClientRect().top < innerHeight * 0.92);
+      boxRef.current?.toggleAttribute("data-film", chapters[k]?.id === "earth-film");
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(tick);
@@ -57,6 +60,28 @@ export default function Chapters({ chapters }) {
 
   const two = (i) => String(i + 1).padStart(2, "0");
 
+  // Scrub: a horizontal drag across the pill picks the chapter under the thumb; release goes there.
+  const drag = useRef(null);
+  const onPointerDown = (e) => {
+    if (e.pointerType !== "touch") return;
+    drag.current = { x: e.clientX, moved: false, k: current };
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.moved && Math.abs(e.clientX - d.x) < 12) return;
+    d.moved = true;
+    const r = e.currentTarget.getBoundingClientRect();
+    d.k = Math.max(0, Math.min(chapters.length - 1, Math.floor(((e.clientX - r.left) / r.width) * chapters.length)));
+    setCurrent(d.k);
+  };
+  const onPointerUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved) return;
+    document.getElementById(chapters[d.k].id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <nav ref={boxRef} id="chapters" data-design-node="chapters" className={`chapters${open ? " chapters--open" : ""}`} aria-label="Page chapters">
       <ol id={listId} className="chapters__list" hidden={!open}>
@@ -69,7 +94,17 @@ export default function Chapters({ chapters }) {
           </li>
         ))}
       </ol>
-      <button type="button" className="chapters__now" aria-expanded={open} aria-controls={listId} onClick={() => setOpen((v) => !v)}>
+      <button
+        type="button"
+        className="chapters__now"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => !drag.current?.moved && setOpen((v) => !v)}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (drag.current = null)}
+      >
         <span className="chapters__n">
           {two(current)} / {two(chapters.length - 1)}
         </span>

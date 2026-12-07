@@ -89,22 +89,33 @@ const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a
 
 export function PillarModel({ pillar, track = null, className = "", label = true }) {
   const ref = useRef(null);
-  const st = useRef({ spin: 0.6, item: null });
-  const [view, setView] = useState(0);
-  const viewRef = useRef(0);
+  const st = useRef({ spin: 0.6, item: null, p: null, scrollView: -1 });
+  const [view, setView] = useState(0); // the view on show
+  const [picked, setPicked] = useState(null); // a view chosen with the switcher, until the scroll moves on
+  const pickedRef = useRef(null);
+  pickedRef.current = picked;
   const info = PILLARS.find((p) => p.id === pillar);
 
-  useCanvasLoop(ref, (ctx, w, hgt, dt) => {
+  const kick = useCanvasLoop(ref, (ctx, w, hgt, dt) => {
     const s = st.current;
     s.item ??= { m: pillarMesh(pillar), fade: [3.2, 6.2] };
     const l = look(dt);
     let ry, rx;
     if (track?.current) {
-      const p = pinProgressOf(track.current);
+      const scrollP = pinProgressOf(track.current);
+      const sv = Math.min(3, Math.floor(scrollP * 4));
+      if (sv !== s.scrollView) {
+        // scrolling into the next quarter hands the view back to the scroll
+        if (s.scrollView !== -1 && pickedRef.current !== null) setPicked(null);
+        s.scrollView = sv;
+      }
+      const target = pickedRef.current !== null ? (pickedRef.current + 0.5) / 4 : scrollP;
+      s.p = s.p === null || prefersStill() || !dt ? target : s.p + (target - s.p) * (1 - Math.exp(-dt * 5));
+      const p = s.p;
       ry = -0.35 + p * Math.PI * 1.25;
       rx = 0.18 + smooth(0.62, 0.95, p) * (Math.PI / 2 - 0.25);
-      const v = Math.min(3, Math.floor(p * 4));
-      if (v !== viewRef.current) { viewRef.current = v; setView(v); }
+      const v = pickedRef.current ?? sv;
+      setView((old) => (old === v ? old : v));
     } else {
       if (!prefersStill()) s.spin += dt * 0.25;
       ry = s.spin;
@@ -115,16 +126,35 @@ export function PillarModel({ pillar, track = null, className = "", label = true
     draw(ctx, w, hgt, [s.item], { x: 0, y: 0, z: -4.7 / fit, fov: 0.72 }, { width: w > 500 ? 1.25 : 1.1 });
   });
 
+  const pick = (i) => {
+    pickedRef.current = i;
+    setPicked(i);
+    setView(i);
+    kick();
+  };
+
   return h(
-    "figure",
-    { className: `pillar-model ${className}`, role: "img", "aria-label": `Illustration: ${info.name} — a wireframe ${info.fig.toLowerCase()}` },
-    h("canvas", { ref, className: "pillar-model__canvas", "aria-hidden": "true" }),
-    label &&
+    "div",
+    { className: `pillar-model-wrap ${className}` },
+    h(
+      "figure",
+      { className: "pillar-model", role: "img", "aria-label": `Illustration: ${info.name} — a wireframe ${info.fig.toLowerCase()}` },
+      h("canvas", { ref, className: "pillar-model__canvas", "aria-hidden": "true" }),
+      label &&
+        h(
+          "figcaption",
+          { className: "pillar-model__caption", "aria-hidden": "true" },
+          h("span", null, `Fig. ${info.n} — ${info.fig}`),
+          h("span", null, track ? `View ${view + 1}/4 · ${VIEWS[view]}` : "Illustration"),
+        ),
+    ),
+    track &&
       h(
-        "figcaption",
-        { className: "pillar-model__caption", "aria-hidden": "true" },
-        h("span", null, `Fig. ${info.n} — ${info.fig}`),
-        h("span", null, track ? `View ${view + 1}/4 · ${VIEWS[view]}` : "Illustration"),
+        "div",
+        { className: "pillar-model__views", role: "group", "aria-label": `${info.name} model view` },
+        VIEWS.map((name, i) =>
+          h("button", { key: name, type: "button", "aria-pressed": view === i, onClick: () => pick(i) }, name),
+        ),
       ),
   );
 }

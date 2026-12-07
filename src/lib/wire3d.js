@@ -3,7 +3,7 @@
 // can own a small canvas. Used by the wireframe space (sections/space.jsx), the hero cage and
 // the four pillar models (lib/pillar-models.js).
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 // ---- meshes ------------------------------------------------------------------------------------
 
@@ -248,10 +248,12 @@ export function pinProgressOf(el) {
  * Run frame(ctx, w, h, dt, t) on a canvas while it is on screen and the tab is visible. DPR is
  * capped (2 on laptops, 1.5 on phones); under reduced motion or automation it draws a single
  * frame (and again on resize). `fixed` skips the on-screen check (a fixed backdrop).
+ * Returns kick(): draw a frame now (for state changes while still, e.g. a chosen view).
  */
 export function useCanvasLoop(ref, frame, { fixed = false } = {}) {
   const frameRef = useRef(frame);
   frameRef.current = frame;
+  const kickRef = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return undefined;
@@ -299,6 +301,8 @@ export function useCanvasLoop(ref, frame, { fixed = false } = {}) {
     document.addEventListener("visibilitychange", onVis);
     resize();
     schedule();
-    return () => { stop(); ro.disconnect(); io?.disconnect(); document.removeEventListener("visibilitychange", onVis); };
+    kickRef.current = () => (running() ? schedule() : paint(0));
+    return () => { kickRef.current = null; stop(); ro.disconnect(); io?.disconnect(); document.removeEventListener("visibilitychange", onVis); };
   }, [ref, fixed]);
+  return useCallback(() => kickRef.current?.(), []);
 }

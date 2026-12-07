@@ -31,7 +31,7 @@ export default function Marquee() {
     };
   }, []);
   return (
-    <div ref={ref} id="marquee" data-design-node="marquee" className="marquee" aria-hidden="true">
+    <div ref={ref} id="marquee" data-design-node="marquee" className="marquee wipe" aria-hidden="true">
       <p className="marquee__row">{LINE.repeat(4)}</p>
       <p className="marquee__row marquee__row--back">{LINE.repeat(4)}</p>
     </div>

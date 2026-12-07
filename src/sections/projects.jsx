@@ -62,7 +62,7 @@ export default function Projects() {
   }, []);
 
   return (
-    <section ref={ref} id="projects" data-design-node="projects" className="projects" aria-labelledby="projects-title">
+    <section ref={ref} id="projects" data-design-node="projects" className="projects wipe" aria-labelledby="projects-title">
       <div className="wrap">
         <header className="projects__head">
           <h2 id="projects-title" className="title split">

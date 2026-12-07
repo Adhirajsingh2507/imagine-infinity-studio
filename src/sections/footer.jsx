@@ -24,7 +24,7 @@ export default function Footer({ current } = {}) {
   useReveal(ref, 0.1);
 
   return (
-    <footer ref={ref} id="footer" data-design-node="footer" className="footer">
+    <footer ref={ref} id="footer" data-design-node="footer" className="footer wipe">
       <div className="footer__inner wrap">
         {current !== "contact" && (
           <a className="footer__cta rv" href="contact.html" data-cursor="Explore">
