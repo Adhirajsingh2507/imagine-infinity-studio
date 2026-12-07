@@ -67,3 +67,6 @@
 .pillar-model__views button:first-child { border-left: 0; }
 .pillar-model__views button:hover { color: var(--cream); }
 .pillar-model__views button[aria-pressed="true"] { color: var(--ink); background: var(--gold); }
+@media (max-width: 400px) {
+  .pillar-model__views button { padding: 0 6px; letter-spacing: 0.04em; }
+}

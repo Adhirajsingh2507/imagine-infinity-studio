@@ -21,6 +21,7 @@
 
 .sheet__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: clamp(40px, 7svh, 88px);
   padding: clamp(96px, 16svh, 180px) 0 clamp(64px, 10svh, 120px) clamp(24px, 5vw, 88px);
@@ -65,7 +66,7 @@
 .sheet__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 
 @media (max-width: 960px) {
-  .sheet { grid-template-columns: 1fr; width: 100%; }
+  .sheet { grid-template-columns: minmax(0, 1fr); width: 100%; }
   /* Phones: the model stays pinned in the top of the screen while the copy scrolls beneath it
      (sticky scrollytelling); the view switcher sits under it. */
   .sheet__visual {

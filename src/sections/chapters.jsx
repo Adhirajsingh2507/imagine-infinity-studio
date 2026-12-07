@@ -39,6 +39,7 @@ export default function Chapters({ chapters }) {
       const foot = document.getElementById("footer");
       boxRef.current?.toggleAttribute("data-away", !!foot && foot.getBoundingClientRect().top < innerHeight * 0.92);
       boxRef.current?.toggleAttribute("data-film", chapters[k]?.id === "earth-film");
+      boxRef.current?.toggleAttribute("data-top", scrollY < innerHeight * 0.5);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(tick);

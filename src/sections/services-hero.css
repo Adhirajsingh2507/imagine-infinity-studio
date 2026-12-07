@@ -16,6 +16,7 @@
 .services-hero__index a:hover .services-hero__go { transform: translateY(4px); }
 @media (max-width: 760px) {
   .services-hero__index ul { grid-template-columns: 1fr 1fr; }
+  .services-hero__index a { gap: 8px; padding: 16px 8px 6px; }
   .services-hero__index li:nth-child(3) { border-left: 0; }
   .services-hero__index li:nth-child(n + 3) { border-top: 1px solid var(--hair); }
 }

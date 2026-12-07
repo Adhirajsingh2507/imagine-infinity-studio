@@ -126,6 +126,7 @@ h1, h2 { line-height: 0.98; }
   align-items: center;
   gap: 0.5em;
   min-height: 44px;
+  min-width: 44px;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.16em;
