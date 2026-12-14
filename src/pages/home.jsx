@@ -6,7 +6,7 @@ import "./home.css";
 
 const MODE = {
   laptop: { BIG: 120, EYE: 13, FH: 900, FPAD: 96, FSIDE: 96, FT: 72, HINT: "HOVER A SIDE · SCROLL TO ENTER", LBL: 14, LEAD: 24, NUM: 64, PAD: 32, PHBIG: 120, PH: 54, SUB: 21, TFH: 2600 },
-  phone: { BIG: 56, EYE: 11, FH: 1180, FPAD: 64, FSIDE: 24, FT: 40, HINT: "TAP A SIDE · SCROLL TO ENTER", LBL: 10, LEAD: 19, NUM: 26, PAD: 20, PHBIG: 52, PH: 34, SUB: 17, TFH: 3400 },
+  phone: { BIG: 56, EYE: 12, FH: 1180, FPAD: 88, FSIDE: 24, FT: 40, HINT: "TAP A SIDE · SCROLL TO ENTER", LBL: 13, LEAD: 19, NUM: 44, PAD: 20, PHBIG: 52, PH: 34, SUB: 17, TFH: 3400 },
 };
 function modeConstants(phone, W, H) {
   return Object.assign({ W, H, SEQ: 5 * H, PHONE: phone, TITLE: "Imagine Infinity" }, phone ? MODE.phone : MODE.laptop);
@@ -343,9 +343,10 @@ class HomeLogic extends React.Component {
     const fs0 = ph ? 50 : 150, fs1 = ph ? 92 : 240;
     const fs = lerp(fs0, fs1, cl((g - 0.5) / 0.5, 0, 1));
     const mv = ease(cl((p - 0.76) / 0.08, 0, 1));
-    const left = lerp(50, ph ? 25 : 26, mv);
+    const left = ph ? 50 : lerp(50, 26, mv);
+    const wTop = ph ? lerp(50, 27, mv) : 50;
     const jx = k ? (rnd(7) - 0.5) * 14 * k : 0;
-    const wordStyle = 'position:absolute;top:50%;left:' + left + '%;transform:translate(-50%,-50%) translateX(' + jx.toFixed(1) + 'px);z-index:2;white-space:nowrap;line-height:1';
+    const wordStyle = 'position:absolute;top:' + wTop + '%;left:' + left + '%;transform:translate(-50%,-50%) translateX(' + jx.toFixed(1) + 'px);z-index:2;white-space:nowrap;line-height:1';
     const base = 'font-size:' + fs.toFixed(1) + 'px;font-weight:' + (ph ? 300 : 600) + ';letter-spacing:-0.045em;line-height:1;margin:0;';
     const slice = (i) => { const a = rnd(i) * 70, b = rnd(i + 5) * (90 - a); return 'inset(' + a.toFixed(0) + '% 0 ' + b.toFixed(0) + '% 0)'; };
     const layerA = base + 'position:absolute;left:0;top:0;color:#ff2d55;mix-blend-mode:screen;opacity:' + (k ? 0.9 : 0) + ';transform:translateX(' + (-(6 + 18 * k * rnd(11))).toFixed(1) + 'px);clip-path:' + slice(13);
@@ -354,8 +355,8 @@ class HomeLogic extends React.Component {
 
     // 3. Thin line + numbers
     const ln = ease(cl((p - 0.8) / 0.06, 0, 1));
-    const lineStyle = 'position:absolute;left:' + (ph ? 52 : 52) + '%;top:50%;width:1px;height:' + (ln * (ph ? 46 : 58)).toFixed(1) + '%;transform:translateY(-50%);background:rgba(255,255,255,0.55);z-index:2';
-    const numsStyle = 'position:absolute;left:' + (ph ? 56 : 57) + '%;right:' + (ph ? 12 : 64) + 'px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:' + (ph ? 22 : 40) + 'px;z-index:2';
+    const lineStyle = ph ? 'position:absolute;left:50%;top:39%;height:1px;width:' + (ln * 70).toFixed(1) + '%;transform:translateX(-50%);background:rgba(255,255,255,0.55);z-index:2' : 'position:absolute;left:52%;top:50%;width:1px;height:' + (ln * 58).toFixed(1) + '%;transform:translateY(-50%);background:rgba(255,255,255,0.55);z-index:2';
+    const numsStyle = ph ? 'position:absolute;left:24px;right:24px;top:44%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px;z-index:2' : 'position:absolute;left:57%;right:64px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:40px;z-index:2';
     const data = [
       { to: 300, dec: 0, pre: '', suf: '%', label: 'Return on ad spend (placeholder)' },
       { to: 12, dec: 0, pre: '', suf: 'M+', label: 'Views generated (placeholder)' },
@@ -376,7 +377,7 @@ class HomeLogic extends React.Component {
     const eo = (t) => 1 - Math.pow(1 - t, 3);
     const seg = (a, b) => cl((pc - a) / (b - a), 0, 1);
     const up = ease(seg(0, 0.14)) * (1 - ease(seg(0.88, 1)));
-    const wordTop = ph ? 0.1 : 0.12;
+    const wordTop = ph ? 0.155 : 0.12;
     const wordStyle2 = wordStyle.replace('translate(-50%,-50%)', 'translate(-50%,-50%) translateY(' + (-(0.5 - wordTop) * H * up).toFixed(1) + 'px) scale(' + (1 - (ph ? 0.45 : 0.55) * up).toFixed(3) + ')');
     const fmt = (v) => v < 1000 ? Math.floor(v).toString() : v < 1e6 ? (v / 1000).toFixed(1) + 'K' : (v / 1e6).toFixed(2) + 'M';
     const comma = (v) => Math.floor(v).toLocaleString('en-US');
@@ -765,12 +766,12 @@ class HomeLogic extends React.Component {
       const crack = s2(seg(pA, 0.5, 0.56));
       const tear = seg(pA, 0.56, 0.76);
       const burst = tear;
-      const fw = ph ? W - 32 : W * 0.86, fh = ph ? H * 0.74 : H * 0.8;
-      const full = Math.max(W / fw, H / fh) * 1.01;
-      const sc = 0.55 + (full - 0.55) * grow;
+      const fw = ph ? W : W * 0.86, fh = ph ? H - 56 : H * 0.8;
+      const full = ph ? 1 : Math.max(W / fw, H / fh) * 1.01;
+      const sc = (ph ? 0.82 : 0.55) + (full - (ph ? 0.82 : 0.55)) * grow;
       R.secA = sec('A', '#000000', 2);
       R.stageA = stage('A', '#000000');
-      R.frame = 'position:absolute;left:50%;top:50%;width:' + fw.toFixed(0) + 'px;height:' + fh.toFixed(0) + 'px;transform:translate(-50%,-50%) scale(' + sc.toFixed(4) + ');border-radius:' + (16 * (1 - grow) + 2).toFixed(1) + 'px;background:#000000;border:1px solid rgba(255,255,255,0.18);overflow:hidden;display:flex;flex-direction:column;z-index:2;visibility:' + (slide >= 1 ? 'hidden' : 'visible');
+      R.frame = 'position:absolute;left:50%;top:' + (ph ? (56 + fh / 2).toFixed(0) + 'px' : '50%') + ';width:' + fw.toFixed(0) + 'px;height:' + fh.toFixed(0) + 'px;transform:translate(-50%,-50%) scale(' + sc.toFixed(4) + ');border-radius:' + (16 * (1 - grow) + 2).toFixed(1) + 'px;background:#000000;border:1px solid rgba(255,255,255,0.18);overflow:hidden;display:flex;flex-direction:column;z-index:2;visibility:' + (slide >= 1 ? 'hidden' : 'visible');
       R.bar = 'display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,0.12);flex:none;background:#0d0d0d';
       R.dot = 'width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,0.25)';
       R.url = 'margin-left:10px;font-size:11px;color:#ffffff;opacity:0.6';
@@ -1040,11 +1041,12 @@ class HomeLogic extends React.Component {
     this.hdrDarkNow = hdrDark;
     const hc = hdrDark ? '#ffffff' : '#000000', ease9 = '.9s cubic-bezier(.16,1,.3,1)';
     const hdrOp = cl((this.state.top - 4.3 * H) / (0.4 * H), 0, 1);
-    const hdr = 'position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;align-items:center;padding:' + (ph ? '14px 16px' : '22px 40px') + ';pointer-events:none;opacity:' + hdrOp.toFixed(3) + ';visibility:' + (hdrOp > 0 ? 'visible' : 'hidden');
-    const hdrText = 'font-size:' + (ph ? 11 : 12) + 'px;font-weight:600;letter-spacing:0.2em;color:' + hc + ';transition:color ' + ease9;
+    const hdrBg = ph ? (hdrDark ? 'rgba(0,0,0,' : 'rgba(255,255,255,') + (0.94 * cl((this.state.top - 6.6 * H) / (0.3 * H), 0, 1)).toFixed(3) + ')' : 'transparent';
+    const hdr = 'position:absolute;left:0;right:0;top:0;display:flex;justify-content:' + (ph ? 'flex-start;height:56px;box-sizing:border-box' : 'center') + ';align-items:center;padding:' + (ph ? '0 16px' : '22px 40px') + ';background:' + hdrBg + ';transition:background-color ' + ease9 + ';pointer-events:none;opacity:' + hdrOp.toFixed(3) + ';visibility:' + (hdrOp > 0 ? 'visible' : 'hidden');
+    const hdrText = 'font-size:' + (ph ? 12 : 12) + 'px;font-weight:600;letter-spacing:' + (ph ? '0.16em' : '0.2em') + ';color:' + hc + ';transition:color ' + ease9;
     // Contact only appears once a road has been chosen (the takeover after the split screen has started).
     const roadOn = cl((this.state.top - 6.6 * H) / (0.3 * H), 0, 1);
-    const hdrBtn = 'opacity:' + roadOn.toFixed(3) + ';visibility:' + (roadOn > 0 ? 'visible' : 'hidden') + ';position:absolute;right:' + (ph ? 12 : 32) + 'px;top:' + (ph ? 6 : 14) + 'px;pointer-events:' + (roadOn > 0.5 ? 'auto' : 'none') + ';min-height:44px;padding:0 18px;border-radius:22px;background:transparent;border:1px solid ' + hc + ';color:' + hc + ';font-family:inherit;font-size:13px;cursor:pointer;transition:color ' + ease9 + ',border-color ' + ease9 + ',transform .4s cubic-bezier(.34,1.56,.64,1)';
+    const hdrBtn = 'opacity:' + roadOn.toFixed(3) + ';visibility:' + (roadOn > 0 ? 'visible' : 'hidden') + ';position:absolute;right:' + (ph ? 12 : 32) + 'px;top:' + (ph ? 8 : 14) + 'px;pointer-events:' + (roadOn > 0.5 ? 'auto' : 'none') + ';min-height:' + (ph ? 40 : 44) + 'px;padding:0 ' + (ph ? 16 : 18) + 'px;border-radius:22px;background:transparent;border:1px solid ' + hc + ';color:' + hc + ';font-family:inherit;font-size:13px;cursor:pointer;transition:color ' + ease9 + ',border-color ' + ease9 + ',transform .4s cubic-bezier(.34,1.56,.64,1)';
     const hdrContact = this.jumpToForm;
     const covX = W - (ph ? 12 : 32) - 44, covY = ph ? 28 : 36, covR = Math.hypot(W, H) * 1.05;
     const cv = this.state.cov || 0;
@@ -1137,7 +1139,7 @@ class HomeLogic extends React.Component {
 <div style={css(v.hintStyle)}>{K.HINT}</div>
 
 <div style={css(v.dmLayer)}>
-<div style={css(`position: absolute; left: ${K.PAD}px; top: ${K.PAD}px; z-index: 4; font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: #a1a1a6`)}>{v.dm.chapter}</div>
+<div style={css(`position: absolute; left: ${K.PAD}px; top: ${K.PHONE ? 72 : K.PAD}px; z-index: 4; font-size: ${K.PHONE ? 12 : 11}px; font-weight: 600; letter-spacing: 0.16em; color: #a1a1a6`)}>{v.dm.chapter}</div>
 
 {(v.dm.reels || []).map((r, $index) => (<React.Fragment key={$index}>
 <div style={css(r.style)}>
