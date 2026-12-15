@@ -97,7 +97,7 @@ class HomeLogic extends React.Component {
     // Guided scroll: Enter / Space go to the next stop, Shift+Space to the previous one.
     this.STOPS = {
       intro: [1.6, 3.4, 5.6],
-      dm: [8.3, 10.6, 13.6, 16.9, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0],
+      dm: [8.3, 10.6, 13.6, 16.9, 18.0, 20.05, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0],
       tech: [10.7, 12.4, 13.9, 18.2, 20.3, 21.8, 23.3, 24.4, 25.5, 28.87, 32.27, 35.89, 37.55]
     };
     this.stopList = () => {
@@ -112,7 +112,8 @@ class HomeLogic extends React.Component {
     };
     this.tgRaf = 0;
     this.speedAt = (y) => ((this.state.pick || 'dm') === 'dm' && y >= 17.5 * this.H && y < this.dmFormY() - 0.5 * this.H ? 0.5 : 1);
-    this.dmFormY = () => (18 + 7 * 1.0) * this.H;
+    this.dmPi = (i) => (18 + (i > 0 ? 3 : 0) + i) * this.H;
+    this.dmFormY = () => this.dmPi(7);
     this.techFormY = () => 37.199999999999996 * this.H;
     this.stopTimed = () => { if (this.tgRaf) { cancelAnimationFrame(this.tgRaf); this.tgRaf = 0; } };
     this.glideTimed = (y, speed) => {
@@ -672,7 +673,7 @@ class HomeLogic extends React.Component {
     // leading edge that flattens as it arrives, while the pinned one quietly recedes underneath.
     const RMAX = ph ? 140 : 300;
     const sm = (x) => x * x * (3 - 2 * x);
-    const GAP = 1.0 * H, Pi = (i) => T + i * GAP, Ei = (i) => (i === 0 ? H : GAP);
+    const GAP = 1.0 * H, Pi = (i) => this.dmPi(i), Ei = (i) => (i === 0 ? H : GAP);
     const arrive = (i) => cl((Pi(i) - top) / Ei(i), 0, 1);            // 1 = just entering at the bottom, 0 = at the top
     const under = (i) => cl((top - (Pi(i + 1) - Ei(i + 1))) / Ei(i + 1), 0, 1);           // 0..1 while the next section covers this one
     // Entrances. The curved slide-over stays for "We build brands" and "A plan for every post"; the rest are
@@ -704,11 +705,11 @@ class HomeLogic extends React.Component {
     const enter = (i) => {
       const k = K[i], d = top - Pi(i);
       let css = 'position:relative;overflow:hidden;';
-      if (d >= 0 && k !== 'teeth') css += 'transform:translate3d(0,' + Math.min(d, GAP + 2).toFixed(1) + 'px,0);';
+      if (d >= 0 && k !== 'teeth') css += 'transform:translate3d(0,' + Math.min(d, Pi(i + 1) - Pi(i) + 2).toFixed(1) + 'px,0);';
       if (k === 'curve') { const r = (sm(arrive(i)) * RMAX).toFixed(1); css += 'border-top-left-radius:50% ' + r + 'px;border-top-right-radius:50% ' + r + 'px;'; }
       css += edge(i);
-      if (k !== 'teeth' && d > GAP + H * 0.05) css += 'visibility:hidden;';
-      if (i < 7) css += 'margin-bottom:' + (GAP - H).toFixed(1) + 'px;';
+      if (k !== 'teeth' && d > Pi(i + 1) - Pi(i) + H * 0.05) css += 'visibility:hidden;';
+      if (i < 7) css += 'margin-bottom:' + (Pi(i + 1) - Pi(i) - H).toFixed(1) + 'px;';
       if (d < 0 && Ei(i) > H) css += 'transform:translate3d(0,' + Math.max(d * (1 - H / Ei(i)), H - Ei(i)).toFixed(1) + 'px,0);';
       return css;
     };
@@ -812,7 +813,26 @@ class HomeLogic extends React.Component {
     const rv0 = rvA(0), rvClose = rvA(6) + 'position:relative;z-index:1;', rvForm = rvA(7) + 'position:relative;z-index:1;width:100%;max-width:720px';
     const c6 = fxOf(6), c7 = fxOf(7), on0 = onOf(0), on6 = onOf(6), on7 = onOf(7);
     const centered = 'display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;box-sizing:border-box;height:' + H + 'px;';
-    const secBrands = enter(0) + centered + 'background:' + bgOf(0) + ';color:#000000;margin-top:-' + H + 'px;z-index:2';
+    
+    // We build brands: zoom in, the page parts down the middle like lift doors onto a photo,
+    // then the words part left and right while the photo fades to black.
+    const tb = (top - Pi(0)) / H;
+    const sgb = (a, b) => cl((tb - a) / (b - a), 0, 1), smb = (x) => x * x * (3 - 2 * x);
+    const zoomT = smb(sgb(0.4, 1.1)), openT = smb(sgb(1.0, 1.9)), partT = smb(sgb(2.2, 2.9)), shadeT = smb(sgb(2.25, 2.95));
+    const brZoom = 'position:absolute;inset:0;overflow:hidden;transform:scale(' + (1 + (ph ? 0.12 : 0.22) * zoomT).toFixed(4) + ')';
+    const brImg = 'position:absolute;inset:0;margin:0;background-color:#0b0b0c;background-image:repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px ' + (ph ? 96 : 160) + 'px),radial-gradient(110% 80% at 50% 38%, #3a3a3c 0%, #1c1c1e 46%, #050505 100%);transform:scale(' + (1.14 - 0.14 * openT).toFixed(4) + ')';
+    const brCap = 'position:absolute;left:' + (ph ? 20 : 40) + 'px;bottom:' + (ph ? 20 : 32) + 'px;font-size:11px;font-weight:600;letter-spacing:0.16em;color:#ffffff;opacity:' + (0.7 * openT * (1 - shadeT)).toFixed(3);
+    const brShade = 'position:absolute;inset:0;background:#000000;opacity:' + shadeT.toFixed(3);
+    const door = (side) => 'position:absolute;top:0;bottom:0;' + side + ':0;width:50.1%;background:#ffffff;box-shadow:inset ' + (side === 'left' ? '-1px' : '1px') + ' 0 0 rgba(0,0,0,' + (0.25 * zoomT * (1 - openT)).toFixed(3) + ');transform:translate3d(' + ((side === 'left' ? -1 : 1) * openT * 101).toFixed(2) + '%,0,0)';
+    const brDoorL = door('left'), brDoorR = door('right');
+    const brText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;box-sizing:border-box;mix-blend-mode:difference;color:#ffffff';
+    const part = partT * W * (ph ? 0.75 : 0.55);
+    const brL = 'display:inline-block;transform:translate3d(' + (-part).toFixed(1) + 'px,0,0);opacity:' + (1 - 0.85 * partT).toFixed(3);
+    const brR = 'display:inline-block;transform:translate3d(' + part.toFixed(1) + 'px,0,0);opacity:' + (1 - 0.85 * partT).toFixed(3);
+    const brSmall = 'opacity:' + (1 - smb(sgb(2.05, 2.4))).toFixed(3) + ';';
+    const brEye = brSmall + 'margin:0 0 16px;font-size:this.K.EYEpx;font-weight:600;letter-spacing:0.16em;color:#ffffff';
+    const brSub = brSmall + 'margin:20px 0 0;font-size:this.K.LEADpx;font-weight:400;color:#ffffff;transition-delay:0.28s';
+    const secBrands = enter(0) + centered + 'background:#000000;color:#000000;margin-top:-' + H + 'px;z-index:2';
     const secClose = enter(6) + centered + 'z-index:8;background:' + bgOf(6) + ';color:#000000';
     const secForm = enter(7) + 'z-index:9;background:' + bgOf(7) + ';min-height:' + this.K.FH + 'px;color:#ffffff;display:flex;align-items:center;justify-content:center;padding:' + this.K.FPAD + 'px ' + this.K.FSIDE + 'px;box-sizing:border-box';
     const formTop = T + 7 * H;
@@ -1117,7 +1137,9 @@ class HomeLogic extends React.Component {
       if (this.state.pick === 'tech' && y > 7.2 * H) return y < this.techFormY() + this.K.TFH - 40 ? !!this.trDark : false;
       if (y < Tt - 0.5 * H) return true;
       const BG = [0, 1, 0, 1, 0, 1, 0, 1];
-      const idx = Math.max(0, Math.min(7, Math.floor((y - Tt + 0.5 * H) / (1.0 * H))));
+      const tbr = (y - this.dmPi(0)) / H;
+      if (tbr > 1.3 && tbr < 4) return true;
+      let idx = 0; for (let j = 1; j < 8; j++) if (y >= this.dmPi(j) - 0.5 * H) idx = j;
       if (idx === 7 && y > this.dmFormY() + this.K.FH - 40) return false;
       return BG[idx] === 1;
     })();
@@ -1138,7 +1160,7 @@ class HomeLogic extends React.Component {
         : cv === 1 ? 'visibility:visible;clip-path:circle(' + covR.toFixed(0) + 'px at ' + covX + 'px ' + covY + 'px);transform:none;transition:clip-path .6s cubic-bezier(.7,0,.25,1)'
         : 'visibility:visible;clip-path:circle(' + covR.toFixed(0) + 'px at ' + covX + 'px ' + covY + 'px);transform:translateY(-101%);transition:transform .7s cubic-bezier(.7,0,.25,1)');
     const s2Style = 'height:' + ((this.state.pick === 'tech' ? 5 : 14) * H) + 'px;background:#000000;position:relative;z-index:1';
-    return { introStage, s2Style, cover, hdr, hdrText, hdrBtn, hdrContact, tr, secTech, tLineStyle, rvTech, onTc: onT, tTypeCards, tHasSplit, tSplit, splitBar, tSplitLabel: grp ? grp[0] + ': choose one' : '', tTypeErr: grp && !typeRow ? 'Choose one of the two.' : 'Choose what you need.', tQs, tHasType: !!typeRow, tE: { type: tsh && !typeRow }, tC: tc, onC: this.onC, tCIn, tCE: cE, stepLbl, cardGrid, onSendT: this.onSendT, newTech: this.newTech, tSent: this.state.sentT, tNotSent: !this.state.sentT, tFirst, tReply: 'WhatsApp has opened with your enquiry written out. Press send there' + (tfm.files.length ? ', attach your files in the same chat,' : '') + ' and our team will reply soon.', tSendNote: tsh && !tValid ? 'A few details are missing above.' : (tfm.files.length ? 'Your files are sent with the form. ' : '') + 'Goes straight to our tech team. We only use these details to reply to you.', c6, c7, on0, on6, on7, secBrands, secClose, secForm, fPhone: fm.phone, onPhone: this.onF.phone, inPhone: field(sh && !phoneOk), ePhone: sh && !phoneOk, eContact: sh && !contactOk && phoneOk && emailOk, onSend: this.onSend, newEnquiry: this.newEnquiry, sent, notSent: !sent, firstName, replyLine, isDM: (this.state.pick || 'dm') === 'dm', isTech: this.state.pick === 'tech', rv0, svc, rvClose, rvForm, toForm, fName: fm.name, fBiz: fm.biz, fEmail: fm.email, fMsg: fm.msg, onName: this.onF.name, onBiz: this.onF.biz, onEmail: this.onF.email, onMsg: this.onF.msg, inName: field(sh && !nameOk), inBase: field(false), inEmail: field(!emailOk && fm.email.length > 0 && sh), inMsg: field(sh && !msgOk) + ';resize:vertical;min-height:110px;line-height:1.45', eName: sh && !nameOk, eEmail: sh && !emailOk, eNeed: sh && !needOk, eMsg: sh && !msgOk, needs, msgCount: fm.msg.length, noSubmit: this.noSubmit, sendNote, row2: 'display:flex;gap:22px;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), footGrid: 'display:flex;gap:32px;justify-content:space-between;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), setEl: this.setEl, setStage: this.setStage, onScroll: this.onScroll, wordStyle, letters, gooStyle, oStyle, blobs, dotStyle, dots, rings, logoWrap, glowStyle, arrowStyle, showLabel: p >= 0.5, pA, pB, tA, tB, split, dmHead, dm, dmLayer, explore, techHead, techNext, hintStyle, expA, expB, exploreA: this.exploreA, exploreB: this.exploreB, hovA: this.hovA, hovB: this.hovB, smallStyle: 'opacity:' + smallOp.toFixed(2) };
+    return { introStage, s2Style, cover, hdr, hdrText, hdrBtn, hdrContact, tr, secTech, tLineStyle, rvTech, onTc: onT, tTypeCards, tHasSplit, tSplit, splitBar, tSplitLabel: grp ? grp[0] + ': choose one' : '', tTypeErr: grp && !typeRow ? 'Choose one of the two.' : 'Choose what you need.', tQs, tHasType: !!typeRow, tE: { type: tsh && !typeRow }, tC: tc, onC: this.onC, tCIn, tCE: cE, stepLbl, cardGrid, onSendT: this.onSendT, newTech: this.newTech, tSent: this.state.sentT, tNotSent: !this.state.sentT, tFirst, tReply: 'WhatsApp has opened with your enquiry written out. Press send there' + (tfm.files.length ? ', attach your files in the same chat,' : '') + ' and our team will reply soon.', tSendNote: tsh && !tValid ? 'A few details are missing above.' : (tfm.files.length ? 'Your files are sent with the form. ' : '') + 'Goes straight to our tech team. We only use these details to reply to you.', c6, c7, on0, on6, on7, secBrands, brZoom, brImg, brCap, brShade, brDoorL, brDoorR, brText, brL, brR, brEye, brSub, secClose, secForm, fPhone: fm.phone, onPhone: this.onF.phone, inPhone: field(sh && !phoneOk), ePhone: sh && !phoneOk, eContact: sh && !contactOk && phoneOk && emailOk, onSend: this.onSend, newEnquiry: this.newEnquiry, sent, notSent: !sent, firstName, replyLine, isDM: (this.state.pick || 'dm') === 'dm', isTech: this.state.pick === 'tech', rv0, svc, rvClose, rvForm, toForm, fName: fm.name, fBiz: fm.biz, fEmail: fm.email, fMsg: fm.msg, onName: this.onF.name, onBiz: this.onF.biz, onEmail: this.onF.email, onMsg: this.onF.msg, inName: field(sh && !nameOk), inBase: field(false), inEmail: field(!emailOk && fm.email.length > 0 && sh), inMsg: field(sh && !msgOk) + ';resize:vertical;min-height:110px;line-height:1.45', eName: sh && !nameOk, eEmail: sh && !emailOk, eNeed: sh && !needOk, eMsg: sh && !msgOk, needs, msgCount: fm.msg.length, noSubmit: this.noSubmit, sendNote, row2: 'display:flex;gap:22px;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), footGrid: 'display:flex;gap:32px;justify-content:space-between;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), setEl: this.setEl, setStage: this.setStage, onScroll: this.onScroll, wordStyle, letters, gooStyle, oStyle, blobs, dotStyle, dots, rings, logoWrap, glowStyle, arrowStyle, showLabel: p >= 0.5, pA, pB, tA, tB, split, dmHead, dm, dmLayer, explore, techHead, techNext, hintStyle, expA, expB, exploreA: this.exploreA, exploreB: this.exploreB, hovA: this.hovA, hovB: this.hovB, smallStyle: 'opacity:' + smallOp.toFixed(2) };
   }
   render() {
     const v = this.renderVals();
@@ -1298,10 +1320,18 @@ class HomeLogic extends React.Component {
 {(v.isDM) ? (<>
 
 <section style={css(v.secBrands)}>
+<div style={css(v.brZoom)}>
+<figure className="media-placeholder" role="img" aria-label="Image coming soon: brand photo" style={css(v.brImg)}><figcaption style={css(v.brCap)}>FIG. 01 — YOUR PHOTO HERE</figcaption></figure>
+<div style={css(v.brShade)} aria-hidden="true"></div>
+<div style={css(v.brDoorL)} aria-hidden="true"></div>
+<div style={css(v.brDoorR)} aria-hidden="true"></div>
+<div style={css(v.brText)}>
 <div className={v.on0} style={css(v.rv0)}>
-<p className="ii-h" style={css(`margin: 0 0 16px; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #000000`)}>DIGITAL MARKETING</p>
-<h2 className="ii-h ii-tex-d" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; transition-delay: 0.12s`)}>We build brands.</h2>
-<p className="ii-h" style={css(`margin: 20px 0 0; font-size: ${K.LEAD}px; font-weight: 400; color: #000000; transition-delay: 0.28s`)}>Reach. Leads. New clients.</p>
+<p className="ii-h" style={css(v.brEye)}>DIGITAL MARKETING</p>
+<h2 className="ii-h" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; transition-delay: 0.12s; color: #ffffff`)}><span className="ii-tex-l" style={css(v.brL)}>We build</span> <span className="ii-tex-l" style={css(v.brR)}>brands.</span></h2>
+<p className="ii-h" style={css(v.brSub)}>Reach. Leads. New clients.</p>
+</div>
+</div>
 </div>
 </section>
 
