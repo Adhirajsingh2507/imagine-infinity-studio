@@ -819,7 +819,7 @@ class HomeLogic extends React.Component {
     const sgb = (a, b) => cl((tb - a) / (b - a), 0, 1), smb = (x) => x * x * (3 - 2 * x);
     const zoomT = smb(sgb(0.4, 1.1)), openT = smb(sgb(1.0, 1.9)), shadeT = smb(sgb(2.9, 4.4)), driftAll = smb(sgb(2.8, 4.4));
     const brZoom = 'position:absolute;inset:0;overflow:hidden;transform:scale(' + (1 + (ph ? 0.12 : 0.22) * zoomT).toFixed(4) + ')';
-    const brImg = 'position:absolute;inset:0;margin:0;background-color:#0b0b0c;background-image:repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px ' + (ph ? 96 : 160) + 'px),radial-gradient(110% 80% at 50% 38%, #3a3a3c 0%, #1c1c1e 46%, #050505 100%);transform:scale(' + (1.14 - 0.14 * openT + 0.06 * driftAll).toFixed(4) + ')';
+    const brImg = 'position:absolute;inset:0;margin:0;background-color:#0b0b0c;background-image:linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)),url(/assets/brand-photo.webp);background-size:cover;background-position:50% 55%;transform:scale(' + (1.14 - 0.14 * openT + 0.06 * driftAll).toFixed(4) + ')';
     const brCap = 'position:absolute;left:' + (ph ? 20 : 40) + 'px;bottom:' + (ph ? 20 : 32) + 'px;font-size:11px;font-weight:600;letter-spacing:0.16em;color:#ffffff;opacity:' + (0.7 * openT * (1 - shadeT)).toFixed(3);
     const brShade = 'position:absolute;inset:0;background:#000000;opacity:' + shadeT.toFixed(3);
     const door = (side) => 'position:absolute;top:0;bottom:0;' + side + ':0;width:50.1%;overflow:hidden;background:#ffffff;box-shadow:inset ' + (side === 'left' ? '-1px' : '1px') + ' 0 0 rgba(0,0,0,' + (0.25 * zoomT * (1 - openT)).toFixed(3) + ');transform:translate3d(' + ((side === 'left' ? -1 : 1) * openT * 101).toFixed(2) + '%,0,0);visibility:' + (openT >= 1 ? 'hidden' : 'visible');
@@ -1335,7 +1335,7 @@ class HomeLogic extends React.Component {
 
 <section style={css(v.secBrands)}>
 <div style={css(v.brZoom)}>
-<figure className="media-placeholder" role="img" aria-label="Image coming soon: brand photo" style={css(v.brImg)}><figcaption style={css(v.brCap)}>FIG. 01 — YOUR PHOTO HERE</figcaption></figure>
+<figure role="img" aria-label="Stepping through opening lift doors" style={css(v.brImg)}></figure>
 <div style={css(v.brShade)} aria-hidden="true"></div>
 <div style={css(v.plWrap)}>
 <p style={css(v.plE.row)}><span style={css(v.plE.l)}>{v.plE.a}</span><span style={css(v.plE.r)}>{v.plE.b}</span></p>
