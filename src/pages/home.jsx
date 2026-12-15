@@ -97,7 +97,7 @@ class HomeLogic extends React.Component {
     // Guided scroll: Enter / Space go to the next stop, Shift+Space to the previous one.
     this.STOPS = {
       intro: [1.6, 3.4, 5.6],
-      dm: [8.3, 10.6, 13.6, 16.9, 18.15, 20.15, 22.15, 24.15, 26.15, 28.15, 30.15, 32.0],
+      dm: [8.3, 10.6, 13.6, 16.9, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0],
       tech: [10.7, 12.4, 13.9, 18.2, 20.3, 21.8, 23.3, 24.4, 25.5, 28.87, 32.27, 35.89, 37.55]
     };
     this.stopList = () => {
@@ -111,7 +111,8 @@ class HomeLogic extends React.Component {
       return list.concat([max]);
     };
     this.tgRaf = 0;
-    this.dmFormY = () => (18 + 7 * 2.0) * this.H;
+    this.speedAt = (y) => ((this.state.pick || 'dm') === 'dm' && y >= 17.5 * this.H && y < this.dmFormY() - 0.5 * this.H ? 0.5 : 1);
+    this.dmFormY = () => (18 + 7 * 1.0) * this.H;
     this.techFormY = () => 37.199999999999996 * this.H;
     this.stopTimed = () => { if (this.tgRaf) { cancelAnimationFrame(this.tgRaf); this.tgRaf = 0; } };
     this.glideTimed = (y, speed) => {
@@ -161,7 +162,7 @@ class HomeLogic extends React.Component {
       let y;
       if (back) { const prev = list.filter((v) => v < at - 0.05 * H); y = prev.length ? prev[prev.length - 1] : 0; }
       else { const nx = list.filter((v) => v > at + 0.05 * H); if (!nx.length) return; y = nx[0]; }
-      this.glideTimed(y);
+      this.glideTimed(y, this.speedAt(at) < 1 || this.speedAt(y) < 1 ? 0.5 : 1);
     };
     this.onWheelNative = (e) => {
       if (e.ctrlKey || this.reduce) return;
@@ -171,7 +172,7 @@ class HomeLogic extends React.Component {
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.H : 1;
       const base = this.glide ? this.target : this.el.scrollTop;
-      this.glideTo(base + e.deltaY * unit);
+      this.glideTo(base + e.deltaY * unit * this.speedAt(base));
     };
     this.setStage = (el) => { this.stage = el; };
     this.setO = (el) => { this.oEl = el; };
@@ -671,7 +672,7 @@ class HomeLogic extends React.Component {
     // leading edge that flattens as it arrives, while the pinned one quietly recedes underneath.
     const RMAX = ph ? 140 : 300;
     const sm = (x) => x * x * (3 - 2 * x);
-    const GAP = 2.0 * H, Pi = (i) => T + i * GAP, Ei = (i) => (i === 0 ? H : GAP);
+    const GAP = 1.0 * H, Pi = (i) => T + i * GAP, Ei = (i) => (i === 0 ? H : GAP);
     const arrive = (i) => cl((Pi(i) - top) / Ei(i), 0, 1);            // 1 = just entering at the bottom, 0 = at the top
     const under = (i) => cl((top - (Pi(i + 1) - Ei(i + 1))) / Ei(i + 1), 0, 1);           // 0..1 while the next section covers this one
     // Entrances. The curved slide-over stays for "We build brands" and "A plan for every post"; the rest are
@@ -1116,7 +1117,7 @@ class HomeLogic extends React.Component {
       if (this.state.pick === 'tech' && y > 7.2 * H) return y < this.techFormY() + this.K.TFH - 40 ? !!this.trDark : false;
       if (y < Tt - 0.5 * H) return true;
       const BG = [0, 1, 0, 1, 0, 1, 0, 1];
-      const idx = Math.max(0, Math.min(7, Math.floor((y - Tt + 0.25 * H) / (2.0 * H))));
+      const idx = Math.max(0, Math.min(7, Math.floor((y - Tt + 0.5 * H) / (1.0 * H))));
       if (idx === 7 && y > this.dmFormY() + this.K.FH - 40) return false;
       return BG[idx] === 1;
     })();
