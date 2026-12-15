@@ -114,7 +114,7 @@ class HomeLogic extends React.Component {
     this.dmFormY = () => (18 + 7 * 2.2) * this.H;
     this.techFormY = () => 37.199999999999996 * this.H;
     this.stopTimed = () => { if (this.tgRaf) { cancelAnimationFrame(this.tgRaf); this.tgRaf = 0; } };
-    this.glideTimed = (y) => {
+    this.glideTimed = (y, speed) => {
       const el = this.el; if (!el) return;
       const max = el.scrollHeight - el.clientHeight;
       const to = Math.max(0, Math.min(max, y));
@@ -123,7 +123,7 @@ class HomeLogic extends React.Component {
       const from = el.scrollTop;
       if (this.reduce || Math.abs(to - from) < 2) { el.scrollTop = to; this.cur = this.target = to; return; }
       const dist = Math.abs(to - from) / this.H;
-      const dur = Math.max(900, Math.min(3200, 700 + 450 * dist));
+      const dur = Math.max(900, Math.min(3200, 700 + 450 * dist)) / (speed || 1);
       const t0 = performance.now();
       this.navTo = to;
       const tick = (now) => {
@@ -140,7 +140,7 @@ class HomeLogic extends React.Component {
       this.setState({ pick: side, hover: side });
       this.navPick = side;
       const H = this.H;
-      setTimeout(() => this.glideTimed((side === 'tech' ? this.STOPS.tech[0] : this.STOPS.dm[0]) * H), 0);
+      setTimeout(() => this.glideTimed((side === 'tech' ? this.STOPS.tech[0] : this.STOPS.dm[0]) * H, 0.75), 0);
     };
     this.exploreA = () => this.goRoad('dm');
     this.exploreB = () => this.goRoad('tech');
