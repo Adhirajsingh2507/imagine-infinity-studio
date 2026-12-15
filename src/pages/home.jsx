@@ -140,7 +140,7 @@ class HomeLogic extends React.Component {
       this.setState({ pick: side, hover: side });
       this.navPick = side;
       const H = this.H;
-      setTimeout(() => this.glideTimed((side === 'tech' ? this.STOPS.tech[0] : this.STOPS.dm[0]) * H, 0.75), 0);
+      setTimeout(() => this.glideTimed((side === 'tech' ? this.STOPS.tech[0] : this.STOPS.dm[0]) * H, 0.5), 0);
     };
     this.exploreA = () => this.goRoad('dm');
     this.exploreB = () => this.goRoad('tech');
