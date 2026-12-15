@@ -97,7 +97,7 @@ class HomeLogic extends React.Component {
     // Guided scroll: Enter / Space go to the next stop, Shift+Space to the previous one.
     this.STOPS = {
       intro: [1.6, 3.4, 5.6],
-      dm: [8.3, 10.6, 13.6, 16.9, 18.3, 20.5, 22.7, 24.9, 27.1, 29.3, 31.5, 33.4],
+      dm: [8.3, 10.6, 13.6, 16.9, 18.15, 20.15, 22.15, 24.15, 26.15, 28.15, 30.15, 32.0],
       tech: [10.7, 12.4, 13.9, 18.2, 20.3, 21.8, 23.3, 24.4, 25.5, 28.87, 32.27, 35.89, 37.55]
     };
     this.stopList = () => {
@@ -111,7 +111,7 @@ class HomeLogic extends React.Component {
       return list.concat([max]);
     };
     this.tgRaf = 0;
-    this.dmFormY = () => (18 + 7 * 2.2) * this.H;
+    this.dmFormY = () => (18 + 7 * 2.0) * this.H;
     this.techFormY = () => 37.199999999999996 * this.H;
     this.stopTimed = () => { if (this.tgRaf) { cancelAnimationFrame(this.tgRaf); this.tgRaf = 0; } };
     this.glideTimed = (y, speed) => {
@@ -671,9 +671,9 @@ class HomeLogic extends React.Component {
     // leading edge that flattens as it arrives, while the pinned one quietly recedes underneath.
     const RMAX = ph ? 140 : 300;
     const sm = (x) => x * x * (3 - 2 * x);
-    const GAP = 2.2 * H, Pi = (i) => T + i * GAP;
-    const arrive = (i) => cl((Pi(i) - top) / H, 0, 1);            // 1 = just entering at the bottom, 0 = at the top
-    const under = (i) => cl((top - (Pi(i + 1) - H)) / H, 0, 1);           // 0..1 while the next section covers this one
+    const GAP = 2.0 * H, Pi = (i) => T + i * GAP, Ei = (i) => (i === 0 ? H : GAP);
+    const arrive = (i) => cl((Pi(i) - top) / Ei(i), 0, 1);            // 1 = just entering at the bottom, 0 = at the top
+    const under = (i) => cl((top - (Pi(i + 1) - Ei(i + 1))) / Ei(i + 1), 0, 1);           // 0..1 while the next section covers this one
     // Entrances. The curved slide-over stays for "We build brands" and "A plan for every post"; the rest are
     // built from the reference scans: falling strips (Orano), stroke draw-on, fade + slide, scratchy grain
     // (Species in Pieces) and staggered linear fades. Content inside each section plays in on time (1s headline
@@ -708,6 +708,7 @@ class HomeLogic extends React.Component {
       css += edge(i);
       if (k !== 'teeth' && d > GAP + H * 0.05) css += 'visibility:hidden;';
       if (i < 7) css += 'margin-bottom:' + (GAP - H).toFixed(1) + 'px;';
+      if (d < 0 && Ei(i) > H) css += 'transform:translate3d(0,' + Math.max(d * (1 - H / Ei(i)), H - Ei(i)).toFixed(1) + 'px,0);';
       return css;
     };
     const bgOf = (i) => BGS[i];
@@ -1115,7 +1116,7 @@ class HomeLogic extends React.Component {
       if (this.state.pick === 'tech' && y > 7.2 * H) return y < this.techFormY() + this.K.TFH - 40 ? !!this.trDark : false;
       if (y < Tt - 0.5 * H) return true;
       const BG = [0, 1, 0, 1, 0, 1, 0, 1];
-      const idx = Math.max(0, Math.min(7, Math.floor((y - Tt + 0.5 * H) / (2.2 * H))));
+      const idx = Math.max(0, Math.min(7, Math.floor((y - Tt + 0.25 * H) / (2.0 * H))));
       if (idx === 7 && y > this.dmFormY() + this.K.FH - 40) return false;
       return BG[idx] === 1;
     })();
