@@ -877,6 +877,12 @@ class HomeLogic extends React.Component {
           o.isPuppet = true; o.isRadar = false; o.hasFrame = false;
           o.box = 'transition-delay:0.3s;flex:none;position:relative;overflow:hidden;width:' + (854 * sc).toFixed(0) + 'px;height:' + sh.toFixed(0) + 'px;background:transparent;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 42%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 42%,#000 62%,transparent 100%)';
           o.pupStage = 'position:absolute;left:0;top:0;width:854px;height:970px;transform-origin:0 0;transform:scale(' + sc.toFixed(4) + ')';
+          // only the title (left), the animation (middle) and the line (right); phones stack them
+          o.text = 'display:contents'; o.eyeStyle = 'display:none'; o.listStyle = 'display:none'; o.items = []; o.hasNote = false;
+          o.grid = 'position:relative;z-index:1;width:100%;display:flex;flex-direction:' + (ph ? 'column' : 'row') + ';align-items:center;justify-content:center;gap:' + (ph ? 16 : 28) + 'px;padding:0 ' + (ph ? 20 : 32) + 'px;box-sizing:border-box';
+          o.titleStyle = 'order:1;flex:' + (ph ? 'none' : '0 1 300px') + ';margin:0;text-align:' + (ph ? 'center' : 'right') + ';white-space:nowrap;font-size:' + (ph ? 40 : 64) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;transition-delay:0.1s';
+          o.box += ';order:2';
+          o.lineStyle = 'order:3;flex:' + (ph ? 'none' : '0 1 300px') + ';margin:0;max-width:' + (ph ? 320 : 300) + 'px;text-align:' + (ph ? 'center' : 'left') + ';font-size:' + (ph ? 18 : 24) + 'px;line-height:1.35;color:#ffffff;transition-delay:0.2s';
         }
       if (d.kind === 'film' && k !== 1) {
         const fw = ph ? 132 : 210, fh = fw * 16 / 9;
