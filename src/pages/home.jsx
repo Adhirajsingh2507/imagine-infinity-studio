@@ -683,7 +683,7 @@ class HomeLogic extends React.Component {
     // Every section travels with the scroll (1:1, like the curved slide-over); what makes each one different is the
     // shape of its leading edge, which flattens as it arrives. No frozen wipes, no blur, nothing waiting on a timer.
     const K = ['curve', 'curve', 'swipe', 'swipe', 'parallax', 'grain', 'wave', 'teeth'];
-    const BGS = ['#ffffff', '#000000', '#ffffff', '#000000', '#ffffff', '#000000', '#ffffff', '#000000'];
+    const BGS = ['#ffffff', '#000000', '#ffffff', '#000000', '#000000', '#000000', '#ffffff', '#000000'];
     const AMAX = ph ? 120 : 240;
     const edge = (i) => {
       const k = K[i], a = sm(arrive(i));
@@ -751,7 +751,7 @@ class HomeLogic extends React.Component {
     ];
     const svc = SV.map((d, k) => {
       const i = k + 1;
-      const dark = i % 2 === 1;
+      const dark = i % 2 === 1 || i === 4;
       const fg = dark ? '#ffffff' : '#000000', bg = dark ? '#000000' : '#ffffff';
       const fgFaint = dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.18)';
       const v = vp(i);
@@ -850,6 +850,27 @@ class HomeLogic extends React.Component {
           o.pTag = 'position:absolute;inset:0;background-image:linear-gradient(#000,#000),linear-gradient(#000,#000);background-repeat:no-repeat;background-size:' + lw.toFixed(1) + 'px 2px,2px ' + vh.toFixed(1) + 'px;background-position:' + (bw2 * 0.695).toFixed(1) + 'px ' + (bh2 * 0.038).toFixed(1) + 'px,' + (bw2 * 0.947).toFixed(1) + 'px ' + (bh2 * 0.715).toFixed(1) + 'px';
         }
       }
+
+        if (k === 3) {
+          o.isHands = true; o.grid = 'display:none'; o.hxOn = onOf(i);
+          const s = ph ? 1.05 : W / 736, ox = W / 2 - 380 * s, tp = H * 0.5 - 390 * s, sh = Math.round(8 * s);
+          const px = (v) => v.toFixed(1) + 'px';
+          o.hxStage = 'position:absolute;inset:0;overflow:hidden;background:#000000;z-index:1';
+          o.hxL = 'position:absolute;left:' + px(ox) + ';top:' + px(tp) + ';width:' + px(380 * s) + ';height:' + px(736 * s) + ';--sh:' + sh + 'px';
+          o.hxR = 'position:absolute;left:' + px(ox + 380 * s) + ';top:' + px(tp) + ';width:' + px(356 * s) + ';height:' + px(736 * s) + ';--sh:-' + sh + 'px';
+          o.hxC = 'left:' + px(W / 2) + ';top:' + px(tp + 385 * s);
+          const wx = ox + 273 * s, wy = tp + 286 * s, ww = 225 * s, wh = 165 * s, bw = Math.max(3, 3 * s);
+          o.hxW = 'left:' + px(wx) + ';top:' + px(wy) + ';width:' + px(ww) + ';height:' + px(wh) + ';border-width:' + px(bw);
+          o.hxBar = 'height:' + px(16 * s) + ';border-bottom-width:' + px(bw) + ';padding:0 ' + px(5 * s) + ';font-size:' + px(Math.max(9, 7 * s));
+          const fs = ph ? 24 : 46, cxh = wx + ww / 2, hdTop = wy - (ph ? 46 : 86), tw = fs * 14.35;
+          o.hxHd = 'position:absolute;left:' + px(cxh) + ';top:' + px(hdTop) + ';transform:translateX(-50%);display:flex;align-items:center;gap:' + (ph ? 6 : 10) + 'px;white-space:nowrap';
+          o.hxH2 = 'font-size:' + fs + 'px';
+          o.hxBlk = 'width:' + px(fs * 0.3) + ';height:' + px(fs * 0.83);
+          o.hxCur = 'left:' + px(cxh + tw / 2 - tw * 0.121) + ';top:' + px(hdTop + fs * 0.43) + ';width:' + px(fs * 0.48) + ';height:' + px(fs * 0.7);
+          o.hxClk = 'left:' + px(cxh + tw / 2 - tw * 0.121) + ';top:' + px(hdTop + fs * 0.43);
+          o.hxSub = 'top:' + px(H * (ph ? 0.78 : 0.84)) + ';padding:0 ' + (ph ? 20 : 40) + 'px;font-size:' + (ph ? 19 : 30) + 'px;line-height:1.25';
+          o.hxSubCur = 'width:' + px(ph ? 9 : 13) + ';height:' + px(ph ? 16 : 24) + ';vertical-align:' + (ph ? '-2px' : '-3px');
+        }
       if (d.kind === 'film' && k !== 1) {
         const fw = ph ? 132 : 210, fh = fw * 16 / 9;
         o.frame = 'position:relative;width:' + fw + 'px;height:' + Math.min(fh, ph ? 230 : 380).toFixed(0) + 'px';
@@ -1201,7 +1222,7 @@ class HomeLogic extends React.Component {
       const y = this.state.top, Tt = 18 * H;
       if (this.state.pick === 'tech' && y > 7.2 * H) return y < this.techFormY() + this.K.TFH - 40 ? !!this.trDark : false;
       if (y < Tt - 0.5 * H) return true;
-      const BG = [0, 1, 0, 1, 0, 1, 0, 1];
+      const BG = [0, 1, 0, 1, 1, 1, 0, 1];
       const tbr = (y - this.dmPi(0)) / H;
       if (tbr >= -0.5 && tbr < 1.45) return false;
       let idx = 0; for (let j = 1; j < 8; j++) if (y >= this.dmPi(j) - 0.5 * H) idx = j;
@@ -1403,6 +1424,7 @@ class HomeLogic extends React.Component {
 
 {(v.svc || []).map((sv, $index) => (<React.Fragment key={$index}>
 <section style={css(sv.sec)}>
+{(sv.isHands) ? (<><div className={`hx-stage ${sv.hxOn}`} style={css(sv.hxStage)}><div className="hx-a hx-hl" style={css(sv.hxL)}><div className="hx-bob1"><img src="/assets/hand-left.png" alt="" style={css("width: 100%; height: 100%; display: block; image-rendering: pixelated")} /></div></div><div className="hx-a hx-hr" style={css(sv.hxR)}><div className="hx-bob2"><img src="/assets/hand-right.png" alt="" style={css("width: 100%; height: 100%; display: block; image-rendering: pixelated")} /></div></div><div className="hx-a hx-flash" style={css(sv.hxC)} aria-hidden="true"></div><div className="hx-a hx-ring" style={css(sv.hxC)} aria-hidden="true"></div><div className="hx-a hx-win" style={css(sv.hxW)} aria-hidden="true"><div className="hx-bar" style={css(sv.hxBar)}><span>PROJECT.EXE</span><span className="hx-btns"><i></i><i></i><i></i></span></div></div><div style={css(sv.hxHd)}><h2 className="hx-a hx-type" style={css(sv.hxH2)}>ATTENTION, INTO LEADS</h2><span className="hx-a hx-blk" style={css(sv.hxBlk)} aria-hidden="true"><i></i></span></div><svg className="hx-a hx-cur" style={css(sv.hxCur)} viewBox="0 0 11 16" aria-hidden="true" shapeRendering="crispEdges"><path fill="#000" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-4v1h1v2h1v2h-2v-2h-1v-2h-1v1h-1v1h-2z" /><path fill="#fff" d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-4v1h1v2h1v1h-0v0h0v-1h-1v-2h-1v-1h-1v1h-1v1h-1z" /></svg><div className="hx-a hx-clk" style={css(sv.hxClk)} aria-hidden="true"></div><p className="hx-a hx-sub" style={css(sv.hxSub)}><span>&gt; Meta and Google ads management that brings real enquiries.</span><i aria-hidden="true" style={css(sv.hxSubCur)}></i></p></div></>) : null}
 {(sv.isComp) ? (<><div style={css(sv.cWrap)} aria-hidden="true"><div style={css(sv.cDje)}></div><div style={css(sv.cBtb)}></div><div style={css(sv.cPhoto)}></div><div style={css(sv.cTn)}></div><div style={css(sv.cTag)}></div></div></>) : null}
 <div style={css(sv.fxWrap)} aria-hidden="true">
 {(sv.strips || []).map((sp, $index) => (<React.Fragment key={$index}><span style={css(sp)}></span></React.Fragment>))}
