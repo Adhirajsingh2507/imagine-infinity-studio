@@ -682,7 +682,7 @@ class HomeLogic extends React.Component {
     // fade+slide, 0.6s staggered list fades, 2.4s box draw-on) once the section has arrived.
     // Every section travels with the scroll (1:1, like the curved slide-over); what makes each one different is the
     // shape of its leading edge, which flattens as it arrives. No frozen wipes, no blur, nothing waiting on a timer.
-    const K = ['curve', 'curve', 'strips', 'slant', 'parallax', 'grain', 'wave', 'teeth'];
+    const K = ['curve', 'curve', 'swipe', 'slant', 'parallax', 'grain', 'wave', 'teeth'];
     const BGS = ['#ffffff', '#000000', '#ffffff', '#000000', '#ffffff', '#000000', '#ffffff', '#000000'];
     const AMAX = ph ? 120 : 240;
     const edge = (i) => {
@@ -710,6 +710,8 @@ class HomeLogic extends React.Component {
       css += edge(i);
       if (k !== 'teeth' && d > (i === 0 ? 2.1 * H : Pi(i + 1) - Pi(i)) + H * 0.05) css += 'visibility:hidden;';
       if (i < 7) css += 'margin-bottom:' + (Pi(i + 1) - Pi(i) - H).toFixed(1) + 'px;';
+      if (i === 1 && d >= 0) { const u = sm(under(1)); css = css.replace('transform:translate3d(0,', 'transform:translate3d(' + (-u * W).toFixed(1) + 'px,') + 'opacity:' + (1 - u).toFixed(3) + ';'; }
+      if (i === 2 && d < 0) { const a = sm(arrive(2)); css += 'transform:translate3d(' + (a * W).toFixed(1) + 'px,' + Math.max(d, -H).toFixed(1) + 'px,0);opacity:' + (1 - a).toFixed(3) + ';'; }
       if (d < 0 && Ei(i) > H) css += 'transform:translate3d(0,' + Math.max(d * (1 - H / Ei(i)), H - Ei(i)).toFixed(1) + 'px,0);';
       return css;
     };
@@ -771,24 +773,24 @@ class HomeLogic extends React.Component {
         boxRx: (ph ? 22 / 342 * 100 : 32 / 440 * 100).toFixed(2), boxRy: (ph ? 22 / 260 * 100 : 32 / 440 * 100).toFixed(2),
         fg, fgFaint, eyebrow: d.eyebrow, title: d.title, line: d.line
       };
-      o.hasFrame = k !== 0;
+      o.hasFrame = k > 1;
       Object.assign(o, (() => { const f = fxOf(i); return { fxWrap: f.fxWrap, strips: f.strips, bands: f.bands, shards: f.shards, hasDraw: f.hasDraw, drawColor: f.drawColor, drawOff: f.drawOff, grainStyle: f.grainStyle }; })());
       if (d.kind === 'cal') {
         const lit = Math.floor(v * 30);
         o.calGrid = 'display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:' + (ph ? 6 : 10) + 'px;width:' + (ph ? 238 : 330) + 'px';
         o.cells = Array.from({ length: 28 }, (_, j) => 'aspect-ratio:1;border-radius:' + (ph ? 6 : 9) + 'px;border:1px solid ' + fgFaint + ';background:' + ([2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 23, 25, 27].indexOf(j) >= 0 && j < lit ? fg : 'transparent'));
       }
-      if (k === 0) {
+      if (k === 0 || k === 1) {
         const bh = ph ? Math.min((W - 48) * 1.25, H * 0.52) : Math.min(540, H * 0.56), bw = bh * 0.8;
-        o.grid = (arrive(i) > 0 ? lift(i) : recede(i)) + 'position:relative;z-index:1;width:100%;max-width:1088px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 28 : 40) + 'px';
+        o.grid = 'position:relative;z-index:1;width:100%;max-width:1088px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 28 : 40) + 'px';
         o.text = 'width:100%';
         o.eyeStyle = 'display:none';
-        o.titleStyle = 'transition-delay:0.1s;margin:0;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:#ffffff';
-        o.lineStyle = 'transition-delay:0.2s;margin:' + (ph ? 12 : 16) + 'px auto 0;max-width:' + (ph ? 320 : 780) + 'px;font-size:' + (ph ? 18 : 26) + 'px;line-height:1.3;color:#ffffff';
-        o.listStyle = 'display:none'; o.items = []; o.hasNote = false; o.isCal = false;
-        o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:#0b0b0c url(/assets/brand-photo-full.webp) 50% 50% / cover no-repeat';
+        o.titleStyle = 'transition-delay:0.1s;margin:0;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:' + fg;
+        o.lineStyle = 'transition-delay:0.2s;margin:' + (ph ? 12 : 16) + 'px auto 0;max-width:' + (ph ? 320 : 780) + 'px;font-size:' + (ph ? 18 : 26) + 'px;line-height:1.3;color:' + fg;
+        o.listStyle = 'display:none'; o.items = []; o.hasNote = false; o.isCal = false; o.isFilm = false;
+        o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:' + (k === 0 ? '#0b0b0c' : '#f2f2f2') + ' url(' + (k === 0 ? '/assets/brand-photo-full.webp' : '/assets/scroll-poster.webp') + ') 50% 50% / cover no-repeat';
       }
-      if (d.kind === 'film') {
+      if (d.kind === 'film' && k !== 1) {
         const fw = ph ? 132 : 210, fh = fw * 16 / 9;
         o.frame = 'position:relative;width:' + fw + 'px;height:' + Math.min(fh, ph ? 230 : 380).toFixed(0) + 'px';
         const arm = ph ? 18 : 28, w2 = '2px solid ' + fg;
