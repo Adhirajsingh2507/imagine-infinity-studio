@@ -779,14 +779,14 @@ class HomeLogic extends React.Component {
         o.cells = Array.from({ length: 28 }, (_, j) => 'aspect-ratio:1;border-radius:' + (ph ? 6 : 9) + 'px;border:1px solid ' + fgFaint + ';background:' + ([2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 23, 25, 27].indexOf(j) >= 0 && j < lit ? fg : 'transparent'));
       }
       if (k === 0) {
-        const bw = ph ? W - 48 : Math.min(1000, W - 192, H * 0.56 * 1.98), bh = ph ? bw * 0.78 : bw / 1.98;
+        const bh = ph ? Math.min((W - 48) * 1.25, H * 0.52) : Math.min(560, H * 0.6), bw = bh * 0.8;
         o.grid = (arrive(i) > 0 ? lift(i) : recede(i)) + 'position:relative;z-index:1;width:100%;max-width:1088px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 28 : 40) + 'px';
         o.text = 'width:100%';
         o.eyeStyle = 'display:none';
         o.titleStyle = 'transition-delay:0.1s;margin:0;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:#ffffff';
         o.lineStyle = 'transition-delay:0.2s;margin:' + (ph ? 12 : 16) + 'px auto 0;max-width:' + (ph ? 320 : 780) + 'px;font-size:' + (ph ? 18 : 26) + 'px;line-height:1.3;color:#ffffff';
         o.listStyle = 'display:none'; o.items = []; o.hasNote = false; o.isCal = false;
-        o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:#0b0b0c url(/assets/brand-photo.webp) 50% 55% / cover no-repeat';
+        o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:#0b0b0c url(/assets/brand-photo-full.webp) 50% 50% / cover no-repeat';
       }
       if (d.kind === 'film') {
         const fw = ph ? 132 : 210, fh = fw * 16 / 9;
