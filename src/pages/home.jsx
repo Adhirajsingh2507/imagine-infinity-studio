@@ -771,11 +771,22 @@ class HomeLogic extends React.Component {
         boxRx: (ph ? 22 / 342 * 100 : 32 / 440 * 100).toFixed(2), boxRy: (ph ? 22 / 260 * 100 : 32 / 440 * 100).toFixed(2),
         fg, fgFaint, eyebrow: d.eyebrow, title: d.title, line: d.line
       };
+      o.hasFrame = k !== 0;
       Object.assign(o, (() => { const f = fxOf(i); return { fxWrap: f.fxWrap, strips: f.strips, bands: f.bands, shards: f.shards, hasDraw: f.hasDraw, drawColor: f.drawColor, drawOff: f.drawOff, grainStyle: f.grainStyle }; })());
       if (d.kind === 'cal') {
         const lit = Math.floor(v * 30);
         o.calGrid = 'display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:' + (ph ? 6 : 10) + 'px;width:' + (ph ? 238 : 330) + 'px';
         o.cells = Array.from({ length: 28 }, (_, j) => 'aspect-ratio:1;border-radius:' + (ph ? 6 : 9) + 'px;border:1px solid ' + fgFaint + ';background:' + ([2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 23, 25, 27].indexOf(j) >= 0 && j < lit ? fg : 'transparent'));
+      }
+      if (k === 0) {
+        const bw = ph ? W - 48 : Math.min(1000, W - 192, H * 0.56 * 1.98), bh = ph ? bw * 0.78 : bw / 1.98;
+        o.grid = (arrive(i) > 0 ? lift(i) : recede(i)) + 'position:relative;z-index:1;width:100%;max-width:1088px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 28 : 40) + 'px';
+        o.text = 'width:100%';
+        o.eyeStyle = 'display:none';
+        o.titleStyle = 'transition-delay:0.1s;margin:0;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:#ffffff';
+        o.lineStyle = 'transition-delay:0.2s;margin:' + (ph ? 12 : 16) + 'px auto 0;max-width:' + (ph ? 320 : 780) + 'px;font-size:' + (ph ? 18 : 26) + 'px;line-height:1.3;color:#ffffff';
+        o.listStyle = 'display:none'; o.items = []; o.hasNote = false; o.isCal = false;
+        o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:#0b0b0c url(/assets/brand-photo.webp) 50% 55% / cover no-repeat';
       }
       if (d.kind === 'film') {
         const fw = ph ? 132 : 210, fh = fw * 16 / 9;
@@ -1350,7 +1361,7 @@ class HomeLogic extends React.Component {
 {(sv.hasNote) ? (<><p className="ii-li" style={css(sv.noteStyle)}>{sv.note}</p></>) : null}
 </div>
 <div className="ii-h" style={css(sv.box)} aria-hidden="true">
-<svg viewBox="0 0 100 100" preserveAspectRatio="none" style={css("position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible")}><rect className="ii-draw" x="0.5" y="0.5" width="99" height="99" rx={sv.boxRx} ry={sv.boxRy} fill="none" stroke={sv.fgFaint} strokeWidth="1" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1" /></svg>
+{(sv.hasFrame) ? (<><svg viewBox="0 0 100 100" preserveAspectRatio="none" style={css("position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible")}><rect className="ii-draw" x="0.5" y="0.5" width="99" height="99" rx={sv.boxRx} ry={sv.boxRy} fill="none" stroke={sv.fgFaint} strokeWidth="1" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1" /></svg></>) : null}
 {(sv.isCal) ? (<>
 <div style={css(sv.calGrid)}>
 {(sv.cells || []).map((c, $index) => (<React.Fragment key={$index}><div style={css(c)}></div></React.Fragment>))}
