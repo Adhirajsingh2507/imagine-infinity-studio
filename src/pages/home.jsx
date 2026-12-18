@@ -97,7 +97,7 @@ class HomeLogic extends React.Component {
     // Guided scroll: Enter / Space go to the next stop, Shift+Space to the previous one.
     this.STOPS = {
       intro: [1.6, 3.4, 5.6],
-      dm: [8.3, 10.6, 13.6, 16.9, 18.0, 20.3, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0],
+      dm: [8.3, 10.6, 13.6, 16.9, 18.0, 20.3, 22.8, 24.3, 26.0, 27.0, 28.0, 29.0],
       tech: [10.7, 12.4, 13.9, 18.2, 20.3, 21.8, 23.3, 24.4, 25.5, 28.87, 32.27, 35.89, 37.55]
     };
     this.stopList = () => {
@@ -112,7 +112,7 @@ class HomeLogic extends React.Component {
     };
     this.tgRaf = 0;
     this.speedAt = (y) => ((this.state.pick || 'dm') === 'dm' && y >= 17.5 * this.H && y < this.dmFormY() - 0.5 * this.H ? 0.5 : 1);
-    this.dmPi = (i) => (i === 0 ? 18 : i === 1 ? 19.1 : 20 + i) * this.H;
+    this.dmPi = (i) => (i === 0 ? 18 : i === 1 ? 19.1 : i === 2 ? 22 : i === 3 ? 24 : 22 + i) * this.H;
     this.dmFormY = () => this.dmPi(7);
     this.techFormY = () => 37.199999999999996 * this.H;
     this.stopTimed = () => { if (this.tgRaf) { cancelAnimationFrame(this.tgRaf); this.tgRaf = 0; } };
@@ -798,7 +798,35 @@ class HomeLogic extends React.Component {
           o.pType = 'position:absolute;left:50%;top:' + (bh * 0.059).toFixed(1) + 'px;width:' + tw.toFixed(1) + 'px;height:' + th.toFixed(1) + 'px;background:url(/assets/poster-type-top.webp) 50% 50% / 100% 100% no-repeat;transform:translate3d(-50%,' + ((0.5 - e) * 0.16 * bh).toFixed(1) + 'px,0)';
           o.pTag = 'position:absolute;left:50%;top:' + (bh * 0.875).toFixed(1) + 'px;width:' + gw.toFixed(1) + 'px;height:' + gh.toFixed(1) + 'px;background:url(/assets/poster-type-tag.webp) 50% 50% / 100% 100% no-repeat;transform:translate3d(-50%,' + ((0.5 - e) * 0.3 * bh).toFixed(1) + 'px,0);opacity:' + cl((e - 0.2) / 0.35, 0, 1).toFixed(3);
         }
+
+        if (k === 1) {
+          o.isPoster = false; o.isComp = true; o.box = 'display:none';
+          o.grid = 'position:absolute;left:0;right:0;top:' + (ph ? 72 : 84) + 'px;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;box-sizing:border-box';
+          const e = cl((top - (Pi(i) - H)) / (2 * H), 0, 1);
+          const st = (a, b) => sm(cl((e - a) / (b - a), 0, 1));
+          const a1 = st(0, 0.5), a2 = st(0.12, 0.55), a3 = st(0.25, 0.6), a4 = st(0.35, 0.7), a5 = st(0.45, 0.8);
+          const pw = ph ? W * 1.35 : Math.min(W * 0.82, 1050), phh = pw * 1402 / 1122;
+          const hy = ph ? H * 0.52 : H * 0.5, pTop = hy - 0.355 * phh, pLeft = (W - pw) / 2;
+          const tw = ph ? W * 0.9 : Math.min(W * 0.74, 940), th = tw * 200 / 1763, bTop = hy - th * 0.68;
+          const dw = tw * 1223 / 1763, dh = dw * 52 / 1223, dTop = bTop - dh - th * (ph ? 0.28 : 0.3);
+          const img = (u) => 'background:url(' + u + ') 50% 50% / 100% 100% no-repeat;';
+          const box = (x, y, w, h) => 'position:absolute;left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;';
+          o.cWrap = 'position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none';
+          o.cDje = box((W - dw) / 2, dTop, dw, dh) + img('/assets/pt-dje.webp') + 'opacity:' + a3.toFixed(3) + ';transform:translate3d(0,' + ((1 - a3) * 14).toFixed(1) + 'px,0)';
+          o.cBtb = box((W - tw) / 2, bTop, tw, th) + img('/assets/pt-btb.webp') + 'opacity:' + Math.min(1, a2 * 1.4).toFixed(3) + ';transform:translate3d(0,' + ((1 - a2) * th * 0.95).toFixed(1) + 'px,0)';
+          o.cPhoto = box(pLeft, pTop, pw, phh) + img('/assets/poster-cut.webp') + '-webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);transform:translate3d(0,' + ((1 - a1) * 0.08 * H).toFixed(1) + 'px,0) scale(' + (1.06 - 0.06 * a1).toFixed(4) + ');transform-origin:50% 40%';
+          if (ph) {
+            const nw = tw * 0.45, nh = nw * 87 / 731, gw = W - 40, gh = gw * 39 / 1376;
+            o.cTn = box((W - nw) / 2, H - 96, nw, nh) + img('/assets/pt-tn-w.webp') + 'opacity:' + a4.toFixed(3) + ';transform:translate3d(0,' + ((1 - a4) * 20).toFixed(1) + 'px,0)';
+            o.cTag = box((W - gw) / 2, H - 58, gw, gh) + img('/assets/pt-tag-w.webp') + 'opacity:' + a5.toFixed(3) + ';transform:translate3d(0,' + ((1 - a5) * 16).toFixed(1) + 'px,0)';
+          } else {
+            const colX = W / 2 + pw * 0.135 + 20, nw = Math.min(300, W / 2 + tw / 2 - colX), nh = nw * 87 / 731, gw = Math.min(420, W - 48 - colX), gh = gw * 39 / 1376;
+            o.cTn = box(colX, bTop + th + 16, nw, nh) + img('/assets/pt-tn.webp') + 'opacity:' + a4.toFixed(3) + ';transform:translate3d(' + ((1 - a4) * 40).toFixed(1) + 'px,0,0)';
+            o.cTag = box(colX, bTop + th + 16 + nh + 18, gw, gh) + img('/assets/pt-tag.webp') + 'opacity:' + a5.toFixed(3) + ';transform:translate3d(' + ((1 - a5) * 40).toFixed(1) + 'px,0,0)';
+          }
+        }
         o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:' + (k === 1 ? '#f2f2f2' : '#0b0b0c') + ' url(' + (k === 2 ? '/assets/move-poster.webp' : k === 0 ? '/assets/brand-photo-full.webp' : 'about:blank') + ') 50% 50% / cover no-repeat';
+        if (o.isComp) o.box = 'display:none';
       }
       if (d.kind === 'film' && k !== 1) {
         const fw = ph ? 132 : 210, fh = fw * 16 / 9;
@@ -1353,6 +1381,7 @@ class HomeLogic extends React.Component {
 
 {(v.svc || []).map((sv, $index) => (<React.Fragment key={$index}>
 <section style={css(sv.sec)}>
+{(sv.isComp) ? (<><div style={css(sv.cWrap)} aria-hidden="true"><div style={css(sv.cDje)}></div><div style={css(sv.cBtb)}></div><div style={css(sv.cPhoto)}></div><div style={css(sv.cTn)}></div><div style={css(sv.cTag)}></div></div></>) : null}
 <div style={css(sv.fxWrap)} aria-hidden="true">
 {(sv.strips || []).map((sp, $index) => (<React.Fragment key={$index}><span style={css(sp)}></span></React.Fragment>))}
 {(sv.bands || []).map((bd, $index) => (<React.Fragment key={$index}><span style={css(bd)}></span></React.Fragment>))}
