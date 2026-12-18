@@ -741,11 +741,11 @@ class HomeLogic extends React.Component {
     const rv = (i) => recede(i);
     const vp = (i) => cl((top - (Pi(i) - H)) / (1.5 * H), 0, 1);
     const SV = [
-      { kind: 'cal', eyebrow: '01 · STRATEGY & SOCIAL MEDIA', title: 'A plan for every post.', line: 'Strategy, calendars and content made for each platform.', items: ['Social media strategy and management', 'Content calendars and campaign planning', 'Platform-specific content for Instagram, Facebook and LinkedIn', 'Community management and brand communication'] },
-      { kind: 'film', eyebrow: '02 · FILM, SHOOT & PRODUCTION', title: 'Stop the scroll.', line: 'Photos, films and reels, on location or in the studio.', items: ['Professional photography and videography', 'Brand films, commercials and product shoots', 'Reels, short-form video and long-form editing', 'On-location and studio production'] },
-      { kind: 'curve', eyebrow: '03 · DESIGN & MOTION', title: 'Made to move.', line: 'Design and motion that make a brand recognisable.', items: ['Brand creatives and graphic design', 'Campaign design and advertising assets', 'Motion graphics, animation and visual effects', 'Promotional videos and creative storytelling'] },
-      { kind: 'bars', eyebrow: '04 · PERFORMANCE & INFLUENCE', title: 'Attention, into leads.', line: 'Paid campaigns and creators, aimed at real enquiries.', items: ['Paid social and performance marketing', 'Influencer marketing and creator collaborations', 'Campaign planning, targeting and optimisation', 'Lead-generation campaigns and reporting'] },
-      { kind: 'radar', eyebrow: '05 · SEO · GEO · AEO', title: 'Be the answer.', line: 'Get found on Google, and in AI answers.', items: ['Website audits and technical fixes', 'Search-intent and competitor research', 'Structured data and schema implementation', 'Local SEO and business profile optimisation'], note: 'Visibility and recommendations depend on competition, relevance, platform behaviour and other factors; no ranking is guaranteed.' }
+      { kind: 'cal', eyebrow: '01 · SOCIAL MEDIA MANAGEMENT', title: 'A plan for every post.', line: 'Social media strategy and management, planned post by post.', items: ['Social media strategy and management', 'Monthly content calendars', 'Posts made for Instagram, Facebook and LinkedIn', 'Replies, comments and community care'] },
+      { kind: 'film', eyebrow: '02 · PHOTO, VIDEO & REELS', title: 'Stop the scroll.', line: 'Reels, brand films and product shoots people stop for.', items: ['Reels and short-form video', 'Product and brand photography', 'Brand films and ad commercials', 'Shoots on location or in the studio'] },
+      { kind: 'curve', eyebrow: '03 · BRANDING & DESIGN', title: 'Made to be remembered.', line: 'Logos, brand identity and motion that make you recognisable.', items: ['Logo and brand identity', 'Social media and ad creatives', 'Motion graphics and animation', 'Campaign visuals and storytelling'] },
+      { kind: 'bars', eyebrow: '04 · ADS & LEAD GENERATION', title: 'Attention, into leads.', line: 'Meta and Google ads, built to bring real enquiries.', items: ['Ads management on Meta and Google', 'Lead generation campaigns', 'Influencer and creator collaborations', 'Targeting, testing and monthly reports'] },
+      { kind: 'radar', eyebrow: '05 · SEO · LOCAL SEO · AI SEARCH', title: 'Be the answer.', line: 'Get found on Google, Google Maps and in AI answers.', items: ['Website audit and technical fixes', 'Keyword and competitor research', 'Google Business Profile and local SEO', 'Structured data that AI search can read'], note: 'Visibility and recommendations depend on competition, relevance, platform behaviour and other factors; no ranking is guaranteed.' }
     ];
     const svc = SV.map((d, k) => {
       const i = k + 1;
@@ -1404,7 +1404,7 @@ class HomeLogic extends React.Component {
 </div>
 <div className={v.on6} style={css(v.rvClose)}>
 <h2 className="ii-h ii-tex-d" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95`)}>More than content.</h2>
-<p className="ii-h" style={css(`margin: 20px 0 32px; font-size: ${K.LEAD}px; color: #000000; transition-delay: 0.15s`)}>A complete creative and marketing operation.</p>
+<p className="ii-h" style={css(`margin: 20px 0 32px; font-size: ${K.LEAD}px; color: #000000; transition-delay: 0.15s`)}>One team for your brand, content, ads and growth.</p>
 <button className="ii-pop" type="button" onClick={v.toForm} style={css("transition-delay: 0.45s; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 28px; border-radius: 24px; border: 0; background: #000000; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer")}>Start a project<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg></button>
 </div>
 </section>
