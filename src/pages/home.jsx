@@ -827,6 +827,25 @@ class HomeLogic extends React.Component {
         }
         o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:' + (k === 1 ? '#f2f2f2' : '#0b0b0c') + ' url(' + (k === 2 ? '/assets/move-poster.webp' : k === 0 ? '/assets/brand-photo-full.webp' : 'about:blank') + ') 50% 50% / cover no-repeat';
         if (o.isComp) o.box = 'display:none';
+
+        if (k === 2) {
+          const bh2 = ph ? Math.min((W - 40) / 0.72, H * 0.6) : Math.min(560, H - 300), bw2 = bh2 * 0.72;
+          o.grid = 'position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 14 : 18) + 'px';
+          o.text = 'display:contents';
+          o.titleStyle = 'order:1;transition-delay:0.1s;margin:0;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:' + fg;
+          o.lineStyle = 'order:3;transition-delay:0.2s;margin:' + (ph ? 2 : 4) + 'px auto 0;max-width:' + (ph ? Math.max(bw2, 300) : 680).toFixed(0) + 'px;font-size:' + (ph ? 14 : 16) + 'px;line-height:1.4;color:' + fg + ';opacity:0.8';
+          o.box = 'order:2;transition-delay:0.3s;flex:none;width:' + bw2.toFixed(0) + 'px;height:' + bh2.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 24) + 'px;background:#ffffff';
+          const e = cl((top - (Pi(i) - H)) / (2 * H), 0, 1);
+          const st = (a, b) => sm(cl((e - a) / (b - a), 0, 1));
+          const a1 = st(0, 0.5), a2 = st(0.12, 0.55), a3 = st(0.3, 0.72);
+          const bwW = bw2 * 0.98, bwH = bwW * 414 / 1103;
+          const wh = bh2 * 0.75, ww = wh * 764 / 1133;
+          o.isPoster = true;
+          o.pPhoto = 'position:absolute;left:' + (bw2 * 0.02).toFixed(1) + 'px;top:' + (bh2 * 0.077).toFixed(1) + 'px;width:' + bwW.toFixed(1) + 'px;height:' + bwH.toFixed(1) + 'px;background:url(/assets/mtm-branding.webp) 50% 50% / 100% 100% no-repeat;opacity:' + Math.min(1, a2 * 1.4).toFixed(3) + ';transform:translate3d(0,' + ((1 - a2) * bwH * 0.55).toFixed(1) + 'px,0)';
+          o.pType = 'position:absolute;left:' + ((bw2 - ww) / 2 - bw2 * 0.02).toFixed(1) + 'px;top:' + (bh2 * 0.235).toFixed(1) + 'px;width:' + ww.toFixed(1) + 'px;height:' + wh.toFixed(1) + 'px;background:url(/assets/mtm-cut.webp) 50% 50% / 100% 100% no-repeat;opacity:' + Math.min(1, a1 * 1.5).toFixed(3) + ';transform:translate3d(0,' + ((1 - a1) * 0.1 * bh2).toFixed(1) + 'px,0)';
+          const lw = (bw2 * 0.305 * a3), vh = (bh2 * 0.185 * a3);
+          o.pTag = 'position:absolute;inset:0;background-image:linear-gradient(#000,#000),linear-gradient(#000,#000);background-repeat:no-repeat;background-size:' + lw.toFixed(1) + 'px 2px,2px ' + vh.toFixed(1) + 'px;background-position:' + (bw2 * 0.695).toFixed(1) + 'px ' + (bh2 * 0.038).toFixed(1) + 'px,' + (bw2 * 0.947).toFixed(1) + 'px ' + (bh2 * 0.715).toFixed(1) + 'px';
+        }
       }
       if (d.kind === 'film' && k !== 1) {
         const fw = ph ? 132 : 210, fh = fw * 16 / 9;
