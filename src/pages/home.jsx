@@ -97,7 +97,7 @@ class HomeLogic extends React.Component {
     // Guided scroll: Enter / Space go to the next stop, Shift+Space to the previous one.
     this.STOPS = {
       intro: [1.6, 3.4, 5.6],
-      dm: [8.3, 10.6, 13.6, 16.9, 18.0, 20.6, 21.6, 23.6, 24.6, 25.6, 26.6, 27.6, 28.6],
+      dm: [8.3, 10.6, 13.6, 16.9, 18.0, 20.3, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0],
       tech: [10.7, 12.4, 13.9, 18.2, 20.3, 21.8, 23.3, 24.4, 25.5, 28.87, 32.27, 35.89, 37.55]
     };
     this.stopList = () => {
@@ -112,7 +112,7 @@ class HomeLogic extends React.Component {
     };
     this.tgRaf = 0;
     this.speedAt = (y) => ((this.state.pick || 'dm') === 'dm' && y >= 17.5 * this.H && y < this.dmFormY() - 0.5 * this.H ? 0.5 : 1);
-    this.dmPi = (i) => (i === 0 ? 18 : 18 + 4.6 + Math.max(1, i - 1)) * this.H;
+    this.dmPi = (i) => (i === 0 ? 18 : i === 1 ? 19.1 : 20 + i) * this.H;
     this.dmFormY = () => this.dmPi(7);
     this.techFormY = () => 37.199999999999996 * this.H;
     this.stopTimed = () => { if (this.tgRaf) { cancelAnimationFrame(this.tgRaf); this.tgRaf = 0; } };
@@ -705,10 +705,10 @@ class HomeLogic extends React.Component {
     const enter = (i) => {
       const k = K[i], d = top - Pi(i);
       let css = 'position:relative;overflow:hidden;';
-      if (d >= 0 && k !== 'teeth') css += 'transform:translate3d(0,' + Math.min(d, Pi(i + 1) - Pi(i) + 2).toFixed(1) + 'px,0);';
+      if (d >= 0 && k !== 'teeth') css += 'transform:translate3d(0,' + Math.min(d, (i === 0 ? 2.1 * H : Pi(i + 1) - Pi(i)) + 2).toFixed(1) + 'px,0);';
       if (k === 'curve') { const r = (sm(arrive(i)) * RMAX).toFixed(1); css += 'border-top-left-radius:50% ' + r + 'px;border-top-right-radius:50% ' + r + 'px;'; }
       css += edge(i);
-      if (k !== 'teeth' && d > Pi(i + 1) - Pi(i) + H * 0.05) css += 'visibility:hidden;';
+      if (k !== 'teeth' && d > (i === 0 ? 2.1 * H : Pi(i + 1) - Pi(i)) + H * 0.05) css += 'visibility:hidden;';
       if (i < 7) css += 'margin-bottom:' + (Pi(i + 1) - Pi(i) - H).toFixed(1) + 'px;';
       if (d < 0 && Ei(i) > H) css += 'transform:translate3d(0,' + Math.max(d * (1 - H / Ei(i)), H - Ei(i)).toFixed(1) + 'px,0);';
       return css;
@@ -726,7 +726,7 @@ class HomeLogic extends React.Component {
     };
     // Content rides in with its section: it starts a little lower and settles as the section arrives (parallax),
     // and the timed details (list fades, frame draw-on, springy chips) start as soon as the section is half in.
-    const onOf = (i) => (top > Pi(i) - 0.6 * H && (i === 7 || top < Pi(i + 1) - 0.05 * H)) ? 'ii-on' : '';
+    const onOf = (i) => (top > (i === 1 ? Pi(0) + 1.35 * H : Pi(i) - 0.6 * H) && (i === 7 || top < (i === 0 ? Pi(0) + 2.1 * H : Pi(i + 1) - 0.05 * H))) ? 'ii-on' : '';
     const lift = (i) => { const a = arrive(i), dd = K[i] === 'parallax' ? 0.32 : 0.14; return 'transform:translate3d(0,' + (a * dd * H).toFixed(1) + 'px,0);'; };
     const recede = (i) => {
       const u = sm(under(i)), nk = K[i + 1];
@@ -755,7 +755,7 @@ class HomeLogic extends React.Component {
       const v = vp(i);
       const r = rv(i);
       const o = {
-        sec: (k === 0 ? 'display:none;' : '') + enter(i) + 'z-index:' + (i + 2) + ';height:' + H + 'px;background:' + bgOf(i) + ';color:' + fg + ';display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:' + (ph ? '56px 24px' : '0 96px'),
+        sec: enter(i) + 'z-index:' + (i + 2) + ';height:' + H + 'px;background:' + bgOf(i) + ';color:' + fg + ';display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:' + (ph ? '56px 24px' : '0 96px'),
         grid: (arrive(i) > 0 ? lift(i) : recede(i)) + 'position:relative;z-index:1;width:100%;max-width:1088px;display:flex;' + (ph ? 'flex-direction:column;gap:28px' : 'flex-direction:row;align-items:center;gap:72px'),
         text: 'flex:1;min-width:0',
         eyeStyle: 'margin:0 0 14px;font-size:' + (ph ? 11 : 13) + 'px;font-weight:600;letter-spacing:0.16em;color:' + fg,
@@ -814,37 +814,17 @@ class HomeLogic extends React.Component {
     const c6 = fxOf(6), c7 = fxOf(7), on0 = onOf(0), on6 = onOf(6), on7 = onOf(7);
     const centered = 'display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;box-sizing:border-box;height:' + H + 'px;';
     
-    // We build brands -> A plan for every post (see patches.py for the storyboard).
+    // We build brands: zoom in, then the page parts down the middle like lift doors onto A plan for every post.
     const tb = (top - Pi(0)) / H;
     const sgb = (a, b) => cl((tb - a) / (b - a), 0, 1), smb = (x) => x * x * (3 - 2 * x);
-    const zoomT = smb(sgb(0.4, 1.1)), openT = smb(sgb(1.0, 1.9)), shadeT = smb(sgb(2.9, 4.4)), driftAll = smb(sgb(2.8, 4.4));
+    const zoomT = smb(sgb(0.4, 1.1)), openT = smb(sgb(1.1, 2.0));
     const brZoom = 'position:absolute;inset:0;overflow:hidden;transform:scale(' + (1 + (ph ? 0.12 : 0.22) * zoomT).toFixed(4) + ')';
-    const brImg = 'position:absolute;inset:0;margin:0;background-color:#0b0b0c;background-image:linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)),url(/assets/brand-photo.webp);background-size:cover;background-position:50% 55%;transform:scale(' + (1.14 - 0.14 * openT + 0.06 * driftAll).toFixed(4) + ')';
-    const brCap = 'position:absolute;left:' + (ph ? 20 : 40) + 'px;bottom:' + (ph ? 20 : 32) + 'px;font-size:11px;font-weight:600;letter-spacing:0.16em;color:#ffffff;opacity:' + (0.7 * openT * (1 - shadeT)).toFixed(3);
-    const brShade = 'position:absolute;inset:0;background:#000000;opacity:' + shadeT.toFixed(3);
     const door = (side) => 'position:absolute;top:0;bottom:0;' + side + ':0;width:50.1%;overflow:hidden;background:#ffffff;box-shadow:inset ' + (side === 'left' ? '-1px' : '1px') + ' 0 0 rgba(0,0,0,' + (0.25 * zoomT * (1 - openT)).toFixed(3) + ');transform:translate3d(' + ((side === 'left' ? -1 : 1) * openT * 101).toFixed(2) + '%,0,0);visibility:' + (openT >= 1 ? 'hidden' : 'visible');
     const brDoorL = door('left'), brDoorR = door('right');
     const doorIn = (x) => 'position:absolute;top:0;bottom:0;left:' + x.toFixed(1) + 'px;width:' + W + 'px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;box-sizing:border-box';
     const brDoorInL = doorIn(0), brDoorInR = doorIn(-W * 0.499);
-    // A plan for every post: each line split at the middle; the halves drift apart slowly.
-    const splitAt = (t) => { const m = Math.floor(t.length / 2); let best = -1; for (let k = 1; k < t.length - 1; k++) if (t[k] === ' ' && (best < 0 || Math.abs(k - m) < Math.abs(best - m))) best = k; if (best < 0 || Math.abs(best - m) > t.length * 0.25) best = m; return [t.slice(0, best), t.slice(best)]; };
-    const plIn = smb(sgb(1.55, 2.3));
-    const plHalf = (txt, j, rowCss) => {
-      const ab = splitAt(txt);
-      const dj = smb(cl((tb - (2.8 + j * 0.07)) / 1.5, 0, 1));
-      const x = dj * W * (ph ? 0.6 : 0.42), o = (1 - 0.9 * smb(cl((dj - 0.35) / 0.65, 0, 1))).toFixed(3);
-      const hs = (s) => 'display:inline-block;white-space:pre;transform:translate3d(' + (s * x).toFixed(1) + 'px,0,0);opacity:' + o;
-      const inT = smb(cl((tb - (1.55 + j * 0.06)) / 0.6, 0, 1));
-      return { a: ab[0], b: ab[1], l: hs(-1), r: hs(1), row: rowCss + 'opacity:' + inT.toFixed(3) + ';transform:translate3d(0,' + ((1 - inT) * 28).toFixed(1) + 'px,0);' };
-    };
-    const plWrap = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 ' + (ph ? 20 : 48) + 'px;box-sizing:border-box;color:#ffffff;visibility:' + (openT > 0 ? 'visible' : 'hidden');
-    const plE = plHalf('01 · STRATEGY & SOCIAL MEDIA', 0, 'margin:0 0 16px;font-size:' + (ph ? 12 : 13) + 'px;font-weight:600;letter-spacing:0.16em;');
-    const plT = plHalf('A plan for every post.', 1, 'margin:0;font-size:' + (ph ? 34 : 88) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;white-space:nowrap;');
-    const plS = plHalf('Strategy, calendars and content made for each platform.', 2, 'margin:18px 0 0;font-size:' + (ph ? 16 : 21) + 'px;line-height:1.4;' + (ph ? 'max-width:340px;' : ''));
-    const plList = 'list-style:none;margin:' + (ph ? 26 : 34) + 'px 0 0;padding:0;display:flex;flex-direction:column;align-items:center;gap:' + (ph ? 10 : 12) + 'px';
-    const plItems = ['Social media strategy and management', 'Content calendars and campaign planning', 'Platform-specific content for Instagram, Facebook and LinkedIn', 'Community management and brand communication']
-      .map((t, n) => plHalf(t, 3 + n, 'font-size:' + (ph ? 13 : 16) + 'px;line-height:1.4;color:rgba(255,255,255,0.78);'));
-    const secBrands = enter(0) + centered + 'background:#000000;color:#000000;margin-top:-' + H + 'px;z-index:2';
+    const brLift = arrive(0) > 0 ? lift(0) : '';
+    const secBrands = enter(0) + centered + 'background:transparent;color:#000000;margin-top:-' + H + 'px;z-index:12';
     const secClose = enter(6) + centered + 'z-index:8;background:' + bgOf(6) + ';color:#000000';
     const secForm = enter(7) + 'z-index:9;background:' + bgOf(7) + ';min-height:' + this.K.FH + 'px;color:#ffffff;display:flex;align-items:center;justify-content:center;padding:' + this.K.FPAD + 'px ' + this.K.FSIDE + 'px;box-sizing:border-box';
     const formTop = T + 7 * H;
@@ -1150,7 +1130,7 @@ class HomeLogic extends React.Component {
       if (y < Tt - 0.5 * H) return true;
       const BG = [0, 1, 0, 1, 0, 1, 0, 1];
       const tbr = (y - this.dmPi(0)) / H;
-      if (tbr > 1.3 && tbr < 5.6) return true;
+      if (tbr >= -0.5 && tbr < 1.45) return false;
       let idx = 0; for (let j = 1; j < 8; j++) if (y >= this.dmPi(j) - 0.5 * H) idx = j;
       if (idx === 7 && y > this.dmFormY() + this.K.FH - 40) return false;
       return BG[idx] === 1;
@@ -1174,7 +1154,7 @@ class HomeLogic extends React.Component {
     const roT = (this.state.pick || 'dm') === 'dm' ? cl((this.state.top - 17 * H) / H, 0, 1) : 0;
     const s2Stage = 'position:sticky;top:0;height:' + H + 'px;overflow:hidden;background:#000000;transform:translate3d(0,' + (-0.33 * roT * H).toFixed(1) + 'px,0);opacity:' + (1 - 0.65 * roT).toFixed(3);
     const s2Style = 'height:' + ((this.state.pick === 'tech' ? 5 : 14) * H) + 'px;background:#000000;position:relative;z-index:1';
-    return { introStage, s2Style, s2Stage, cover, hdr, hdrText, hdrBtn, hdrContact, tr, secTech, tLineStyle, rvTech, onTc: onT, tTypeCards, tHasSplit, tSplit, splitBar, tSplitLabel: grp ? grp[0] + ': choose one' : '', tTypeErr: grp && !typeRow ? 'Choose one of the two.' : 'Choose what you need.', tQs, tHasType: !!typeRow, tE: { type: tsh && !typeRow }, tC: tc, onC: this.onC, tCIn, tCE: cE, stepLbl, cardGrid, onSendT: this.onSendT, newTech: this.newTech, tSent: this.state.sentT, tNotSent: !this.state.sentT, tFirst, tReply: 'WhatsApp has opened with your enquiry written out. Press send there' + (tfm.files.length ? ', attach your files in the same chat,' : '') + ' and our team will reply soon.', tSendNote: tsh && !tValid ? 'A few details are missing above.' : (tfm.files.length ? 'Your files are sent with the form. ' : '') + 'Goes straight to our tech team. We only use these details to reply to you.', c6, c7, on0, on6, on7, secBrands, brZoom, brImg, brCap, brShade, brDoorL, brDoorR, brDoorInL, brDoorInR, plWrap, plE, plT, plS, plList, plItems, secClose, secForm, fPhone: fm.phone, onPhone: this.onF.phone, inPhone: field(sh && !phoneOk), ePhone: sh && !phoneOk, eContact: sh && !contactOk && phoneOk && emailOk, onSend: this.onSend, newEnquiry: this.newEnquiry, sent, notSent: !sent, firstName, replyLine, isDM: (this.state.pick || 'dm') === 'dm', isTech: this.state.pick === 'tech', rv0, svc, rvClose, rvForm, toForm, fName: fm.name, fBiz: fm.biz, fEmail: fm.email, fMsg: fm.msg, onName: this.onF.name, onBiz: this.onF.biz, onEmail: this.onF.email, onMsg: this.onF.msg, inName: field(sh && !nameOk), inBase: field(false), inEmail: field(!emailOk && fm.email.length > 0 && sh), inMsg: field(sh && !msgOk) + ';resize:vertical;min-height:110px;line-height:1.45', eName: sh && !nameOk, eEmail: sh && !emailOk, eNeed: sh && !needOk, eMsg: sh && !msgOk, needs, msgCount: fm.msg.length, noSubmit: this.noSubmit, sendNote, row2: 'display:flex;gap:22px;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), footGrid: 'display:flex;gap:32px;justify-content:space-between;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), setEl: this.setEl, setStage: this.setStage, onScroll: this.onScroll, wordStyle, letters, gooStyle, oStyle, blobs, dotStyle, dots, rings, logoWrap, glowStyle, arrowStyle, showLabel: p >= 0.5, pA, pB, tA, tB, split, dmHead, dm, dmLayer, explore, techHead, techNext, hintStyle, expA, expB, exploreA: this.exploreA, exploreB: this.exploreB, hovA: this.hovA, hovB: this.hovB, smallStyle: 'opacity:' + smallOp.toFixed(2) };
+    return { introStage, s2Style, s2Stage, cover, hdr, hdrText, hdrBtn, hdrContact, tr, secTech, tLineStyle, rvTech, onTc: onT, tTypeCards, tHasSplit, tSplit, splitBar, tSplitLabel: grp ? grp[0] + ': choose one' : '', tTypeErr: grp && !typeRow ? 'Choose one of the two.' : 'Choose what you need.', tQs, tHasType: !!typeRow, tE: { type: tsh && !typeRow }, tC: tc, onC: this.onC, tCIn, tCE: cE, stepLbl, cardGrid, onSendT: this.onSendT, newTech: this.newTech, tSent: this.state.sentT, tNotSent: !this.state.sentT, tFirst, tReply: 'WhatsApp has opened with your enquiry written out. Press send there' + (tfm.files.length ? ', attach your files in the same chat,' : '') + ' and our team will reply soon.', tSendNote: tsh && !tValid ? 'A few details are missing above.' : (tfm.files.length ? 'Your files are sent with the form. ' : '') + 'Goes straight to our tech team. We only use these details to reply to you.', c6, c7, on0, on6, on7, secBrands, brZoom, brDoorL, brDoorR, brDoorInL, brDoorInR, brLift, secClose, secForm, fPhone: fm.phone, onPhone: this.onF.phone, inPhone: field(sh && !phoneOk), ePhone: sh && !phoneOk, eContact: sh && !contactOk && phoneOk && emailOk, onSend: this.onSend, newEnquiry: this.newEnquiry, sent, notSent: !sent, firstName, replyLine, isDM: (this.state.pick || 'dm') === 'dm', isTech: this.state.pick === 'tech', rv0, svc, rvClose, rvForm, toForm, fName: fm.name, fBiz: fm.biz, fEmail: fm.email, fMsg: fm.msg, onName: this.onF.name, onBiz: this.onF.biz, onEmail: this.onF.email, onMsg: this.onF.msg, inName: field(sh && !nameOk), inBase: field(false), inEmail: field(!emailOk && fm.email.length > 0 && sh), inMsg: field(sh && !msgOk) + ';resize:vertical;min-height:110px;line-height:1.45', eName: sh && !nameOk, eEmail: sh && !emailOk, eNeed: sh && !needOk, eMsg: sh && !msgOk, needs, msgCount: fm.msg.length, noSubmit: this.noSubmit, sendNote, row2: 'display:flex;gap:22px;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), footGrid: 'display:flex;gap:32px;justify-content:space-between;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), setEl: this.setEl, setStage: this.setStage, onScroll: this.onScroll, wordStyle, letters, gooStyle, oStyle, blobs, dotStyle, dots, rings, logoWrap, glowStyle, arrowStyle, showLabel: p >= 0.5, pA, pB, tA, tB, split, dmHead, dm, dmLayer, explore, techHead, techNext, hintStyle, expA, expB, exploreA: this.exploreA, exploreB: this.exploreB, hovA: this.hovA, hovB: this.hovB, smallStyle: 'opacity:' + smallOp.toFixed(2) };
   }
   render() {
     const v = this.renderVals();
@@ -1335,22 +1315,12 @@ class HomeLogic extends React.Component {
 
 <section style={css(v.secBrands)}>
 <div style={css(v.brZoom)}>
-<figure role="img" aria-label="Stepping through opening lift doors" style={css(v.brImg)}></figure>
-<div style={css(v.brShade)} aria-hidden="true"></div>
-<div style={css(v.plWrap)}>
-<p style={css(v.plE.row)}><span style={css(v.plE.l)}>{v.plE.a}</span><span style={css(v.plE.r)}>{v.plE.b}</span></p>
-<h2 style={css(v.plT.row)}><span style={css(v.plT.l)}>{v.plT.a}</span><span style={css(v.plT.r)}>{v.plT.b}</span></h2>
-<p style={css(v.plS.row)}><span style={css(v.plS.l)}>{v.plS.a}</span><span style={css(v.plS.r)}>{v.plS.b}</span></p>
-<ul style={css(v.plList)}>
-{(v.plItems || []).map((pi, $index) => (<React.Fragment key={$index}><li style={css(pi.row)}><span style={css(pi.l)}>{pi.a}</span><span style={css(pi.r)}>{pi.b}</span></li></React.Fragment>))}
-</ul>
-</div>
-<div style={css(v.brDoorL)}><div className={v.on0} style={css(v.brDoorInL)}><div style={css(v.rv0)}>
+<div style={css(v.brDoorL)}><div className={v.on0} style={css(v.brDoorInL)}><div style={css(v.brLift)}>
 <p className="ii-h" style={css(`margin: 0 0 16px; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #000000`)}>DIGITAL MARKETING</p>
 <h2 className="ii-h" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; transition-delay: 0.12s; color: #000000`)}><span className="ii-tex-d">We build brands.</span></h2>
 <p className="ii-h" style={css(`margin: 20px 0 0; font-size: ${K.LEAD}px; font-weight: 400; color: #000000; transition-delay: 0.28s`)}>Reach. Leads. New clients.</p>
 </div></div></div>
-<div style={css(v.brDoorR)} aria-hidden="true"><div className={v.on0} style={css(v.brDoorInR)}><div style={css(v.rv0)}>
+<div style={css(v.brDoorR)} aria-hidden="true"><div className={v.on0} style={css(v.brDoorInR)}><div style={css(v.brLift)}>
 <p className="ii-h" style={css(`margin: 0 0 16px; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #000000`)}>DIGITAL MARKETING</p>
 <h2 className="ii-h" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; transition-delay: 0.12s; color: #000000`)}><span className="ii-tex-d">We build brands.</span></h2>
 <p className="ii-h" style={css(`margin: 20px 0 0; font-size: ${K.LEAD}px; font-weight: 400; color: #000000; transition-delay: 0.28s`)}>Reach. Leads. New clients.</p>
