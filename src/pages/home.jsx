@@ -741,11 +741,11 @@ class HomeLogic extends React.Component {
     const rv = (i) => recede(i);
     const vp = (i) => cl((top - (Pi(i) - H)) / (1.5 * H), 0, 1);
     const SV = [
-      { kind: 'cal', eyebrow: '01 · SOCIAL MEDIA MANAGEMENT', title: 'A plan for every post.', line: 'Social media strategy and management, planned post by post.', items: ['Social media strategy and management', 'Monthly content calendars', 'Posts made for Instagram, Facebook and LinkedIn', 'Replies, comments and community care'] },
-      { kind: 'film', eyebrow: '02 · PHOTO, VIDEO & REELS', title: 'Stop the scroll.', line: 'Reels, brand films and product shoots people stop for.', items: ['Reels and short-form video', 'Product and brand photography', 'Brand films and ad commercials', 'Shoots on location or in the studio'] },
-      { kind: 'curve', eyebrow: '03 · BRANDING & DESIGN', title: 'Made to be remembered.', line: 'Logos, brand identity and motion that make you recognisable.', items: ['Logo and brand identity', 'Social media and ad creatives', 'Motion graphics and animation', 'Campaign visuals and storytelling'] },
-      { kind: 'bars', eyebrow: '04 · ADS & LEAD GENERATION', title: 'Attention, into leads.', line: 'Meta and Google ads, built to bring real enquiries.', items: ['Ads management on Meta and Google', 'Lead generation campaigns', 'Influencer and creator collaborations', 'Targeting, testing and monthly reports'] },
-      { kind: 'radar', eyebrow: '05 · SEO · LOCAL SEO · AI SEARCH', title: 'Be the answer.', line: 'Get found on Google, Google Maps and in AI answers.', items: ['Website audit and technical fixes', 'Keyword and competitor research', 'Google Business Profile and local SEO', 'Structured data that AI search can read'], note: 'Visibility and recommendations depend on competition, relevance, platform behaviour and other factors; no ranking is guaranteed.' }
+      { kind: 'cal', eyebrow: '01 · A PLAN FOR EVERY POST', title: 'Social media management.', line: 'Strategy, content calendars and daily posting for Instagram, Facebook and LinkedIn.', items: ['Social media strategy and management', 'Monthly content calendars', 'Posts made for Instagram, Facebook and LinkedIn', 'Replies, comments and community care'] },
+      { kind: 'film', eyebrow: '02 · STOP THE SCROLL', title: 'Photo, video & reels.', line: 'Product photography, brand films and reels people stop for.', items: ['Reels and short-form video', 'Product and brand photography', 'Brand films and ad commercials', 'Shoots on location or in the studio'] },
+      { kind: 'curve', eyebrow: '03 · MADE TO BE REMEMBERED', title: 'Branding & design.', line: 'Logo design, brand identity and motion graphics that make you recognisable.', items: ['Logo and brand identity', 'Social media and ad creatives', 'Motion graphics and animation', 'Campaign visuals and storytelling'] },
+      { kind: 'bars', eyebrow: '04 · ATTENTION, INTO LEADS', title: 'Ads & lead generation.', line: 'Meta and Google ads management that brings real enquiries.', items: ['Ads management on Meta and Google', 'Lead generation campaigns', 'Influencer and creator collaborations', 'Targeting, testing and monthly reports'] },
+      { kind: 'radar', eyebrow: '05 · BE THE ANSWER', title: 'SEO & local SEO.', line: 'Get found on Google, Google Maps and in AI answers.', items: ['Website audit and technical fixes', 'Keyword and competitor research', 'Google Business Profile and local SEO', 'Structured data that AI search can read'], note: 'Visibility and recommendations depend on competition, relevance, platform behaviour and other factors; no ranking is guaranteed.' }
     ];
     const svc = SV.map((d, k) => {
       const i = k + 1;
@@ -779,7 +779,7 @@ class HomeLogic extends React.Component {
         o.cells = Array.from({ length: 28 }, (_, j) => 'aspect-ratio:1;border-radius:' + (ph ? 6 : 9) + 'px;border:1px solid ' + fgFaint + ';background:' + ([2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 23, 25, 27].indexOf(j) >= 0 && j < lit ? fg : 'transparent'));
       }
       if (k === 0) {
-        const bh = ph ? Math.min((W - 48) * 1.25, H * 0.52) : Math.min(560, H * 0.6), bw = bh * 0.8;
+        const bh = ph ? Math.min((W - 48) * 1.25, H * 0.52) : Math.min(540, H * 0.56), bw = bh * 0.8;
         o.grid = (arrive(i) > 0 ? lift(i) : recede(i)) + 'position:relative;z-index:1;width:100%;max-width:1088px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 28 : 40) + 'px';
         o.text = 'width:100%';
         o.eyeStyle = 'display:none';
@@ -1403,8 +1403,8 @@ class HomeLogic extends React.Component {
 <div className="ii-grain" style={css(v.c6.grainStyle)}></div>
 </div>
 <div className={v.on6} style={css(v.rvClose)}>
-<h2 className="ii-h ii-tex-d" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95`)}>More than content.</h2>
-<p className="ii-h" style={css(`margin: 20px 0 32px; font-size: ${K.LEAD}px; color: #000000; transition-delay: 0.15s`)}>One team for your brand, content, ads and growth.</p>
+<h2 className="ii-h ii-tex-d" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95`)}>Digital marketing,<br />end to end.</h2>
+<p className="ii-h" style={css(`margin: 20px 0 32px; font-size: ${K.LEAD}px; color: #000000; transition-delay: 0.15s`)}>Social media, content, ads and SEO from one team.</p>
 <button className="ii-pop" type="button" onClick={v.toForm} style={css("transition-delay: 0.45s; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 28px; border-radius: 24px; border: 0; background: #000000; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer")}>Start a project<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg></button>
 </div>
 </section>
