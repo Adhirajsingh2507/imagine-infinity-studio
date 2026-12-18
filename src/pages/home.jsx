@@ -800,14 +800,17 @@ class HomeLogic extends React.Component {
         }
 
         if (k === 1) {
-          o.isPoster = false; o.isComp = true; o.box = 'display:none';
+          o.isPoster = false; o.isComp = true; o.box = 'display:none'; o.text = 'display:flex;flex-direction:column;align-items:center;width:100%';
+          const eu = cl((top - (Pi(i) - H)) / (2 * H), 0, 1), u1 = sm(cl((eu - 0.3) / 0.3, 0, 1)), u2 = sm(cl((eu - 0.42) / 0.3, 0, 1));
+          o.titleStyle = 'display:inline-block;transition-delay:0.1s;margin:0;padding-bottom:' + (ph ? 8 : 12) + 'px;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:' + fg + ';background:linear-gradient(' + fg + ',' + fg + ') 0 100% / ' + (u1 * 100).toFixed(1) + '% ' + (ph ? 4 : 6) + 'px no-repeat';
+          o.lineStyle = 'display:inline-block;transition-delay:0.2s;margin:' + (ph ? 12 : 16) + 'px auto 0;padding-bottom:8px;max-width:' + (ph ? 320 : 780) + 'px;font-size:' + (ph ? 18 : 26) + 'px;line-height:1.3;color:' + fg + ';background:repeating-linear-gradient(90deg,' + fg + ' 0 6px,transparent 6px 11px) 50% 100% / ' + (u2 * 100).toFixed(1) + '% 1px no-repeat';
           o.grid = 'position:absolute;left:0;right:0;top:' + (ph ? 72 : 84) + 'px;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;box-sizing:border-box';
           const e = cl((top - (Pi(i) - H)) / (2 * H), 0, 1);
           const st = (a, b) => sm(cl((e - a) / (b - a), 0, 1));
           const a1 = st(0, 0.5), a2 = st(0.12, 0.55), a3 = st(0.25, 0.6), a4 = st(0.35, 0.7), a5 = st(0.45, 0.8);
-          const pw = ph ? W * 1.35 : Math.min(W * 0.82, 1050), phh = pw * 1402 / 1122;
-          const hy = ph ? H * 0.52 : H * 0.5, pTop = hy - 0.355 * phh, pLeft = (W - pw) / 2;
-          const tw = ph ? W * 0.9 : Math.min(W * 0.74, 940), th = tw * 200 / 1763, bTop = hy - th * 0.68;
+          const pw = ph ? W * 1.08 : Math.min(W * 0.82, 1050) * 0.75, phh = pw * 1402 / 1122;
+          const hy = ph ? H + 10 - phh * 0.645 : H * 0.5, pTop = hy - 0.355 * phh, pLeft = (W - pw) / 2;
+          const tw = ph ? W * 0.86 : Math.min(W * 0.74, 940) * 0.88, th = tw * 200 / 1763, bTop = hy - th * 0.68;
           const dw = tw * 1223 / 1763, dh = dw * 52 / 1223, dTop = bTop - dh - th * (ph ? 0.28 : 0.3);
           const img = (u) => 'background:url(' + u + ') 50% 50% / 100% 100% no-repeat;';
           const box = (x, y, w, h) => 'position:absolute;left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;';
@@ -820,7 +823,7 @@ class HomeLogic extends React.Component {
             o.cTn = box((W - nw) / 2, H - 96, nw, nh) + img('/assets/pt-tn-w.webp') + 'opacity:' + a4.toFixed(3) + ';transform:translate3d(0,' + ((1 - a4) * 20).toFixed(1) + 'px,0)';
             o.cTag = box((W - gw) / 2, H - 58, gw, gh) + img('/assets/pt-tag-w.webp') + 'opacity:' + a5.toFixed(3) + ';transform:translate3d(0,' + ((1 - a5) * 16).toFixed(1) + 'px,0)';
           } else {
-            const colX = W / 2 + pw * 0.135 + 20, nw = Math.min(300, W / 2 + tw / 2 - colX), nh = nw * 87 / 731, gw = Math.min(420, W - 48 - colX), gh = gw * 39 / 1376;
+            const colX = W / 2 + pw * 0.135 + 24, nw = Math.min(300, W / 2 + tw / 2 - colX), nh = nw * 87 / 731, gw = Math.min(420, W - 48 - colX), gh = gw * 39 / 1376;
             o.cTn = box(colX, bTop + th + 16, nw, nh) + img('/assets/pt-tn.webp') + 'opacity:' + a4.toFixed(3) + ';transform:translate3d(' + ((1 - a4) * 40).toFixed(1) + 'px,0,0)';
             o.cTag = box(colX, bTop + th + 16 + nh + 18, gw, gh) + img('/assets/pt-tag.webp') + 'opacity:' + a5.toFixed(3) + ';transform:translate3d(' + ((1 - a5) * 40).toFixed(1) + 'px,0,0)';
           }
