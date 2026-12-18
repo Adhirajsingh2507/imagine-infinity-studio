@@ -789,7 +789,16 @@ class HomeLogic extends React.Component {
         o.titleStyle = 'transition-delay:0.1s;margin:0;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:' + fg;
         o.lineStyle = 'transition-delay:0.2s;margin:' + (ph ? 12 : 16) + 'px auto 0;max-width:' + (ph ? 320 : 780) + 'px;font-size:' + (ph ? 18 : 26) + 'px;line-height:1.3;color:' + fg;
         o.listStyle = 'display:none'; o.items = []; o.hasNote = false; o.isCal = false; o.isFilm = false; o.isCurve = false;
-        o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:' + (k === 1 ? '#f2f2f2' : '#0b0b0c') + ' url(' + (k === 2 ? '/assets/move-poster.webp' : k === 0 ? '/assets/brand-photo-full.webp' : '/assets/scroll-poster.webp') + ') 50% 50% / cover no-repeat';
+        if (k === 1) {
+          // layered poster: photo eases out of a slow zoom, the headline drifts up faster, the bottom line rises in
+          const e = sm(cl((top - (Pi(i) - H)) / (2 * H), 0, 1));
+          const tw = bw * 0.74, th = tw * 718 / 1875, gw = bw * 0.565, gh = gw * 74 / 1586;
+          o.isPoster = true;
+          o.pPhoto = 'position:absolute;inset:0;background:url(/assets/poster-photo.webp) 50% 50% / cover no-repeat;transform:scale(' + (1.12 - 0.12 * e).toFixed(4) + ')';
+          o.pType = 'position:absolute;left:50%;top:' + (bh * 0.059).toFixed(1) + 'px;width:' + tw.toFixed(1) + 'px;height:' + th.toFixed(1) + 'px;background:url(/assets/poster-type-top.webp) 50% 50% / 100% 100% no-repeat;transform:translate3d(-50%,' + ((0.5 - e) * 0.16 * bh).toFixed(1) + 'px,0)';
+          o.pTag = 'position:absolute;left:50%;top:' + (bh * 0.875).toFixed(1) + 'px;width:' + gw.toFixed(1) + 'px;height:' + gh.toFixed(1) + 'px;background:url(/assets/poster-type-tag.webp) 50% 50% / 100% 100% no-repeat;transform:translate3d(-50%,' + ((0.5 - e) * 0.3 * bh).toFixed(1) + 'px,0);opacity:' + cl((e - 0.2) / 0.35, 0, 1).toFixed(3);
+        }
+        o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:' + (k === 1 ? '#f2f2f2' : '#0b0b0c') + ' url(' + (k === 2 ? '/assets/move-poster.webp' : k === 0 ? '/assets/brand-photo-full.webp' : 'about:blank') + ') 50% 50% / cover no-repeat';
       }
       if (d.kind === 'film' && k !== 1) {
         const fw = ph ? 132 : 210, fh = fw * 16 / 9;
@@ -1364,6 +1373,7 @@ class HomeLogic extends React.Component {
 {(sv.hasNote) ? (<><p className="ii-li" style={css(sv.noteStyle)}>{sv.note}</p></>) : null}
 </div>
 <div className="ii-h" style={css(sv.box)} aria-hidden="true">
+{(sv.isPoster) ? (<><div style={css(sv.pPhoto)}></div><div style={css(sv.pType)}></div><div style={css(sv.pTag)}></div></>) : null}
 {(sv.hasFrame) ? (<><svg viewBox="0 0 100 100" preserveAspectRatio="none" style={css("position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible")}><rect className="ii-draw" x="0.5" y="0.5" width="99" height="99" rx={sv.boxRx} ry={sv.boxRy} fill="none" stroke={sv.fgFaint} strokeWidth="1" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1" /></svg></>) : null}
 {(sv.isCal) ? (<>
 <div style={css(sv.calGrid)}>
