@@ -108,7 +108,7 @@ a hairline frame at the image's aspect ratio, a small caption naming what goes t
   mobile menu. No "Start a Project" button in the nav (owner removed it — decisions §1c).
 - **footer**: the global footer from the copy.
 
-## Contact form (owner's decision: no backend)
+## Contact form (enquiries are also copied to a Google Sheet, decisions 2026-12-14)
 
 Validate the fields, then show two actions: "Send on WhatsApp"
 (`https://wa.me/918910224894?text=…`) and "Send by email"

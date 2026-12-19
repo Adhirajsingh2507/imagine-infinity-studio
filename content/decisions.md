@@ -307,3 +307,9 @@ Text floating around the Ashoka Chakra: **MARKETING · WEBSITE & CRM · OPTIMISA
   Build + check pass; no sideways scroll at 360 × 740 / 844 × 390; tested on an emulated Pixel 7.
 - 2026-12-07 — **Grain, light, magnetism** (§10). Build + check pass; no sideways scroll at
   360 × 740 / 844 × 390; protected checksums identical.
+
+## Enquiries are copied to a Google Sheet (owner, 2026-12-14)
+
+Replaces "no backend": every submitted form (home and contact) is also sent to the studio's
+Sheet through a Google Apps Script web app (`apps-script/enquiries.gs`, `src/lib/sheet.js`).
+The WhatsApp / email hand-off stays as it was.

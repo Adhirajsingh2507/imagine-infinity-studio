@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import "./enquiry.css";
+import { logEnquiry } from "../lib/sheet.js";
 
 // Contact · Enquiry (decisions §7): the form on the left as a clean spec sheet of underlined
 // fields, the direct channels on the right. Fields use --text-body (16 px minimum, no zoom on
@@ -8,7 +9,7 @@ import "./enquiry.css";
 // Pre-fill: contact-hero's invitations dispatch `enquiry:prefill` with one of NEEDS; the form
 // sets "What do you need help with?" to it and focuses the next empty field. No new fields.
 //
-// No backend (owner's decision): submitting validates the fields, then offers two hand-offs —
+// Each valid enquiry is also copied to the studio's Google Sheet (lib/sheet.js). Submitting validates the fields, then offers two hand-offs —
 // WhatsApp and email — each with the enquiry pre-filled and URL-encoded. Copy is from
 // content/site-copy.md (Contact · Enquiry form), unchanged.
 
@@ -149,7 +150,9 @@ export default function Enquiry() {
       refs.current[invalid[0]]?.focus();
       return;
     }
-    setReady(compose(values));
+    const composed = compose(values);
+    logEnquiry("Contact page", new URL(composed.whatsapp).searchParams.get("text"));
+    setReady(composed);
     setStatus("Your enquiry is ready. Choose WhatsApp or email to send it.");
     // Move focus to the hand-off panel once it has rendered.
     requestAnimationFrame(() => readyRef.current?.focus());

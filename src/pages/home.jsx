@@ -3,6 +3,7 @@
 // page's own scroller; styles are computed in renderVals() and applied as inline styles.
 import React from "react";
 import "./home.css";
+import { logEnquiry } from "../lib/sheet.js";
 
 const MODE = {
   laptop: { BIG: 120, EYE: 13, FH: 900, FPAD: 96, FSIDE: 96, FT: 72, HINT: "HOVER A SIDE · EXPLORE, SCROLL OR PRESS ENTER", LBL: 14, CHTOP: 32, CHFS: 11, LEAD: 24, NUM: 64, PAD: 32, PHBIG: 120, PH: 54, SUB: 21, TFH: 2600 },
@@ -289,7 +290,7 @@ class HomeLogic extends React.Component {
     this.removeFile = (i) => { this.rmCache = this.rmCache || {}; if (!this.rmCache[i]) this.rmCache[i] = () => { const files = this.state.tform.files.slice(); files.splice(i, 1); this.setState({ tform: Object.assign({}, this.state.tform, { files: files, fileErr: '' }) }); }; return this.rmCache[i]; };
     const setC = (k) => (e) => { const v = e.target.value; this.setState({ tc: Object.assign({}, this.state.tc, { [k]: v }), sentT: false }); };
     this.onC = { name: setC('name'), biz: setC('biz'), phone: setC('phone'), email: setC('email') };
-    this.onSendT = () => { if (this.tValid) { this.openWhatsApp(this.techText()); this.setState({ sentT: true, showErrT: false }); } else this.setState({ showErrT: true }); };
+    this.onSendT = () => { if (this.tValid) { const t = this.techText(); logEnquiry('Home: Tech', t); this.openWhatsApp(t); this.setState({ sentT: true, showErrT: false }); } else this.setState({ showErrT: true }); };
     this.newTech = () => this.setState({ sentT: false, showErrT: false, tform: { group: '', type: '', a: {}, files: [], fileErr: '' }, tc: { name: '', biz: '', phone: '', email: '' } });
     this.state.form = { name: '', biz: '', phone: '', email: '', need: '', msg: '' };
     this.state.showErr = false; this.state.sent = false;
@@ -297,7 +298,7 @@ class HomeLogic extends React.Component {
     this.onF = { name: setF('name'), biz: setF('biz'), phone: setF('phone'), email: setF('email'), msg: setF('msg') };
     this.pickNeed = {};
     ['Digital Marketing', 'Tech', 'Both', 'Not sure yet'].forEach((n) => { this.pickNeed[n] = () => this.setState({ form: Object.assign({}, this.state.form, { need: n }), sent: false }); });
-    this.onSend = () => { if (this.valid) { this.openWhatsApp(this.dmText()); this.setState({ sent: true, showErr: false }); } else this.setState({ showErr: true }); };
+    this.onSend = () => { if (this.valid) { const t = this.dmText(); logEnquiry('Home: Digital Marketing', t); this.openWhatsApp(t); this.setState({ sent: true, showErr: false }); } else this.setState({ showErr: true }); };
     this.newEnquiry = () => this.setState({ sent: false, showErr: false, form: { name: '', biz: '', phone: '', email: '', need: '', msg: '' } });
     this.noSubmit = (e) => { e.preventDefault(); };
     this.toForm = () => this.glideTo(this.dmFormY());
