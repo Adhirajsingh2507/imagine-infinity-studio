@@ -97,8 +97,8 @@ class HomeLogic extends React.Component {
     // Guided scroll: Enter / Space go to the next stop, Shift+Space to the previous one.
     this.STOPS = {
       intro: [1.6, 3.4, 5.6],
-      dm: [8.3, 10.6, 13.6, 16.9, 18.0, 20.3, 22.8, 24.3, 26.0, 27.0, 28.0, 29.0],
-      tech: [10.7, 12.4, 13.9, 18.2, 20.3, 21.8, 23.3, 24.4, 25.5, 28.87, 32.27, 35.89, 37.55]
+      dm: [10.6, 14.08, 17.0, 18.0, 20.3, 22.8, 24.3, 26.0, 27.0, 28.0, 29.0],
+      tech: [10.7, 12.4, 13.9, 18.2, 20.3, 21.8, 23.0, 24.4, 25.5, 28.87, 32.27, 35.89, 37.55]
     };
     this.stopList = () => {
       const H = this.H, el = this.el;
@@ -163,7 +163,9 @@ class HomeLogic extends React.Component {
       let y;
       if (back) { const prev = list.filter((v) => v < at - 0.05 * H); y = prev.length ? prev[prev.length - 1] : 0; }
       else { const nx = list.filter((v) => v > at + 0.05 * H); if (!nx.length) return; y = nx[0]; }
-      this.glideTimed(y, this.speedAt(at) < 1 || this.speedAt(y) < 1 ? 0.5 : 1);
+      // VISIBILITY -> results -> ROI packs several changes into each press, so it glides slower.
+      const vis = (this.state.pick || 'dm') === 'dm' && Math.min(at, y) > 10 * H && Math.max(at, y) < 17.1 * H;
+      this.glideTimed(y, this.speedAt(at) < 1 || this.speedAt(y) < 1 ? 0.5 : vis ? 0.55 : 1);
     };
     this.onWheelNative = (e) => {
       if (e.ctrlKey || this.reduce) return;
@@ -1054,7 +1056,7 @@ class HomeLogic extends React.Component {
       const cw = ph ? Math.min(280, W - 80) : 340, ch = ph ? 360 : 420, gap = ph ? 14 : 24;
       const trackW = PK.length * cw + (PK.length - 1) * gap;
       const startX = ph ? 24 : W * 0.38, endX = W - (ph ? 24 : 64) - trackW;
-      const tx = startX + (endX - startX) * s2(seg(pB, 0.06, 0.94));
+      const tx = startX + (endX - startX) * s2(seg(pB, 0.06, 0.75));
       R.secB = sec('B', '#ffffff', 3, 'border-top-left-radius:' + (48 * aB).toFixed(1) + 'px;border-top-right-radius:' + (48 * aB).toFixed(1) + 'px;clip-path:inset(0 ' + (5 * aB).toFixed(2) + '% 0 ' + (5 * aB).toFixed(2) + '% round ' + (48 * aB).toFixed(1) + 'px ' + (48 * aB).toFixed(1) + 'px 0 0);');
       R.stageB = stage('B', '#ffffff');
       const headOut = s2(seg(pB, 0.02, 0.3));
@@ -1078,7 +1080,7 @@ class HomeLogic extends React.Component {
         };
       });
       R.progB = 'position:absolute;left:' + (ph ? 24 : 64) + 'px;right:' + (ph ? 24 : 64) + 'px;bottom:' + (ph ? 28 : 40) + 'px;height:2px;background:rgba(0,0,0,0.12)';
-      R.progFill = 'height:100%;background:#000000;transform-origin:0 50%;transform:scaleX(' + s2(seg(pB, 0.06, 0.94)).toFixed(4) + ')';
+      R.progFill = 'height:100%;background:#000000;transform-origin:0 50%;transform:scaleX(' + s2(seg(pB, 0.06, 0.75)).toFixed(4) + ')';
 
       // C. How we work: a rail draws down and lights each step.
       const pC = prog('C'), aC = arrive('C');
