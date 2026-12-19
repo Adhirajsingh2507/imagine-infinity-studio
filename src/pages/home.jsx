@@ -5,8 +5,8 @@ import React from "react";
 import "./home.css";
 
 const MODE = {
-  laptop: { BIG: 120, EYE: 13, FH: 900, FPAD: 96, FSIDE: 96, FT: 72, HINT: "HOVER A SIDE · SCROLL TO ENTER", LBL: 14, LEAD: 24, NUM: 64, PAD: 32, PHBIG: 120, PH: 54, SUB: 21, TFH: 2600 },
-  phone: { BIG: 56, EYE: 11, FH: 1180, FPAD: 64, FSIDE: 24, FT: 40, HINT: "TAP A SIDE · SCROLL TO ENTER", LBL: 10, LEAD: 19, NUM: 26, PAD: 20, PHBIG: 52, PH: 34, SUB: 17, TFH: 3400 },
+  laptop: { BIG: 120, EYE: 13, FH: 900, FPAD: 96, FSIDE: 96, FT: 72, HINT: "HOVER A SIDE · EXPLORE, SCROLL OR PRESS ENTER", LBL: 14, CHTOP: 32, CHFS: 11, LEAD: 24, NUM: 64, PAD: 32, PHBIG: 120, PH: 54, SUB: 21, TFH: 2600 },
+  phone: { BIG: 56, EYE: 12, FH: 1180, FPAD: 88, FSIDE: 24, FT: 40, HINT: "TAP EXPLORE OR SCROLL", LBL: 13, CHTOP: 72, CHFS: 12, LEAD: 19, NUM: 44, PAD: 20, PHBIG: 52, PH: 34, SUB: 17, TFH: 3400 },
 };
 function modeConstants(phone, W, H) {
   return Object.assign({ W, H, SEQ: 5 * H, PHONE: phone, TITLE: "Imagine Infinity" }, phone ? MODE.phone : MODE.laptop);
@@ -51,6 +51,7 @@ class HomeLogic extends React.Component {
       if (this.el && this.el !== el && this.onWheelNative) this.el.removeEventListener('wheel', this.onWheelNative);
       this.el = el;
       if (el && this.onWheelNative) el.addEventListener('wheel', this.onWheelNative, { passive: false });
+      if (el) el.addEventListener('touchstart', () => { if (this.tgRaf) { this.stopTimed(); this.navTo = null; } }, { passive: true });
     };
     this.cur = 0; this.target = 0; this.glide = 0;
     this.reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,7 +80,7 @@ class HomeLogic extends React.Component {
       const go = () => {
         const el = this.el; if (!el) return;
         if (this.glide) { cancelAnimationFrame(this.glide); this.glide = 0; }
-        const y = (this.state.pick === 'tech' ? 33 : 25) * this.H;
+        const y = this.state.pick === 'tech' ? this.techFormY() : this.dmFormY();
         el.scrollTop = y; this.cur = this.target = y;
         this.setState({ top: y });
       };
@@ -92,14 +93,89 @@ class HomeLogic extends React.Component {
       if (this.reduce) { el.scrollTop = this.target; this.cur = this.target; return; }
       if (!this.glide) { this.cur = el.scrollTop; this.glide = requestAnimationFrame(this.step); }
     };
+
+    // Guided scroll: Enter / Space go to the next stop, Shift+Space to the previous one.
+    this.STOPS = {
+      intro: [1.6, 3.4, 5.6],
+      dm: [10.6, 14.08, 17.0, 18.0, 20.3, 22.8, 24.3, 26.0, 27.0, 28.0, 29.0],
+      tech: [10.7, 12.4, 13.9, 18.2, 20.3, 21.8, 23.0, 24.4, 25.5, 28.87, 32.27, 35.89, 37.55]
+    };
+    this.stopList = () => {
+      const H = this.H, el = this.el;
+      const max = el ? el.scrollHeight - el.clientHeight : 1e9;
+      const road = this.STOPS[this.state.pick === 'tech' ? 'tech' : 'dm'];
+      const list = this.STOPS.intro.concat(road).map((v) => Math.min(max, v * H));
+      const fh = el && Array.prototype.filter.call(el.querySelectorAll('[data-stop="form"]'), (n) => n.offsetParent !== null)[0];
+      const abs = (n) => { let v = 0; while (n) { v += n.offsetTop; n = n.offsetParent; } return v; };
+      if (fh) { const y = abs(fh) - abs(el) - (this.phone ? 96 : 120); list[list.length - 1] = Math.max(list[list.length - 2] + H * 0.5, Math.min(max, y)); }
+      return list.concat([max]);
+    };
+    this.tgRaf = 0;
+    this.speedAt = (y) => ((this.state.pick || 'dm') === 'dm' && y >= 17.5 * this.H && y < this.dmFormY() - 0.5 * this.H ? 0.5 : 1);
+    this.dmPi = (i) => (i === 0 ? 18 : i === 1 ? 19.1 : i === 2 ? 22 : i === 3 ? 24 : 22 + i) * this.H;
+    this.dmFormY = () => this.dmPi(7);
+    this.techFormY = () => 37.199999999999996 * this.H;
+    this.stopTimed = () => { if (this.tgRaf) { cancelAnimationFrame(this.tgRaf); this.tgRaf = 0; } };
+    this.glideTimed = (y, speed) => {
+      const el = this.el; if (!el) return;
+      const max = el.scrollHeight - el.clientHeight;
+      const to = Math.max(0, Math.min(max, y));
+      if (this.glide) { cancelAnimationFrame(this.glide); this.glide = 0; }
+      this.stopTimed();
+      const from = el.scrollTop;
+      if (this.reduce || Math.abs(to - from) < 2) { el.scrollTop = to; this.cur = this.target = to; return; }
+      const dist = Math.abs(to - from) / this.H;
+      const dur = Math.max(900, Math.min(3200, 700 + 450 * dist)) / (speed || 1);
+      const t0 = performance.now();
+      this.navTo = to;
+      const tick = (now) => {
+        const t = Math.min(1, (now - t0) / dur);
+        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        el.scrollTop = from + (to - from) * e;
+        this.cur = this.target = el.scrollTop;
+        this.tgRaf = t < 1 ? requestAnimationFrame(tick) : 0;
+        if (t >= 1) this.navTo = null;
+      };
+      this.tgRaf = requestAnimationFrame(tick);
+    };
+    this.goRoad = (side) => {
+      this.setState({ pick: side, hover: side });
+      this.navPick = side;
+      const H = this.H;
+      setTimeout(() => this.glideTimed((side === 'tech' ? this.STOPS.tech[0] : this.STOPS.dm[0]) * H, 0.5), 0);
+    };
+    this.exploreA = () => this.goRoad('dm');
+    this.exploreB = () => this.goRoad('tech');
+    this.onKey = (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || (t && t.isContentEditable)) return;
+      const el = this.el; if (!el) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      const H = this.H;
+      const at = this.navTo != null ? this.navTo : el.scrollTop;
+      const back = e.key !== 'Enter' && e.shiftKey;
+      // At the split screen, Enter takes the highlighted side (Digital Marketing if none).
+      if (!back && at >= 5.3 * H && at < 7.4 * H) { this.goRoad(this.state.hover || this.state.pick || 'dm'); return; }
+      const list = this.stopList();
+      let y;
+      if (back) { const prev = list.filter((v) => v < at - 0.05 * H); y = prev.length ? prev[prev.length - 1] : 0; }
+      else { const nx = list.filter((v) => v > at + 0.05 * H); if (!nx.length) return; y = nx[0]; }
+      // VISIBILITY -> results -> ROI packs several changes into each press, so it glides slower.
+      const vis = (this.state.pick || 'dm') === 'dm' && Math.min(at, y) > 10 * H && Math.max(at, y) < 17.1 * H;
+      this.glideTimed(y, this.speedAt(at) < 1 || this.speedAt(y) < 1 ? 0.5 : vis ? 0.55 : 1);
+    };
     this.onWheelNative = (e) => {
       if (e.ctrlKey || this.reduce) return;
+      if (this.tgRaf) { this.stopTimed(); this.navTo = null; this.cur = this.target = this.el.scrollTop; }
       const t = e.target;
       if (t && t.tagName === 'TEXTAREA' && t.scrollHeight > t.clientHeight) return;
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.H : 1;
       const base = this.glide ? this.target : this.el.scrollTop;
-      this.glideTo(base + e.deltaY * unit);
+      this.glideTo(base + e.deltaY * unit * this.speedAt(base));
     };
     this.setStage = (el) => { this.stage = el; };
     this.setO = (el) => { this.oEl = el; };
@@ -224,12 +300,12 @@ class HomeLogic extends React.Component {
     this.onSend = () => { if (this.valid) { this.openWhatsApp(this.dmText()); this.setState({ sent: true, showErr: false }); } else this.setState({ showErr: true }); };
     this.newEnquiry = () => this.setState({ sent: false, showErr: false, form: { name: '', biz: '', phone: '', email: '', need: '', msg: '' } });
     this.noSubmit = (e) => { e.preventDefault(); };
-    this.toForm = () => this.glideTo(25 * this.H);
+    this.toForm = () => this.glideTo(this.dmFormY());
     this.state.tick = 0;
     this.state.pick = 'dm';
     this.state.hover = null;
-    this.hovA = () => this.setState({ hover: 'dm' });
-    this.hovB = () => this.setState({ hover: 'tech' });
+    this.hovA = () => { if (!this.tgRaf) this.setState({ hover: 'dm' }); };
+    this.hovB = () => { if (!this.tgRaf) this.setState({ hover: 'tech' }); };
     this.explore = () => { if (this.el) this.el.scrollTo({ top: 8 * this.H, behavior: 'smooth' }); };
     this.onScroll = (e) => {
       this.pending = e.currentTarget.scrollTop;
@@ -279,11 +355,12 @@ class HomeLogic extends React.Component {
   componentDidMount() {
     this.onResize = () => { this.measure0(); this.forceUpdate(); };
     window.addEventListener('resize', this.onResize);
-    this.tickTimer = setInterval(() => { const t = this.state.top, H = this.H; if ((t > 7.6 * H && t < 12 * H) || (this.state.pick === 'tech' && t > 28.5 * H && t < 31 * H)) this.setState({ tick: (this.state.tick || 0) + 1 }); }, 80);
+    this.tickTimer = setInterval(() => { const t = this.state.top, H = this.H; if ((t > 7.6 * H && t < 12 * H) || (this.state.pick === 'tech' && t > 30.9 * H && t < 35.8 * H)) this.setState({ tick: (this.state.tick || 0) + 1 }); }, 80);
+    window.addEventListener('keydown', this.onKey);
     setTimeout(() => { this.measure(); this.forceUpdate(); }, 60);
     setTimeout(() => { this.measure(); this.forceUpdate(); }, 900);
   }
-  componentWillUnmount() { window.removeEventListener('resize', this.onResize); (this.covTimers || []).forEach(clearTimeout); if (this.glide) cancelAnimationFrame(this.glide); if (this.el) this.el.removeEventListener('wheel', this.onWheelNative); if (this.raf) cancelAnimationFrame(this.raf); }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('keydown', this.onKey); this.stopTimed(); (this.covTimers || []).forEach(clearTimeout); if (this.glide) cancelAnimationFrame(this.glide); if (this.el) this.el.removeEventListener('wheel', this.onWheelNative); if (this.raf) cancelAnimationFrame(this.raf); }
   dmVals(P, din) {
     const W = this.W, H = this.H, ph = this.phone;
     // Orbit 0-0.4, before/after comparison 0.4-0.72, glitch to ROI 0.72-1
@@ -343,9 +420,10 @@ class HomeLogic extends React.Component {
     const fs0 = ph ? 50 : 150, fs1 = ph ? 92 : 240;
     const fs = lerp(fs0, fs1, cl((g - 0.5) / 0.5, 0, 1));
     const mv = ease(cl((p - 0.76) / 0.08, 0, 1));
-    const left = lerp(50, ph ? 25 : 26, mv);
+    const left = ph ? 50 : lerp(50, 26, mv);
+    const wTop = ph ? lerp(50, 27, mv) : 50;
     const jx = k ? (rnd(7) - 0.5) * 14 * k : 0;
-    const wordStyle = 'position:absolute;top:50%;left:' + left + '%;transform:translate(-50%,-50%) translateX(' + jx.toFixed(1) + 'px);z-index:2;white-space:nowrap;line-height:1';
+    const wordStyle = 'position:absolute;top:' + wTop + '%;left:' + left + '%;transform:translate(-50%,-50%) translateX(' + jx.toFixed(1) + 'px);z-index:2;white-space:nowrap;line-height:1';
     const base = 'font-size:' + fs.toFixed(1) + 'px;font-weight:' + (ph ? 300 : 600) + ';letter-spacing:-0.045em;line-height:1;margin:0;';
     const slice = (i) => { const a = rnd(i) * 70, b = rnd(i + 5) * (90 - a); return 'inset(' + a.toFixed(0) + '% 0 ' + b.toFixed(0) + '% 0)'; };
     const layerA = base + 'position:absolute;left:0;top:0;color:#ff2d55;mix-blend-mode:screen;opacity:' + (k ? 0.9 : 0) + ';transform:translateX(' + (-(6 + 18 * k * rnd(11))).toFixed(1) + 'px);clip-path:' + slice(13);
@@ -354,8 +432,8 @@ class HomeLogic extends React.Component {
 
     // 3. Thin line + numbers
     const ln = ease(cl((p - 0.8) / 0.06, 0, 1));
-    const lineStyle = 'position:absolute;left:' + (ph ? 52 : 52) + '%;top:50%;width:1px;height:' + (ln * (ph ? 46 : 58)).toFixed(1) + '%;transform:translateY(-50%);background:rgba(255,255,255,0.55);z-index:2';
-    const numsStyle = 'position:absolute;left:' + (ph ? 56 : 57) + '%;right:' + (ph ? 12 : 64) + 'px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:' + (ph ? 22 : 40) + 'px;z-index:2';
+    const lineStyle = ph ? 'position:absolute;left:50%;top:39%;height:1px;width:' + (ln * 70).toFixed(1) + '%;transform:translateX(-50%);background:rgba(255,255,255,0.55);z-index:2' : 'position:absolute;left:52%;top:50%;width:1px;height:' + (ln * 58).toFixed(1) + '%;transform:translateY(-50%);background:rgba(255,255,255,0.55);z-index:2';
+    const numsStyle = ph ? 'position:absolute;left:24px;right:24px;top:44%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px;z-index:2' : 'position:absolute;left:57%;right:64px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:40px;z-index:2';
     const data = [
       { to: 300, dec: 0, pre: '', suf: '%', label: 'Return on ad spend (placeholder)' },
       { to: 12, dec: 0, pre: '', suf: 'M+', label: 'Views generated (placeholder)' },
@@ -376,7 +454,7 @@ class HomeLogic extends React.Component {
     const eo = (t) => 1 - Math.pow(1 - t, 3);
     const seg = (a, b) => cl((pc - a) / (b - a), 0, 1);
     const up = ease(seg(0, 0.14)) * (1 - ease(seg(0.88, 1)));
-    const wordTop = ph ? 0.1 : 0.12;
+    const wordTop = ph ? 0.155 : 0.12;
     const wordStyle2 = wordStyle.replace('translate(-50%,-50%)', 'translate(-50%,-50%) translateY(' + (-(0.5 - wordTop) * H * up).toFixed(1) + 'px) scale(' + (1 - (ph ? 0.45 : 0.55) * up).toFixed(3) + ')');
     const fmt = (v) => v < 1000 ? Math.floor(v).toString() : v < 1e6 ? (v / 1000).toFixed(1) + 'K' : (v / 1e6).toFixed(2) + 'M';
     const comma = (v) => Math.floor(v).toLocaleString('en-US');
@@ -555,7 +633,7 @@ class HomeLogic extends React.Component {
     const pB = half + 'background:#ffffff;z-index:' + (pick === 'tech' ? 1 : 0) + ';' + (ph
       ? 'left:0;right:0;bottom:0;height:' + bSize.toFixed(2) + '%;transform:translateY(' + ((1 - sl) * 100).toFixed(1) + '%)'
       : 'top:0;bottom:0;right:0;width:' + bSize.toFixed(2) + '%;transform:translateX(' + ((1 - sl) * 100).toFixed(1) + '%)');
-    const tStyle = (d) => { const a = cl((q - d) / 0.15, 0, 1); return 'display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 10 : 16) + 'px;opacity:' + a.toFixed(2) + ';transform:translateY(' + ((1 - easeOut(a)) * 30).toFixed(1) + 'px)'; };
+    const tStyle = (d) => { const a = cl((q - d) / 0.15, 0, 1); return 'position:relative;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 10 : 16) + 'px;opacity:' + a.toFixed(2) + ';transform:translateY(' + ((1 - easeOut(a)) * 30).toFixed(1) + 'px)'; };
     const tB = tStyle(0.1);
     // Digital Marketing heading: grows to centre stage, then blurs away into VISIBILITY
     const hz = easeIO(cl((q - 0.5) / 0.3, 0, 1));
@@ -575,6 +653,10 @@ class HomeLogic extends React.Component {
     const techNext = 'margin-top:8px;opacity:' + (pick === 'tech' ? cl((q - 0.8) / 0.12, 0, 1) : 0).toFixed(2);
     const hintStyle = 'position:absolute;left:0;right:0;bottom:' + (ph ? 18 : 28) + 'px;z-index:3;text-align:center;font-size:11px;font-weight:600;letter-spacing:0.16em;color:#86868b;mix-blend-mode:difference;pointer-events:none;opacity:' + (cl((q - 0.3) / 0.1, 0, 1) * (1 - cl((q - 0.5) / 0.08, 0, 1))).toFixed(2);
     const restOp = 1 - cl((q - 0.5) / 0.12, 0, 1);
+    const expOp = cl((q - 0.08) / 0.15, 0, 1) * (1 - cl((q - 0.42) / 0.1, 0, 1));
+    const expBase = 'position:relative;z-index:5;margin-top:' + (ph ? 6 : 14) + 'px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 ' + (ph ? 20 : 24) + 'px;border-radius:22px;font-family:inherit;font-size:' + (ph ? 14 : 15) + 'px;font-weight:600;cursor:pointer;opacity:' + expOp.toFixed(3) + ';visibility:' + (expOp > 0.02 ? 'visible' : 'hidden') + ';pointer-events:' + (expOp > 0.5 ? 'auto' : 'none') + ';transition:transform .4s cubic-bezier(.34,1.56,.64,1),background-color .3s,color .3s;';
+    const expA = expBase + (hov === 'dm' ? 'background:#ffffff;color:#000000;' : 'background:transparent;color:#ffffff;') + 'border:1px solid #ffffff';
+    const expB = expBase + (hov === 'tech' ? 'background:#000000;color:#ffffff;' : 'background:transparent;color:#000000;') + 'border:1px solid #000000';
     const split = 'position:absolute;z-index:2;background:rgba(128,128,128,0.5);transition:left 0.6s cubic-bezier(.2,.8,.2,1),top 0.6s cubic-bezier(.2,.8,.2,1);opacity:' + restOp.toFixed(2) + ';' + (ph ? 'left:50%;top:' + aSize.toFixed(2) + '%;height:1px;transform:translate(-50%,-50%);width:' + (easeOut(cl((q - 0.05) / 0.3, 0, 1)) * 100).toFixed(1) + '%' : 'left:' + aSize.toFixed(2) + '%;top:50%;width:1px;transform:translate(-50%,-50%);height:' + (easeOut(cl((q - 0.05) / 0.3, 0, 1)) * 100).toFixed(1) + '%');
     const pDM = cl((u - 3 * H) / (9 * H), 0, 1);
     const din = cl((q - 0.84) / 0.14, 0, 1);
@@ -593,16 +675,17 @@ class HomeLogic extends React.Component {
     // leading edge that flattens as it arrives, while the pinned one quietly recedes underneath.
     const RMAX = ph ? 140 : 300;
     const sm = (x) => x * x * (3 - 2 * x);
-    const arrive = (i) => cl((T + i * H - top) / H, 0, 1);            // 1 = just entering at the bottom, 0 = at the top
-    const under = (i) => cl((top - (T + i * H)) / H, 0, 1);           // 0..1 while the next section covers this one
+    const GAP = 1.0 * H, Pi = (i) => this.dmPi(i), Ei = (i) => (i === 0 ? H : GAP);
+    const arrive = (i) => cl((Pi(i) - top) / Ei(i), 0, 1);            // 1 = just entering at the bottom, 0 = at the top
+    const under = (i) => cl((top - (Pi(i + 1) - Ei(i + 1))) / Ei(i + 1), 0, 1);           // 0..1 while the next section covers this one
     // Entrances. The curved slide-over stays for "We build brands" and "A plan for every post"; the rest are
     // built from the reference scans: falling strips (Orano), stroke draw-on, fade + slide, scratchy grain
     // (Species in Pieces) and staggered linear fades. Content inside each section plays in on time (1s headline
     // fade+slide, 0.6s staggered list fades, 2.4s box draw-on) once the section has arrived.
     // Every section travels with the scroll (1:1, like the curved slide-over); what makes each one different is the
     // shape of its leading edge, which flattens as it arrives. No frozen wipes, no blur, nothing waiting on a timer.
-    const K = ['curve', 'curve', 'strips', 'slant', 'parallax', 'grain', 'wave', 'teeth'];
-    const BGS = ['#ffffff', '#000000', '#ffffff', '#000000', '#ffffff', '#000000', '#ffffff', '#000000'];
+    const K = ['curve', 'curve', 'swipe', 'swipe', 'parallax', 'grain', 'wave', 'teeth'];
+    const BGS = ['#ffffff', '#000000', '#ffffff', '#000000', '#000000', '#000000', '#ffffff', '#000000'];
     const AMAX = ph ? 120 : 240;
     const edge = (i) => {
       const k = K[i], a = sm(arrive(i));
@@ -622,12 +705,16 @@ class HomeLogic extends React.Component {
       return 'clip-path:polygon(' + pts.join(', ') + ', 100% 100%, 0% 100%);';
     };
     const enter = (i) => {
-      const k = K[i], d = top - (T + i * H);
+      const k = K[i], d = top - Pi(i);
       let css = 'position:relative;overflow:hidden;';
-      if (d >= 0 && k !== 'teeth') css += 'transform:translate3d(0,' + Math.min(d, H + 2).toFixed(1) + 'px,0);';
+      if (d >= 0 && k !== 'teeth') css += 'transform:translate3d(0,' + Math.min(d, (i === 0 ? 2.1 * H : Pi(i + 1) - Pi(i)) + 2).toFixed(1) + 'px,0);';
       if (k === 'curve') { const r = (sm(arrive(i)) * RMAX).toFixed(1); css += 'border-top-left-radius:50% ' + r + 'px;border-top-right-radius:50% ' + r + 'px;'; }
       css += edge(i);
-      if (k !== 'teeth' && d > H * 1.05) css += 'visibility:hidden;';
+      if (k !== 'teeth' && d > (i === 0 ? 2.1 * H : Pi(i + 1) - Pi(i)) + H * 0.05) css += 'visibility:hidden;';
+      if (i < 7) css += 'margin-bottom:' + (Pi(i + 1) - Pi(i) - H).toFixed(1) + 'px;';
+      if ((i === 1 || i === 2) && d >= 0) { const u = sm(under(i)); css = css.replace('transform:translate3d(0,', 'transform:translate3d(' + (-u * W).toFixed(1) + 'px,') + 'opacity:' + (1 - u).toFixed(3) + ';'; }
+      if ((i === 2 || i === 3) && d < 0) { const a = sm(arrive(i)); css += 'transform:translate3d(' + (a * W).toFixed(1) + 'px,' + Math.max(d, -H).toFixed(1) + 'px,0);opacity:' + (1 - a).toFixed(3) + ';'; }
+      if (d < 0 && Ei(i) > H) css += 'transform:translate3d(0,' + Math.max(d * (1 - H / Ei(i)), H - Ei(i)).toFixed(1) + 'px,0);';
       return css;
     };
     const bgOf = (i) => BGS[i];
@@ -643,7 +730,7 @@ class HomeLogic extends React.Component {
     };
     // Content rides in with its section: it starts a little lower and settles as the section arrives (parallax),
     // and the timed details (list fades, frame draw-on, springy chips) start as soon as the section is half in.
-    const onOf = (i) => (top > T + i * H - 0.6 * H && (i === 7 || top < T + i * H + 0.95 * H)) ? 'ii-on' : '';
+    const onOf = (i) => (top > (i === 1 ? Pi(0) + 1.35 * H : Pi(i) - 0.6 * H) && (i === 7 || top < (i === 0 ? Pi(0) + 2.1 * H : Pi(i + 1) - 0.05 * H))) ? 'ii-on' : '';
     const lift = (i) => { const a = arrive(i), dd = K[i] === 'parallax' ? 0.32 : 0.14; return 'transform:translate3d(0,' + (a * dd * H).toFixed(1) + 'px,0);'; };
     const recede = (i) => {
       const u = sm(under(i)), nk = K[i + 1];
@@ -656,17 +743,17 @@ class HomeLogic extends React.Component {
       return 'opacity:' + (1 - 0.6 * u).toFixed(3) + ';transform:scale(' + (1 - 0.06 * u).toFixed(4) + ');';
     };
     const rv = (i) => recede(i);
-    const vp = (i) => cl((top - (T + i * H - H)) / (1.5 * H), 0, 1);
+    const vp = (i) => cl((top - (Pi(i) - H)) / (1.5 * H), 0, 1);
     const SV = [
-      { kind: 'cal', eyebrow: '01 · STRATEGY & SOCIAL MEDIA', title: 'A plan for every post.', line: 'Strategy, calendars and content made for each platform.', items: ['Social media strategy and management', 'Content calendars and campaign planning', 'Platform-specific content for Instagram, Facebook and LinkedIn', 'Community management and brand communication'] },
-      { kind: 'film', eyebrow: '02 · FILM, SHOOT & PRODUCTION', title: 'Stop the scroll.', line: 'Photos, films and reels, on location or in the studio.', items: ['Professional photography and videography', 'Brand films, commercials and product shoots', 'Reels, short-form video and long-form editing', 'On-location and studio production'] },
-      { kind: 'curve', eyebrow: '03 · DESIGN & MOTION', title: 'Made to move.', line: 'Design and motion that make a brand recognisable.', items: ['Brand creatives and graphic design', 'Campaign design and advertising assets', 'Motion graphics, animation and visual effects', 'Promotional videos and creative storytelling'] },
-      { kind: 'bars', eyebrow: '04 · PERFORMANCE & INFLUENCE', title: 'Attention, into leads.', line: 'Paid campaigns and creators, aimed at real enquiries.', items: ['Paid social and performance marketing', 'Influencer marketing and creator collaborations', 'Campaign planning, targeting and optimisation', 'Lead-generation campaigns and reporting'] },
-      { kind: 'radar', eyebrow: '05 · SEO · GEO · AEO', title: 'Be the answer.', line: 'Get found on Google, and in AI answers.', items: ['Website audits and technical fixes', 'Search-intent and competitor research', 'Structured data and schema implementation', 'Local SEO and business profile optimisation'], note: 'Visibility and recommendations depend on competition, relevance, platform behaviour and other factors; no ranking is guaranteed.' }
+      { kind: 'cal', eyebrow: '01 · SOCIAL MEDIA MANAGEMENT', title: 'A plan for every post.', line: 'Social media management, strategic content and consistent posting.', items: ['Social media strategy and management', 'Monthly content calendars', 'Posts made for Instagram, Facebook and LinkedIn', 'Replies, comments and community care'] },
+      { kind: 'film', eyebrow: '02 · PHOTO, VIDEO & REELS', title: 'Stop the scroll.', line: 'Product photography, brand films and reels people stop for.', items: ['Reels and short-form video', 'Product and brand photography', 'Brand films and ad commercials', 'Shoots on location or in the studio'] },
+      { kind: 'curve', eyebrow: '03 · BRANDING & DESIGN', title: 'Made to move.', line: 'Logo design, brand identity and motion graphics that make you recognisable.', items: ['Logo and brand identity', 'Social media and ad creatives', 'Motion graphics and animation', 'Campaign visuals and storytelling'] },
+      { kind: 'bars', eyebrow: '04 · ATTENTION, INTO LEADS', title: 'Ads & lead generation.', line: 'Meta and Google ads management that brings real enquiries.', items: ['Ads management on Meta and Google', 'Lead generation campaigns', 'Influencer and creator collaborations', 'Targeting, testing and monthly reports'] },
+      { kind: 'radar', eyebrow: '05 · BE THE ANSWER', title: 'SEO & AEO.', line: 'Get found on Google, Google Maps and in AI answers.', items: ['Website audit and technical fixes', 'Keyword and competitor research', 'Google Business Profile and local SEO', 'Structured data that AI search can read'], note: 'Visibility and recommendations depend on competition, relevance, platform behaviour and other factors; no ranking is guaranteed.' }
     ];
     const svc = SV.map((d, k) => {
       const i = k + 1;
-      const dark = i % 2 === 1;
+      const dark = i % 2 === 1 || i === 4;
       const fg = dark ? '#ffffff' : '#000000', bg = dark ? '#000000' : '#ffffff';
       const fgFaint = dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.18)';
       const v = vp(i);
@@ -688,13 +775,118 @@ class HomeLogic extends React.Component {
         boxRx: (ph ? 22 / 342 * 100 : 32 / 440 * 100).toFixed(2), boxRy: (ph ? 22 / 260 * 100 : 32 / 440 * 100).toFixed(2),
         fg, fgFaint, eyebrow: d.eyebrow, title: d.title, line: d.line
       };
+      o.hasFrame = k > 2;
       Object.assign(o, (() => { const f = fxOf(i); return { fxWrap: f.fxWrap, strips: f.strips, bands: f.bands, shards: f.shards, hasDraw: f.hasDraw, drawColor: f.drawColor, drawOff: f.drawOff, grainStyle: f.grainStyle }; })());
       if (d.kind === 'cal') {
         const lit = Math.floor(v * 30);
         o.calGrid = 'display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:' + (ph ? 6 : 10) + 'px;width:' + (ph ? 238 : 330) + 'px';
         o.cells = Array.from({ length: 28 }, (_, j) => 'aspect-ratio:1;border-radius:' + (ph ? 6 : 9) + 'px;border:1px solid ' + fgFaint + ';background:' + ([2, 4, 6, 9, 11, 13, 15, 16, 18, 20, 22, 23, 25, 27].indexOf(j) >= 0 && j < lit ? fg : 'transparent'));
       }
-      if (d.kind === 'film') {
+      if (k <= 2) {
+        const asp = k === 2 ? 736 / 1041 : 0.8;
+        const bh = ph ? Math.min((W - 48) / asp, H * 0.52) : Math.min(540, H * 0.56), bw = bh * asp;
+        o.grid = 'position:relative;z-index:1;width:100%;max-width:1088px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 28 : 40) + 'px';
+        o.text = 'width:100%';
+        o.eyeStyle = 'display:none';
+        o.titleStyle = 'transition-delay:0.1s;margin:0;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:' + fg;
+        o.lineStyle = 'transition-delay:0.2s;margin:' + (ph ? 12 : 16) + 'px auto 0;max-width:' + (ph ? 320 : 780) + 'px;font-size:' + (ph ? 18 : 26) + 'px;line-height:1.3;color:' + fg;
+        o.listStyle = 'display:none'; o.items = []; o.hasNote = false; o.isCal = false; o.isFilm = false; o.isCurve = false;
+        if (k === 1) {
+          // layered poster: photo eases out of a slow zoom, the headline drifts up faster, the bottom line rises in
+          const e = sm(cl((top - (Pi(i) - H)) / (2 * H), 0, 1));
+          const tw = bw * 0.74, th = tw * 718 / 1875, gw = bw * 0.565, gh = gw * 74 / 1586;
+          o.isPoster = true;
+          o.pPhoto = 'position:absolute;inset:0;background:url(/assets/poster-photo.webp) 50% 50% / cover no-repeat;transform:scale(' + (1.12 - 0.12 * e).toFixed(4) + ')';
+          o.pType = 'position:absolute;left:50%;top:' + (bh * 0.059).toFixed(1) + 'px;width:' + tw.toFixed(1) + 'px;height:' + th.toFixed(1) + 'px;background:url(/assets/poster-type-top.webp) 50% 50% / 100% 100% no-repeat;transform:translate3d(-50%,' + ((0.5 - e) * 0.16 * bh).toFixed(1) + 'px,0)';
+          o.pTag = 'position:absolute;left:50%;top:' + (bh * 0.875).toFixed(1) + 'px;width:' + gw.toFixed(1) + 'px;height:' + gh.toFixed(1) + 'px;background:url(/assets/poster-type-tag.webp) 50% 50% / 100% 100% no-repeat;transform:translate3d(-50%,' + ((0.5 - e) * 0.3 * bh).toFixed(1) + 'px,0);opacity:' + cl((e - 0.2) / 0.35, 0, 1).toFixed(3);
+        }
+
+        if (k === 1) {
+          o.isPoster = false; o.isComp = true; o.box = 'display:none'; o.text = 'display:flex;flex-direction:column;align-items:center;width:100%';
+          const eu = cl((top - (Pi(i) - H)) / (2 * H), 0, 1), u1 = sm(cl((eu - 0.3) / 0.3, 0, 1)), u2 = sm(cl((eu - 0.42) / 0.3, 0, 1));
+          o.titleStyle = 'display:inline-block;transition-delay:0.1s;margin:0;padding-bottom:' + (ph ? 8 : 12) + 'px;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:' + fg + ';background:linear-gradient(' + fg + ',' + fg + ') 0 100% / ' + (u1 * 100).toFixed(1) + '% ' + (ph ? 4 : 6) + 'px no-repeat';
+          o.lineStyle = 'display:inline-block;transition-delay:0.2s;margin:' + (ph ? 12 : 16) + 'px auto 0;padding-bottom:8px;max-width:' + (ph ? 320 : 780) + 'px;font-size:' + (ph ? 18 : 26) + 'px;line-height:1.3;color:' + fg + ';background:repeating-linear-gradient(90deg,' + fg + ' 0 6px,transparent 6px 11px) 50% 100% / ' + (u2 * 100).toFixed(1) + '% 1px no-repeat';
+          o.grid = 'position:absolute;left:0;right:0;top:' + (ph ? 72 : 84) + 'px;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;box-sizing:border-box';
+          const e = cl((top - (Pi(i) - H)) / (2 * H), 0, 1);
+          const st = (a, b) => sm(cl((e - a) / (b - a), 0, 1));
+          const a1 = st(0, 0.5), a2 = st(0.12, 0.55), a3 = st(0.25, 0.6), a4 = st(0.35, 0.7), a5 = st(0.45, 0.8);
+          const pw = ph ? W * 1.08 : Math.min(W * 0.82, 1050) * 0.75, phh = pw * 1402 / 1122;
+          const hy = ph ? H + 10 - phh * 0.645 : H * 0.5, pTop = hy - 0.355 * phh, pLeft = (W - pw) / 2;
+          const tw = ph ? W * 0.86 : Math.min(W * 0.74, 940) * 0.88, th = tw * 200 / 1763, bTop = hy - th * 0.68;
+          const dw = tw * 1223 / 1763, dh = dw * 52 / 1223, dTop = bTop - dh - th * (ph ? 0.28 : 0.3);
+          const img = (u) => 'background:url(' + u + ') 50% 50% / 100% 100% no-repeat;';
+          const box = (x, y, w, h) => 'position:absolute;left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;';
+          o.cWrap = 'position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none';
+          o.cDje = box((W - dw) / 2, dTop, dw, dh) + img('/assets/pt-dje.webp') + 'opacity:' + a3.toFixed(3) + ';transform:translate3d(0,' + ((1 - a3) * 14).toFixed(1) + 'px,0)';
+          o.cBtb = box((W - tw) / 2, bTop, tw, th) + img('/assets/pt-btb.webp') + 'opacity:' + Math.min(1, a2 * 1.4).toFixed(3) + ';transform:translate3d(0,' + ((1 - a2) * th * 0.95).toFixed(1) + 'px,0)';
+          o.cPhoto = box(pLeft, pTop, pw, phh) + img('/assets/poster-cut.webp') + '-webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);transform:translate3d(0,' + ((1 - a1) * 0.08 * H).toFixed(1) + 'px,0) scale(' + (1.06 - 0.06 * a1).toFixed(4) + ');transform-origin:50% 40%';
+          if (ph) {
+            const nw = tw * 0.45, nh = nw * 87 / 731, gw = W - 40, gh = gw * 39 / 1376;
+            o.cTn = box((W - nw) / 2, H - 96, nw, nh) + img('/assets/pt-tn-w.webp') + 'opacity:' + a4.toFixed(3) + ';transform:translate3d(0,' + ((1 - a4) * 20).toFixed(1) + 'px,0)';
+            o.cTag = box((W - gw) / 2, H - 58, gw, gh) + img('/assets/pt-tag-w.webp') + 'opacity:' + a5.toFixed(3) + ';transform:translate3d(0,' + ((1 - a5) * 16).toFixed(1) + 'px,0)';
+          } else {
+            const colX = W / 2 + pw * 0.135 + 24, nw = Math.min(300, W / 2 + tw / 2 - colX), nh = nw * 87 / 731, gw = Math.min(420, W - 48 - colX), gh = gw * 39 / 1376;
+            o.cTn = box(colX, bTop + th + 16, nw, nh) + img('/assets/pt-tn.webp') + 'opacity:' + a4.toFixed(3) + ';transform:translate3d(' + ((1 - a4) * 40).toFixed(1) + 'px,0,0)';
+            o.cTag = box(colX, bTop + th + 16 + nh + 18, gw, gh) + img('/assets/pt-tag.webp') + 'opacity:' + a5.toFixed(3) + ';transform:translate3d(' + ((1 - a5) * 40).toFixed(1) + 'px,0,0)';
+          }
+        }
+        o.box = 'transition-delay:0.3s;flex:none;width:' + bw.toFixed(0) + 'px;height:' + bh.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 28) + 'px;background:' + (k === 1 ? '#f2f2f2' : '#0b0b0c') + ' url(' + (k === 2 ? '/assets/move-poster.webp' : k === 0 ? '/assets/brand-photo-full.webp' : 'about:blank') + ') 50% 50% / cover no-repeat';
+        if (o.isComp) o.box = 'display:none';
+
+        if (k === 2) {
+          const bh2 = ph ? Math.min((W - 40) / 0.72, H * 0.6) : Math.min(560, H - 300), bw2 = bh2 * 0.72;
+          o.grid = 'position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:' + (ph ? 14 : 18) + 'px';
+          o.text = 'display:contents';
+          o.titleStyle = 'order:1;transition-delay:0.1s;margin:0;font-size:' + (ph ? 40 : 80) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;color:' + fg;
+          o.lineStyle = 'order:3;transition-delay:0.2s;margin:' + (ph ? 2 : 4) + 'px auto 0;max-width:' + (ph ? Math.max(bw2, 300) : 680).toFixed(0) + 'px;font-size:' + (ph ? 14 : 16) + 'px;line-height:1.4;color:' + fg + ';opacity:0.8';
+          o.box = 'order:2;transition-delay:0.3s;flex:none;width:' + bw2.toFixed(0) + 'px;height:' + bh2.toFixed(0) + 'px;position:relative;overflow:hidden;border-radius:' + (ph ? 18 : 24) + 'px;background:#ffffff';
+          const e = cl((top - (Pi(i) - H)) / (2 * H), 0, 1);
+          const st = (a, b) => sm(cl((e - a) / (b - a), 0, 1));
+          const a1 = st(0, 0.5), a2 = st(0.12, 0.55), a3 = st(0.3, 0.72);
+          const bwW = bw2 * 0.98, bwH = bwW * 414 / 1103;
+          const wh = bh2 * 0.75, ww = wh * 764 / 1133;
+          o.isPoster = true;
+          o.pPhoto = 'position:absolute;left:' + (bw2 * 0.02).toFixed(1) + 'px;top:' + (bh2 * 0.077).toFixed(1) + 'px;width:' + bwW.toFixed(1) + 'px;height:' + bwH.toFixed(1) + 'px;background:url(/assets/mtm-branding.webp) 50% 50% / 100% 100% no-repeat;opacity:' + Math.min(1, a2 * 1.4).toFixed(3) + ';transform:translate3d(0,' + ((1 - a2) * bwH * 0.55).toFixed(1) + 'px,0)';
+          o.pType = 'position:absolute;left:' + ((bw2 - ww) / 2 - bw2 * 0.02).toFixed(1) + 'px;top:' + (bh2 * 0.235).toFixed(1) + 'px;width:' + ww.toFixed(1) + 'px;height:' + wh.toFixed(1) + 'px;background:url(/assets/mtm-cut.webp) 50% 50% / 100% 100% no-repeat;opacity:' + Math.min(1, a1 * 1.5).toFixed(3) + ';transform:translate3d(0,' + ((1 - a1) * 0.1 * bh2).toFixed(1) + 'px,0)';
+          const lw = (bw2 * 0.305 * a3), vh = (bh2 * 0.185 * a3);
+          o.pTag = 'position:absolute;inset:0;background-image:linear-gradient(#000,#000),linear-gradient(#000,#000);background-repeat:no-repeat;background-size:' + lw.toFixed(1) + 'px 2px,2px ' + vh.toFixed(1) + 'px;background-position:' + (bw2 * 0.695).toFixed(1) + 'px ' + (bh2 * 0.038).toFixed(1) + 'px,' + (bw2 * 0.947).toFixed(1) + 'px ' + (bh2 * 0.715).toFixed(1) + 'px';
+        }
+      }
+
+        if (k === 3) {
+          o.isHands = true; o.grid = 'display:none'; o.hxOn = onOf(i);
+          const s = ph ? 1.05 : W / 736, ox = W / 2 - 380 * s, tp = H * 0.5 - 390 * s, sh = Math.round(8 * s);
+          const px = (v) => v.toFixed(1) + 'px';
+          o.hxStage = 'position:absolute;inset:0;overflow:hidden;background:#000000;z-index:1';
+          o.hxL = 'position:absolute;left:' + px(ox) + ';top:' + px(tp) + ';width:' + px(380 * s) + ';height:' + px(736 * s) + ';--sh:' + sh + 'px';
+          o.hxR = 'position:absolute;left:' + px(ox + 380 * s) + ';top:' + px(tp) + ';width:' + px(356 * s) + ';height:' + px(736 * s) + ';--sh:-' + sh + 'px';
+          o.hxC = 'left:' + px(W / 2) + ';top:' + px(tp + 385 * s);
+          const wx = ox + 273 * s, wy = tp + 286 * s, ww = 225 * s, wh = 165 * s, bw = Math.max(3, 3 * s);
+          o.hxW = 'left:' + px(wx) + ';top:' + px(wy) + ';width:' + px(ww) + ';height:' + px(wh) + ';border-width:' + px(bw);
+          o.hxBar = 'height:' + px(16 * s) + ';border-bottom-width:' + px(bw) + ';padding:0 ' + px(5 * s) + ';font-size:' + px(Math.max(9, 7 * s));
+          const fs = ph ? 24 : 46, cxh = wx + ww / 2, hdTop = wy - (ph ? 46 : 86), tw = fs * 14.35;
+          o.hxHd = 'position:absolute;left:' + px(cxh) + ';top:' + px(hdTop) + ';transform:translateX(-50%);display:flex;align-items:center;gap:' + (ph ? 6 : 10) + 'px;white-space:nowrap';
+          o.hxH2 = 'font-size:' + fs + 'px';
+          o.hxBlk = 'width:' + px(fs * 0.3) + ';height:' + px(fs * 0.83);
+          o.hxCur = 'left:' + px(cxh + tw / 2 - tw * 0.121) + ';top:' + px(hdTop + fs * 0.43) + ';width:' + px(fs * 0.48) + ';height:' + px(fs * 0.7);
+          o.hxClk = 'left:' + px(cxh + tw / 2 - tw * 0.121) + ';top:' + px(hdTop + fs * 0.43);
+          o.hxSub = 'top:' + px(H * (ph ? 0.78 : 0.84)) + ';padding:0 ' + (ph ? 20 : 40) + 'px;font-size:' + (ph ? 19 : 30) + 'px;line-height:1.25';
+          o.hxSubCur = 'width:' + px(ph ? 9 : 13) + ';height:' + px(ph ? 16 : 24) + ';vertical-align:' + (ph ? '-2px' : '-3px');
+        }
+
+        if (k === 4) {
+          const sh = ph ? 360 : Math.max(300, Math.min(H * 0.9, (W - 64 - 320 - 260 - 56) * 970 / 854)), sc = sh / 970;
+          o.isPuppet = true; o.isRadar = false; o.hasFrame = false;
+          o.box = 'transition-delay:0.3s;flex:none;position:relative;overflow:hidden;width:' + (854 * sc).toFixed(0) + 'px;height:' + sh.toFixed(0) + 'px;background:transparent;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 42%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 42%,#000 62%,transparent 100%)';
+          o.pupStage = 'position:absolute;left:0;top:0;width:854px;height:970px;transform-origin:0 0;transform:scale(' + sc.toFixed(4) + ')';
+          // only the title (left), the animation (middle) and the line (right); phones stack them
+          o.text = 'display:contents'; o.eyeStyle = 'display:none'; o.listStyle = 'display:none'; o.items = []; o.hasNote = false;
+          o.grid = 'position:relative;z-index:1;width:100%;display:flex;flex-direction:' + (ph ? 'column' : 'row') + ';align-items:center;justify-content:center;gap:' + (ph ? 16 : 28) + 'px;padding:0 ' + (ph ? 20 : 32) + 'px;box-sizing:border-box';
+          o.titleStyle = 'order:1;flex:' + (ph ? 'none' : '0 0 auto') + ';margin:0;text-align:' + (ph ? 'center' : 'right') + ';white-space:nowrap;font-size:' + (ph ? 40 : 64) + 'px;font-weight:600;letter-spacing:-0.045em;line-height:1;transition-delay:0.1s';
+          o.box += ';order:2';
+          o.lineStyle = 'order:3;flex:' + (ph ? 'none' : '0 0 260px') + ';margin:0;max-width:' + (ph ? 320 : 300) + 'px;text-align:' + (ph ? 'center' : 'left') + ';font-size:' + (ph ? 18 : 24) + 'px;line-height:1.35;color:#ffffff;transition-delay:0.2s';
+        }
+      if (d.kind === 'film' && k !== 1) {
         const fw = ph ? 132 : 210, fh = fw * 16 / 9;
         o.frame = 'position:relative;width:' + fw + 'px;height:' + Math.min(fh, ph ? 230 : 380).toFixed(0) + 'px';
         const arm = ph ? 18 : 28, w2 = '2px solid ' + fg;
@@ -730,7 +922,18 @@ class HomeLogic extends React.Component {
     const rv0 = rvA(0), rvClose = rvA(6) + 'position:relative;z-index:1;', rvForm = rvA(7) + 'position:relative;z-index:1;width:100%;max-width:720px';
     const c6 = fxOf(6), c7 = fxOf(7), on0 = onOf(0), on6 = onOf(6), on7 = onOf(7);
     const centered = 'display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;box-sizing:border-box;height:' + H + 'px;';
-    const secBrands = enter(0) + centered + 'background:' + bgOf(0) + ';color:#000000;margin-top:-' + H + 'px;z-index:2';
+    
+    // We build brands: zoom in, then the page parts down the middle like lift doors onto A plan for every post.
+    const tb = (top - Pi(0)) / H;
+    const sgb = (a, b) => cl((tb - a) / (b - a), 0, 1), smb = (x) => x * x * (3 - 2 * x);
+    const zoomT = smb(sgb(0.4, 1.1)), openT = smb(sgb(1.1, 2.0));
+    const brZoom = 'position:absolute;inset:0;overflow:hidden;transform:scale(' + (1 + (ph ? 0.12 : 0.22) * zoomT).toFixed(4) + ')';
+    const door = (side) => 'position:absolute;top:0;bottom:0;' + side + ':0;width:50.1%;overflow:hidden;background:#ffffff;box-shadow:inset ' + (side === 'left' ? '-1px' : '1px') + ' 0 0 rgba(0,0,0,' + (0.25 * zoomT * (1 - openT)).toFixed(3) + ');transform:translate3d(' + ((side === 'left' ? -1 : 1) * openT * 101).toFixed(2) + '%,0,0);visibility:' + (openT >= 1 ? 'hidden' : 'visible');
+    const brDoorL = door('left'), brDoorR = door('right');
+    const doorIn = (x) => 'position:absolute;top:0;bottom:0;left:' + x.toFixed(1) + 'px;width:' + W + 'px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;box-sizing:border-box';
+    const brDoorInL = doorIn(0), brDoorInR = doorIn(-W * 0.499);
+    const brLift = arrive(0) > 0 ? lift(0) : '';
+    const secBrands = enter(0) + centered + 'background:transparent;color:#000000;margin-top:-' + H + 'px;z-index:12';
     const secClose = enter(6) + centered + 'z-index:8;background:' + bgOf(6) + ';color:#000000';
     const secForm = enter(7) + 'z-index:9;background:' + bgOf(7) + ';min-height:' + this.K.FH + 'px;color:#ffffff;display:flex;align-items:center;justify-content:center;padding:' + this.K.FPAD + 'px ' + this.K.FSIDE + 'px;box-sizing:border-box';
     const formTop = T + 7 * H;
@@ -742,8 +945,9 @@ class HomeLogic extends React.Component {
       const y = this.state.top, R = {};
       const e3 = (x) => 1 - Math.pow(1 - x, 3), s2 = (x) => x * x * (3 - 2 * x);
       const seg = (p, a, b) => cl((p - a) / (b - a), 0, 1);
-      const S = { A: 9 * H, B: 20 * H, C: 24 * H, D: 27 * H, E: 29 * H, F: 31 * H }, L = { A: 12, B: 5, C: 4, D: 3, E: 3, F: 3 };
-      const prog = (k) => cl((y - S[k]) / ((L[k] - 1) * H), 0, 1);
+      const S = { A: 9 * H, B: 20 * H, C: 24 * H, D: 27 * H, E: 30.4 * H, F: 33.8 * H }, L = { A: 12, B: 5, C: 4, D: 4.4, E: 4.4, F: 4.4 };
+      const AN = { D: 2.2, E: 2.2, F: 2.2 };
+      const prog = (k) => cl((y - S[k]) / ((AN[k] || (L[k] - 1)) * H), 0, 1);
       const arrive = (k) => cl((S[k] - y) / H, 0, 1);          // 1 below the screen, 0 when it reaches the top
       const order = ['A', 'B', 'C', 'D', 'E', 'F'];
       const nextUnder = (k) => { const i = order.indexOf(k); const nk = order[i + 1]; const pinEnd = S[k] + (L[k] - 1) * H; return nk ? s2(cl((y - (pinEnd - H)) / H, 0, 1)) : s2(cl((y - (pinEnd - H)) / H, 0, 1)); };
@@ -765,12 +969,13 @@ class HomeLogic extends React.Component {
       const crack = s2(seg(pA, 0.5, 0.56));
       const tear = seg(pA, 0.56, 0.76);
       const burst = tear;
-      const fw = ph ? W - 32 : W * 0.86, fh = ph ? H * 0.74 : H * 0.8;
-      const full = Math.max(W / fw, H / fh) * 1.01;
-      const sc = 0.55 + (full - 0.55) * grow;
+      const fTop = ph ? 56 : 84;
+      const fw = ph ? W : W - 96, fh = ph ? H - fTop : H - fTop - 32;
+      const sc0 = ph ? 0.82 : 0.62;
+      const sc = sc0 + (1 - sc0) * grow;
       R.secA = sec('A', '#000000', 2);
       R.stageA = stage('A', '#000000');
-      R.frame = 'position:absolute;left:50%;top:50%;width:' + fw.toFixed(0) + 'px;height:' + fh.toFixed(0) + 'px;transform:translate(-50%,-50%) scale(' + sc.toFixed(4) + ');border-radius:' + (16 * (1 - grow) + 2).toFixed(1) + 'px;background:#000000;border:1px solid rgba(255,255,255,0.18);overflow:hidden;display:flex;flex-direction:column;z-index:2;visibility:' + (slide >= 1 ? 'hidden' : 'visible');
+      R.frame = 'position:absolute;left:50%;top:' + (fTop + fh / 2).toFixed(0) + 'px;width:' + fw.toFixed(0) + 'px;height:' + fh.toFixed(0) + 'px;transform:translate(-50%,-50%) scale(' + sc.toFixed(4) + ');border-radius:' + (ph ? 16 * (1 - grow) + 2 : 16 - 4 * grow).toFixed(1) + 'px;background:#000000;border:1px solid rgba(255,255,255,0.18);overflow:hidden;display:flex;flex-direction:column;z-index:2;visibility:' + (slide >= 1 ? 'hidden' : 'visible');
       R.bar = 'display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,0.12);flex:none;background:#0d0d0d';
       R.dot = 'width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,0.25)';
       R.url = 'margin-left:10px;font-size:11px;color:#ffffff;opacity:0.6';
@@ -851,7 +1056,7 @@ class HomeLogic extends React.Component {
       const cw = ph ? Math.min(280, W - 80) : 340, ch = ph ? 360 : 420, gap = ph ? 14 : 24;
       const trackW = PK.length * cw + (PK.length - 1) * gap;
       const startX = ph ? 24 : W * 0.38, endX = W - (ph ? 24 : 64) - trackW;
-      const tx = startX + (endX - startX) * s2(seg(pB, 0.06, 0.94));
+      const tx = startX + (endX - startX) * s2(seg(pB, 0.06, 0.75));
       R.secB = sec('B', '#ffffff', 3, 'border-top-left-radius:' + (48 * aB).toFixed(1) + 'px;border-top-right-radius:' + (48 * aB).toFixed(1) + 'px;clip-path:inset(0 ' + (5 * aB).toFixed(2) + '% 0 ' + (5 * aB).toFixed(2) + '% round ' + (48 * aB).toFixed(1) + 'px ' + (48 * aB).toFixed(1) + 'px 0 0);');
       R.stageB = stage('B', '#ffffff');
       const headOut = s2(seg(pB, 0.02, 0.3));
@@ -875,7 +1080,7 @@ class HomeLogic extends React.Component {
         };
       });
       R.progB = 'position:absolute;left:' + (ph ? 24 : 64) + 'px;right:' + (ph ? 24 : 64) + 'px;bottom:' + (ph ? 28 : 40) + 'px;height:2px;background:rgba(0,0,0,0.12)';
-      R.progFill = 'height:100%;background:#000000;transform-origin:0 50%;transform:scaleX(' + s2(seg(pB, 0.06, 0.94)).toFixed(4) + ')';
+      R.progFill = 'height:100%;background:#000000;transform-origin:0 50%;transform:scaleX(' + s2(seg(pB, 0.06, 0.75)).toFixed(4) + ')';
 
       // C. How we work: a rail draws down and lights each step.
       const pC = prog('C'), aC = arrive('C');
@@ -946,11 +1151,11 @@ class HomeLogic extends React.Component {
       const MODS = [['Orders', 0, 0, 0.6, 0.3], ['Customers', 0.62, 0, 0.38, 0.3], ['Reports', 0, 0.33, 0.38, 0.67], ['Payments', 0.4, 0.33, 0.6, 0.32], ['WhatsApp', 0.4, 0.68, 0.29, 0.32], ['Staff', 0.71, 0.68, 0.29, 0.32]];
       const FROM = [[-0.6, -0.5], [0.8, -0.6], [-0.7, 0.6], [0.9, 0.1], [0.1, 0.9], [0.9, 0.8]];
       R.mods = MODS.map((m, i) => { const t = seg(pF, 0.1 + i * 0.1, 0.32 + i * 0.1); const k = t <= 0 ? 0 : 1 + 0.12 * Math.sin(t * Math.PI) * (1 - t); const e = 1 - Math.pow(1 - t, 3); const dx = FROM[i][0] * bw * (1 - e), dy = FROM[i][1] * bh * (1 - e); const snap = t >= 1; return { label: m[0], style: 'position:absolute;left:' + (m[1] * bw).toFixed(1) + 'px;top:' + (m[2] * bh).toFixed(1) + 'px;width:' + (m[3] * bw - 8).toFixed(1) + 'px;height:' + (m[4] * bh - 8).toFixed(1) + 'px;box-sizing:border-box;padding:12px 14px;border-radius:14px;display:flex;flex-direction:column;gap:8px;background:' + (snap ? '#000000' : '#ffffff') + ';border:1.5px ' + (snap ? 'solid #000000' : 'dashed rgba(0,0,0,0.6)') + ';transform:translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) rotate(' + ((1 - e) * (i % 2 ? 8 : -8)).toFixed(2) + 'deg) scale(' + (t > 0 ? k : 0.6).toFixed(3) + ');opacity:' + Math.min(1, t * 3).toFixed(3) + ';transition:background .4s cubic-bezier(.16,1,.3,1),border-color .4s', lblStyle: 'font-size:' + (ph ? 12 : 14) + 'px;font-weight:600;color:' + (snap ? '#ffffff' : '#000000'), lineStyle: 'display:block;width:70%;height:6px;border-radius:3px;background:' + (snap ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.12)'), lineStyle2: 'display:block;width:45%;height:6px;border-radius:3px;background:' + (snap ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.08)') }; });
-      this.trDark = (y >= S.A - 0.5 * H && y < S.B - 0.5 * H && R.aDark) || (y >= S.C - 0.5 * H && y < S.D - 0.5 * H) || (y >= S.E - 0.5 * H && y < S.F - 0.5 * H) || (y >= 33 * H - 0.5 * H);
+      this.trDark = (y >= S.A - 0.5 * H && y < S.B - 0.5 * H && R.aDark) || (y >= S.C - 0.5 * H && y < S.D - 0.5 * H) || (y >= S.E - 0.5 * H && y < S.F - 0.5 * H) || (y >= 37.199999999999996 * H - 0.5 * H);
       return R;
     })();
     // Tech road: its own enquiry form (white), after the Tech scenes.
-    const TT = 33 * H;
+    const TT = 37.199999999999996 * H;
     // Smart Tech form
     const tfm = this.state.tform, tAns = tfm.a, tc = this.state.tc, tsh = this.state.showErrT;
     const typeRow = this.TECH.filter((t) => t[0] === tfm.type)[0];
@@ -1030,21 +1235,24 @@ class HomeLogic extends React.Component {
     const replyLine = 'WhatsApp has opened with your enquiry written out. Press send there and our team will reply soon.';
     const hdrDark = (() => {
       const y = this.state.top, Tt = 18 * H;
-      if (this.state.pick === 'tech' && y > 7.2 * H) return y < 33 * H + this.K.TFH - 40 ? !!this.trDark : false;
+      if (this.state.pick === 'tech' && y > 7.2 * H) return y < this.techFormY() + this.K.TFH - 40 ? !!this.trDark : false;
       if (y < Tt - 0.5 * H) return true;
-      const BG = [0, 1, 0, 1, 0, 1, 0, 1];
-      const idx = Math.max(0, Math.min(7, Math.floor((y - Tt) / H + 0.5)));
-      if (idx === 7 && y > 25 * H + this.K.FH - 40) return false;
+      const BG = [0, 1, 0, 1, 1, 1, 0, 1];
+      const tbr = (y - this.dmPi(0)) / H;
+      if (tbr >= -0.5 && tbr < 1.45) return false;
+      let idx = 0; for (let j = 1; j < 8; j++) if (y >= this.dmPi(j) - 0.5 * H) idx = j;
+      if (idx === 7 && y > this.dmFormY() + this.K.FH - 40) return false;
       return BG[idx] === 1;
     })();
     this.hdrDarkNow = hdrDark;
     const hc = hdrDark ? '#ffffff' : '#000000', ease9 = '.9s cubic-bezier(.16,1,.3,1)';
     const hdrOp = cl((this.state.top - 4.3 * H) / (0.4 * H), 0, 1);
-    const hdr = 'position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;align-items:center;padding:' + (ph ? '14px 16px' : '22px 40px') + ';pointer-events:none;opacity:' + hdrOp.toFixed(3) + ';visibility:' + (hdrOp > 0 ? 'visible' : 'hidden');
-    const hdrText = 'font-size:' + (ph ? 11 : 12) + 'px;font-weight:600;letter-spacing:0.2em;color:' + hc + ';transition:color ' + ease9;
+    const hdrBg = ph ? (hdrDark ? 'rgba(0,0,0,' : 'rgba(255,255,255,') + (0.94 * cl((this.state.top - 6.6 * H) / (0.3 * H), 0, 1)).toFixed(3) + ')' : 'transparent';
+    const hdr = 'position:absolute;left:0;right:0;top:0;display:flex;justify-content:' + (ph ? 'flex-start;height:56px;box-sizing:border-box' : 'center') + ';align-items:center;padding:' + (ph ? '0 16px' : '22px 40px') + ';background:' + hdrBg + ';transition:background-color ' + ease9 + ';pointer-events:none;opacity:' + hdrOp.toFixed(3) + ';visibility:' + (hdrOp > 0 ? 'visible' : 'hidden');
+    const hdrText = 'font-size:12px;font-weight:600;letter-spacing:' + (ph ? '0.16em' : '0.2em') + ';color:' + hc + ';transition:color ' + ease9;
     // Contact only appears once a road has been chosen (the takeover after the split screen has started).
     const roadOn = cl((this.state.top - 6.6 * H) / (0.3 * H), 0, 1);
-    const hdrBtn = 'opacity:' + roadOn.toFixed(3) + ';visibility:' + (roadOn > 0 ? 'visible' : 'hidden') + ';position:absolute;right:' + (ph ? 12 : 32) + 'px;top:' + (ph ? 6 : 14) + 'px;pointer-events:' + (roadOn > 0.5 ? 'auto' : 'none') + ';min-height:44px;padding:0 18px;border-radius:22px;background:transparent;border:1px solid ' + hc + ';color:' + hc + ';font-family:inherit;font-size:13px;cursor:pointer;transition:color ' + ease9 + ',border-color ' + ease9 + ',transform .4s cubic-bezier(.34,1.56,.64,1)';
+    const hdrBtn = 'opacity:' + roadOn.toFixed(3) + ';visibility:' + (roadOn > 0 ? 'visible' : 'hidden') + ';position:absolute;right:' + (ph ? 12 : 32) + 'px;top:' + (ph ? 8 : 14) + 'px;pointer-events:' + (roadOn > 0.5 ? 'auto' : 'none') + ';min-height:' + (ph ? 40 : 44) + 'px;padding:0 ' + (ph ? 16 : 18) + 'px;border-radius:22px;background:transparent;border:1px solid ' + hc + ';color:' + hc + ';font-family:inherit;font-size:13px;cursor:pointer;transition:color ' + ease9 + ',border-color ' + ease9 + ',transform .4s cubic-bezier(.34,1.56,.64,1)';
     const hdrContact = this.jumpToForm;
     const covX = W - (ph ? 12 : 32) - 44, covY = ph ? 28 : 36, covR = Math.hypot(W, H) * 1.05;
     const cv = this.state.cov || 0;
@@ -1052,8 +1260,10 @@ class HomeLogic extends React.Component {
       + (cv === 0 ? 'visibility:hidden;clip-path:circle(0px at ' + covX + 'px ' + covY + 'px);transform:none;transition:none'
         : cv === 1 ? 'visibility:visible;clip-path:circle(' + covR.toFixed(0) + 'px at ' + covX + 'px ' + covY + 'px);transform:none;transition:clip-path .6s cubic-bezier(.7,0,.25,1)'
         : 'visibility:visible;clip-path:circle(' + covR.toFixed(0) + 'px at ' + covX + 'px ' + covY + 'px);transform:translateY(-101%);transition:transform .7s cubic-bezier(.7,0,.25,1)');
+    const roT = (this.state.pick || 'dm') === 'dm' ? cl((this.state.top - 17 * H) / H, 0, 1) : 0;
+    const s2Stage = 'position:sticky;top:0;height:' + H + 'px;overflow:hidden;background:#000000;transform:translate3d(0,' + (-0.33 * roT * H).toFixed(1) + 'px,0);opacity:' + (1 - 0.65 * roT).toFixed(3);
     const s2Style = 'height:' + ((this.state.pick === 'tech' ? 5 : 14) * H) + 'px;background:#000000;position:relative;z-index:1';
-    return { introStage, s2Style, cover, hdr, hdrText, hdrBtn, hdrContact, tr, secTech, tLineStyle, rvTech, onTc: onT, tTypeCards, tHasSplit, tSplit, splitBar, tSplitLabel: grp ? grp[0] + ': choose one' : '', tTypeErr: grp && !typeRow ? 'Choose one of the two.' : 'Choose what you need.', tQs, tHasType: !!typeRow, tE: { type: tsh && !typeRow }, tC: tc, onC: this.onC, tCIn, tCE: cE, stepLbl, cardGrid, onSendT: this.onSendT, newTech: this.newTech, tSent: this.state.sentT, tNotSent: !this.state.sentT, tFirst, tReply: 'WhatsApp has opened with your enquiry written out. Press send there' + (tfm.files.length ? ', attach your files in the same chat,' : '') + ' and our team will reply soon.', tSendNote: tsh && !tValid ? 'A few details are missing above.' : (tfm.files.length ? 'Your files are sent with the form. ' : '') + 'Goes straight to our tech team. We only use these details to reply to you.', c6, c7, on0, on6, on7, secBrands, secClose, secForm, fPhone: fm.phone, onPhone: this.onF.phone, inPhone: field(sh && !phoneOk), ePhone: sh && !phoneOk, eContact: sh && !contactOk && phoneOk && emailOk, onSend: this.onSend, newEnquiry: this.newEnquiry, sent, notSent: !sent, firstName, replyLine, isDM: (this.state.pick || 'dm') === 'dm', isTech: this.state.pick === 'tech', rv0, svc, rvClose, rvForm, toForm, fName: fm.name, fBiz: fm.biz, fEmail: fm.email, fMsg: fm.msg, onName: this.onF.name, onBiz: this.onF.biz, onEmail: this.onF.email, onMsg: this.onF.msg, inName: field(sh && !nameOk), inBase: field(false), inEmail: field(!emailOk && fm.email.length > 0 && sh), inMsg: field(sh && !msgOk) + ';resize:vertical;min-height:110px;line-height:1.45', eName: sh && !nameOk, eEmail: sh && !emailOk, eNeed: sh && !needOk, eMsg: sh && !msgOk, needs, msgCount: fm.msg.length, noSubmit: this.noSubmit, sendNote, row2: 'display:flex;gap:22px;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), footGrid: 'display:flex;gap:32px;justify-content:space-between;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), setEl: this.setEl, setStage: this.setStage, onScroll: this.onScroll, wordStyle, letters, gooStyle, oStyle, blobs, dotStyle, dots, rings, logoWrap, glowStyle, arrowStyle, showLabel: p >= 0.5, pA, pB, tA, tB, split, dmHead, dm, dmLayer, explore, techHead, techNext, hintStyle, hovA: this.hovA, hovB: this.hovB, smallStyle: 'opacity:' + smallOp.toFixed(2) };
+    return { introStage, s2Style, s2Stage, cover, hdr, hdrText, hdrBtn, hdrContact, tr, secTech, tLineStyle, rvTech, onTc: onT, tTypeCards, tHasSplit, tSplit, splitBar, tSplitLabel: grp ? grp[0] + ': choose one' : '', tTypeErr: grp && !typeRow ? 'Choose one of the two.' : 'Choose what you need.', tQs, tHasType: !!typeRow, tE: { type: tsh && !typeRow }, tC: tc, onC: this.onC, tCIn, tCE: cE, stepLbl, cardGrid, onSendT: this.onSendT, newTech: this.newTech, tSent: this.state.sentT, tNotSent: !this.state.sentT, tFirst, tReply: 'WhatsApp has opened with your enquiry written out. Press send there' + (tfm.files.length ? ', attach your files in the same chat,' : '') + ' and our team will reply soon.', tSendNote: tsh && !tValid ? 'A few details are missing above.' : (tfm.files.length ? 'Your files are sent with the form. ' : '') + 'Goes straight to our tech team. We only use these details to reply to you.', c6, c7, on0, on6, on7, secBrands, brZoom, brDoorL, brDoorR, brDoorInL, brDoorInR, brLift, secClose, secForm, fPhone: fm.phone, onPhone: this.onF.phone, inPhone: field(sh && !phoneOk), ePhone: sh && !phoneOk, eContact: sh && !contactOk && phoneOk && emailOk, onSend: this.onSend, newEnquiry: this.newEnquiry, sent, notSent: !sent, firstName, replyLine, isDM: (this.state.pick || 'dm') === 'dm', isTech: this.state.pick === 'tech', rv0, svc, rvClose, rvForm, toForm, fName: fm.name, fBiz: fm.biz, fEmail: fm.email, fMsg: fm.msg, onName: this.onF.name, onBiz: this.onF.biz, onEmail: this.onF.email, onMsg: this.onF.msg, inName: field(sh && !nameOk), inBase: field(false), inEmail: field(!emailOk && fm.email.length > 0 && sh), inMsg: field(sh && !msgOk) + ';resize:vertical;min-height:110px;line-height:1.45', eName: sh && !nameOk, eEmail: sh && !emailOk, eNeed: sh && !needOk, eMsg: sh && !msgOk, needs, msgCount: fm.msg.length, noSubmit: this.noSubmit, sendNote, row2: 'display:flex;gap:22px;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), footGrid: 'display:flex;gap:32px;justify-content:space-between;' + (ph ? 'flex-direction:column' : 'flex-direction:row'), setEl: this.setEl, setStage: this.setStage, onScroll: this.onScroll, wordStyle, letters, gooStyle, oStyle, blobs, dotStyle, dots, rings, logoWrap, glowStyle, arrowStyle, showLabel: p >= 0.5, pA, pB, tA, tB, split, dmHead, dm, dmLayer, explore, techHead, techNext, hintStyle, expA, expB, exploreA: this.exploreA, exploreB: this.exploreB, hovA: this.hovA, hovB: this.hovB, smallStyle: 'opacity:' + smallOp.toFixed(2) };
   }
   render() {
     const v = this.renderVals();
@@ -1112,7 +1322,7 @@ class HomeLogic extends React.Component {
 </section>
 
 <section style={css(v.s2Style)}>
-<div style={css(`position: sticky; top: 0; height: ${K.H}px; overflow: hidden; background: #000000`)}>
+<div style={css(v.s2Stage)}>
 
 <div style={css(v.pA)}>
 <button type="button" aria-label="Choose Digital Marketing" onMouseEnter={v.hovA} onFocus={v.hovA} onClick={v.hovA} style={css("position: absolute; inset: 0; z-index: 2; background: transparent; border: 0; padding: 0; cursor: pointer")}></button>
@@ -1120,6 +1330,7 @@ class HomeLogic extends React.Component {
 <div style={css(v.smallStyle)}><p style={css(`margin: 0; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #ffffff`)}>01</p></div>
 <h2 style={css(v.dmHead)}>Digital Marketing</h2>
 <div style={css(v.smallStyle)}><p style={css(`margin: 0; font-size: ${K.SUB}px; font-weight: 400; color: #ffffff; white-space: nowrap`)}>We build brands.</p></div>
+<button type="button" className="ii-chip" onClick={v.exploreA} onMouseEnter={v.hovA} onFocus={v.hovA} style={css(v.expA)}>Explore <span aria-hidden="true">→</span></button>
 </div>
 </div>
 
@@ -1129,6 +1340,7 @@ class HomeLogic extends React.Component {
 <p style={css(`margin: 0; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #000000`)}>02</p>
 <h2 style={css(v.techHead)}>Tech</h2>
 <p style={css(`margin: 0; font-size: ${K.SUB}px; font-weight: 400; color: #000000; white-space: nowrap`)}>Web design and development.</p>
+<button type="button" className="ii-chip" onClick={v.exploreB} onMouseEnter={v.hovB} onFocus={v.hovB} style={css(v.expB)}>Explore <span aria-hidden="true">→</span></button>
 <div style={css(v.techNext)}><p style={css(`margin: 0; font-size: ${K.SUB}px; color: #000000`)}>Scroll on to tell us what you want to build.</p></div>
 </div>
 </div>
@@ -1137,7 +1349,7 @@ class HomeLogic extends React.Component {
 <div style={css(v.hintStyle)}>{K.HINT}</div>
 
 <div style={css(v.dmLayer)}>
-<div style={css(`position: absolute; left: ${K.PAD}px; top: ${K.PAD}px; z-index: 4; font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: #a1a1a6`)}>{v.dm.chapter}</div>
+<div style={css(`position: absolute; left: ${K.PAD}px; top: ${K.CHTOP}px; z-index: 4; font-size: ${K.CHFS}px; font-weight: 600; letter-spacing: 0.16em; color: #a1a1a6`)}>{v.dm.chapter}</div>
 
 {(v.dm.reels || []).map((r, $index) => (<React.Fragment key={$index}>
 <div style={css(r.style)}>
@@ -1211,15 +1423,24 @@ class HomeLogic extends React.Component {
 {(v.isDM) ? (<>
 
 <section style={css(v.secBrands)}>
-<div className={v.on0} style={css(v.rv0)}>
+<div style={css(v.brZoom)}>
+<div style={css(v.brDoorL)}><div className={v.on0} style={css(v.brDoorInL)}><div style={css(v.brLift)}>
 <p className="ii-h" style={css(`margin: 0 0 16px; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #000000`)}>DIGITAL MARKETING</p>
-<h2 className="ii-h ii-tex-d" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; transition-delay: 0.12s`)}>We build brands.</h2>
+<h2 className="ii-h" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; transition-delay: 0.12s; color: #000000`)}><span className="ii-tex-d">We build brands.</span></h2>
 <p className="ii-h" style={css(`margin: 20px 0 0; font-size: ${K.LEAD}px; font-weight: 400; color: #000000; transition-delay: 0.28s`)}>Reach. Leads. New clients.</p>
+</div></div></div>
+<div style={css(v.brDoorR)} aria-hidden="true"><div className={v.on0} style={css(v.brDoorInR)}><div style={css(v.brLift)}>
+<p className="ii-h" style={css(`margin: 0 0 16px; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #000000`)}>DIGITAL MARKETING</p>
+<h2 className="ii-h" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; transition-delay: 0.12s; color: #000000`)}><span className="ii-tex-d">We build brands.</span></h2>
+<p className="ii-h" style={css(`margin: 20px 0 0; font-size: ${K.LEAD}px; font-weight: 400; color: #000000; transition-delay: 0.28s`)}>Reach. Leads. New clients.</p>
+</div></div></div>
 </div>
 </section>
 
 {(v.svc || []).map((sv, $index) => (<React.Fragment key={$index}>
 <section style={css(sv.sec)}>
+{(sv.isHands) ? (<><div className={`hx-stage ${sv.hxOn}`} style={css(sv.hxStage)}><div className="hx-a hx-hl" style={css(sv.hxL)}><div className="hx-bob1"><img src="/assets/hand-left.png" alt="" style={css("width: 100%; height: 100%; display: block; image-rendering: pixelated")} /></div></div><div className="hx-a hx-hr" style={css(sv.hxR)}><div className="hx-bob2"><img src="/assets/hand-right.png" alt="" style={css("width: 100%; height: 100%; display: block; image-rendering: pixelated")} /></div></div><div className="hx-a hx-flash" style={css(sv.hxC)} aria-hidden="true"></div><div className="hx-a hx-ring" style={css(sv.hxC)} aria-hidden="true"></div><div className="hx-a hx-win" style={css(sv.hxW)} aria-hidden="true"><div className="hx-bar" style={css(sv.hxBar)}><span>PROJECT.EXE</span><span className="hx-btns"><i></i><i></i><i></i></span></div></div><div style={css(sv.hxHd)}><h2 className="hx-a hx-type" style={css(sv.hxH2)}>ATTENTION, INTO LEADS</h2><span className="hx-a hx-blk" style={css(sv.hxBlk)} aria-hidden="true"><i></i></span></div><svg className="hx-a hx-cur" style={css(sv.hxCur)} viewBox="0 0 11 16" aria-hidden="true" shapeRendering="crispEdges"><path fill="#000" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-4v1h1v2h1v2h-2v-2h-1v-2h-1v1h-1v1h-2z" /><path fill="#fff" d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-4v1h1v2h1v1h-0v0h0v-1h-1v-2h-1v-1h-1v1h-1v1h-1z" /></svg><div className="hx-a hx-clk" style={css(sv.hxClk)} aria-hidden="true"></div><p className="hx-a hx-sub" style={css(sv.hxSub)}><span>&gt; Meta and Google ads management that brings real enquiries.</span><i aria-hidden="true" style={css(sv.hxSubCur)}></i></p></div></>) : null}
+{(sv.isComp) ? (<><div style={css(sv.cWrap)} aria-hidden="true"><div style={css(sv.cDje)}></div><div style={css(sv.cBtb)}></div><div style={css(sv.cPhoto)}></div><div style={css(sv.cTn)}></div><div style={css(sv.cTag)}></div></div></>) : null}
 <div style={css(sv.fxWrap)} aria-hidden="true">
 {(sv.strips || []).map((sp, $index) => (<React.Fragment key={$index}><span style={css(sp)}></span></React.Fragment>))}
 {(sv.bands || []).map((bd, $index) => (<React.Fragment key={$index}><span style={css(bd)}></span></React.Fragment>))}
@@ -1240,7 +1461,9 @@ class HomeLogic extends React.Component {
 {(sv.hasNote) ? (<><p className="ii-li" style={css(sv.noteStyle)}>{sv.note}</p></>) : null}
 </div>
 <div className="ii-h" style={css(sv.box)} aria-hidden="true">
-<svg viewBox="0 0 100 100" preserveAspectRatio="none" style={css("position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible")}><rect className="ii-draw" x="0.5" y="0.5" width="99" height="99" rx={sv.boxRx} ry={sv.boxRy} fill="none" stroke={sv.fgFaint} strokeWidth="1" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1" /></svg>
+{(sv.isPuppet) ? (<><div className={`pup-stage ${sv.on}`} style={css(sv.pupStage)} aria-hidden="true"><div className="pup-l pup-a" style={css("left: 0px; top: 0px; width: 854px; height: 970px; background-image: url(/assets/pup-backdrop.webp); animation: pupbd 16s ease-in-out infinite alternate")}></div><div className="pup-l pup-a" style={css("left: 0px; top: 535px; width: 148px; height: 205px; background-image: url(/assets/pup-D.webp); animation: pupflick 5.5s steps(1) 0.0s infinite, pupfloat 9.0s ease-in-out 0.0s infinite alternate")}></div><div className="pup-l pup-a" style={css("left: 147px; top: 558px; width: 153px; height: 180px; background-image: url(/assets/pup-E.webp); animation: pupflick 5.5s steps(1) 1.3s infinite, pupfloat 7.5s ease-in-out 1.3s infinite alternate")}></div><div className="pup-l pup-a" style={css("left: 0px; top: 740px; width: 128px; height: 95px; background-image: url(/assets/pup-I.webp); animation: pupflick 5.5s steps(1) 2.1s infinite, pupfloat 8.5s ease-in-out 2.1s infinite alternate")}></div><div className="pup-l pup-a" style={css("left: 668px; top: 765px; width: 74px; height: 130px; background-image: url(/assets/pup-G.webp); animation: pupflick 5.5s steps(1) 0.7s infinite, pupfloat 6.5s ease-in-out 0.7s infinite alternate")}></div><div className="pup-a" style={css("position: absolute; left: 389.2px; top: 210px; width: 1.5px; height: 328px; background: rgba(200,200,200,0.75); transform-origin: 50% 100%; animation: pupgC 6s ease-in-out infinite")}></div><div className="pup-a" style={css("position: absolute; left: 492.2px; top: 232px; width: 1.5px; height: 438px; background: rgba(200,200,200,0.75); transform-origin: 50% 100%; animation: pupgH 6s ease-in-out infinite")}></div><div className="pup-a" style={css("position: absolute; left: 649.2px; top: 118px; width: 1.5px; height: 574px; background: rgba(200,200,200,0.75); transform-origin: 50% 100%; animation: pupgF 6s ease-in-out infinite")}></div><div className="pup-a" style={css("position: absolute; left: 271.2px; top: 190px; width: 1.5px; height: 182px; background: rgba(200,200,200,0.75); transform-origin: 50% 100%; animation: pupgA 6s ease-in-out infinite")}></div><div className="pup-a" style={css("position: absolute; left: 559.2px; top: 65px; width: 1.5px; height: 323px; background: rgba(200,200,200,0.75); transform-origin: 50% 100%; animation: pupgB 6s ease-in-out infinite")}></div><div className="pup-l pup-a" style={css("left: 365px; top: 538px; width: 257px; height: 137px; background-image: url(/assets/pup-C.webp); transform-origin: 25px 0px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); animation: pupsC 6s ease-in-out infinite")}></div><div className="pup-l pup-a" style={css("left: 405px; top: 670px; width: 150px; height: 95px; background-image: url(/assets/pup-H.webp); transform-origin: 88px 0px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); animation: pupsH 6s ease-in-out infinite")}></div><div className="pup-l pup-a" style={css("left: 565px; top: 692px; width: 177px; height: 130px; background-image: url(/assets/pup-F.webp); transform-origin: 85px 0px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); animation: pupsF 6s ease-in-out infinite")}></div><div className="pup-l pup-a" style={css("left: 165px; top: 372px; width: 190px; height: 138px; background-image: url(/assets/pup-A.webp); transform-origin: 107px 0px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); animation: pupsA 6s ease-in-out infinite")}></div><div className="pup-l pup-a" style={css("left: 472px; top: 388px; width: 284px; height: 205px; background-image: url(/assets/pup-B.webp); transform-origin: 88px 0px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); animation: pupsB 6s ease-in-out infinite")}></div><div className="pup-l pup-a" style={css("left: 150px; top: 10px; width: 550px; height: 252px; background-image: url(/assets/pup-hand.webp); animation: puphand 6s ease-in-out infinite")}></div><span className="pup-a" style={css("position: absolute; left: 284px; top: 188px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: -15px; --dy: -26px; animation: pupdust 7.2s ease-in-out -0.5s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 433px; top: 92px; width: 3.0px; height: 3.0px; border-radius: 50%; background: #ffffff; --dx: -3px; --dy: -34px; animation: pupdust 8.3s ease-in-out -0.5s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 480px; top: 865px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: 3px; --dy: -30px; animation: pupdust 10.9s ease-in-out -0.4s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 719px; top: 306px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: 1px; --dy: -25px; animation: pupdust 8.4s ease-in-out -5.5s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 104px; top: 546px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: -5px; --dy: -26px; animation: pupdust 5.4s ease-in-out -0.5s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 188px; top: 638px; width: 3.0px; height: 3.0px; border-radius: 50%; background: #ffffff; --dx: 10px; --dy: -28px; animation: pupdust 10.5s ease-in-out -2.9s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 222px; top: 213px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: -15px; --dy: -32px; animation: pupdust 8.0s ease-in-out -2.7s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 385px; top: 578px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: -14px; --dy: -29px; animation: pupdust 9.5s ease-in-out -1.2s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 418px; top: 93px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: 10px; --dy: -25px; animation: pupdust 10.3s ease-in-out -2.5s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 586px; top: 565px; width: 3.0px; height: 3.0px; border-radius: 50%; background: #ffffff; --dx: -16px; --dy: -38px; animation: pupdust 6.6s ease-in-out -5.6s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 73px; top: 681px; width: 2.4px; height: 2.4px; border-radius: 50%; background: #ffffff; --dx: 5px; --dy: -14px; animation: pupdust 9.9s ease-in-out -2.3s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 334px; top: 628px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: 16px; --dy: -31px; animation: pupdust 8.7s ease-in-out -3.9s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 198px; top: 304px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: -4px; --dy: -16px; animation: pupdust 8.0s ease-in-out -1.3s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 347px; top: 296px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: 11px; --dy: -18px; animation: pupdust 6.7s ease-in-out -3.3s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 312px; top: 812px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: -13px; --dy: -35px; animation: pupdust 6.4s ease-in-out -1.9s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 415px; top: 561px; width: 2.4px; height: 2.4px; border-radius: 50%; background: #ffffff; --dx: -8px; --dy: -36px; animation: pupdust 8.2s ease-in-out -4.9s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 279px; top: 167px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: -2px; --dy: -17px; animation: pupdust 10.7s ease-in-out -5.4s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 475px; top: 398px; width: 3.0px; height: 3.0px; border-radius: 50%; background: #ffffff; --dx: -14px; --dy: -24px; animation: pupdust 5.4s ease-in-out -0.5s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 190px; top: 198px; width: 2.4px; height: 2.4px; border-radius: 50%; background: #ffffff; --dx: 4px; --dy: -37px; animation: pupdust 8.4s ease-in-out -4.3s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 792px; top: 582px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: 13px; --dy: -24px; animation: pupdust 5.9s ease-in-out -2.0s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 303px; top: 370px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: -14px; --dy: -27px; animation: pupdust 10.9s ease-in-out -3.8s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 274px; top: 182px; width: 2.4px; height: 2.4px; border-radius: 50%; background: #ffffff; --dx: 9px; --dy: -28px; animation: pupdust 9.2s ease-in-out -4.1s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 187px; top: 869px; width: 2.4px; height: 2.4px; border-radius: 50%; background: #ffffff; --dx: -13px; --dy: -26px; animation: pupdust 5.2s ease-in-out -4.2s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 817px; top: 794px; width: 2.4px; height: 2.4px; border-radius: 50%; background: #ffffff; --dx: 1px; --dy: -16px; animation: pupdust 7.1s ease-in-out -1.8s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 461px; top: 487px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: 4px; --dy: -20px; animation: pupdust 9.5s ease-in-out -1.6s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 215px; top: 401px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: -11px; --dy: -27px; animation: pupdust 9.4s ease-in-out -7.9s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 663px; top: 461px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: 7px; --dy: -15px; animation: pupdust 7.7s ease-in-out -7.5s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 824px; top: 872px; width: 2.4px; height: 2.4px; border-radius: 50%; background: #ffffff; --dx: -15px; --dy: -37px; animation: pupdust 7.8s ease-in-out -2.7s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 413px; top: 897px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: -1px; --dy: -23px; animation: pupdust 9.8s ease-in-out -0.7s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 558px; top: 833px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: -1px; --dy: -35px; animation: pupdust 9.7s ease-in-out -2.7s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 672px; top: 886px; width: 3.0px; height: 3.0px; border-radius: 50%; background: #ffffff; --dx: -1px; --dy: -21px; animation: pupdust 5.5s ease-in-out -1.3s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 828px; top: 83px; width: 3.0px; height: 3.0px; border-radius: 50%; background: #ffffff; --dx: 11px; --dy: -36px; animation: pupdust 10.0s ease-in-out -7.8s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 555px; top: 358px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: -17px; --dy: -19px; animation: pupdust 9.4s ease-in-out -0.8s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 630px; top: 178px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: 12px; --dy: -35px; animation: pupdust 6.5s ease-in-out -2.3s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 216px; top: 558px; width: 2.4px; height: 2.4px; border-radius: 50%; background: #ffffff; --dx: 2px; --dy: -18px; animation: pupdust 5.4s ease-in-out -5.9s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 751px; top: 623px; width: 3.0px; height: 3.0px; border-radius: 50%; background: #ffffff; --dx: 12px; --dy: -17px; animation: pupdust 5.8s ease-in-out -1.2s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 436px; top: 802px; width: 2.0px; height: 2.0px; border-radius: 50%; background: #ffffff; --dx: 4px; --dy: -20px; animation: pupdust 5.9s ease-in-out -1.1s infinite alternate")}></span><span className="pup-a" style={css("position: absolute; left: 524px; top: 162px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #ffffff; --dx: -6px; --dy: -27px; animation: pupdust 8.3s ease-in-out -6.3s infinite alternate")}></span></div></>) : null}
+{(sv.isPoster) ? (<><div style={css(sv.pPhoto)}></div><div style={css(sv.pType)}></div><div style={css(sv.pTag)}></div></>) : null}
+{(sv.hasFrame) ? (<><svg viewBox="0 0 100 100" preserveAspectRatio="none" style={css("position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible")}><rect className="ii-draw" x="0.5" y="0.5" width="99" height="99" rx={sv.boxRx} ry={sv.boxRy} fill="none" stroke={sv.fgFaint} strokeWidth="1" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1" /></svg></>) : null}
 {(sv.isCal) ? (<>
 <div style={css(sv.calGrid)}>
 {(sv.cells || []).map((c, $index) => (<React.Fragment key={$index}><div style={css(c)}></div></React.Fragment>))}
@@ -1282,8 +1505,8 @@ class HomeLogic extends React.Component {
 <div className="ii-grain" style={css(v.c6.grainStyle)}></div>
 </div>
 <div className={v.on6} style={css(v.rvClose)}>
-<h2 className="ii-h ii-tex-d" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95`)}>More than content.</h2>
-<p className="ii-h" style={css(`margin: 20px 0 32px; font-size: ${K.LEAD}px; color: #000000; transition-delay: 0.15s`)}>A complete creative and marketing operation.</p>
+<h2 className="ii-h ii-tex-d" style={css(`margin: 0; font-size: ${K.BIG}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95`)}>Digital marketing,<br />end to end.</h2>
+<p className="ii-h" style={css(`margin: 20px 0 32px; font-size: ${K.LEAD}px; color: #000000; transition-delay: 0.15s`)}>Social media, content, ads and SEO from one team.</p>
 <button className="ii-pop" type="button" onClick={v.toForm} style={css("transition-delay: 0.45s; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 28px; border-radius: 24px; border: 0; background: #000000; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer")}>Start a project<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg></button>
 </div>
 </section>
@@ -1293,7 +1516,7 @@ class HomeLogic extends React.Component {
 {(v.c7.shards || []).map((sh, $index) => (<React.Fragment key={$index}><span style={css(sh)}></span></React.Fragment>))}
 </div>
 <div className={v.on7} style={css(v.rvForm)}>
-<p className="ii-h" style={css(`margin: 0 0 14px; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #ffffff`)}>START A PROJECT</p>
+<p className="ii-h" style={css(`margin: 0 0 14px; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #ffffff`)} data-stop="form">START A PROJECT</p>
 <h2 className="ii-h ii-tex-l" style={css(`margin: 0; font-size: ${K.FT}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; transition-delay: 0.12s`)}>Everything starts somewhere.</h2>
 <p className="ii-h" style={css(`margin: 14px 0 32px; font-size: ${K.LEAD}px; color: #ffffff; transition-delay: 0.24s`)}>Tell us what you're imagining.</p>
 {(v.notSent) ? (<>
@@ -1533,7 +1756,7 @@ class HomeLogic extends React.Component {
 <section style={css(v.secTech)}>
 <div style={css(v.tLineStyle)} aria-hidden="true"></div>
 <div className={v.onTc} style={css(v.rvTech)}>
-<p className="ii-h" style={css(`margin: 0 0 14px; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #ffffff`)}>START A TECH PROJECT</p>
+<p className="ii-h" style={css(`margin: 0 0 14px; font-size: ${K.EYE}px; font-weight: 600; letter-spacing: 0.16em; color: #ffffff`)} data-stop="form">START A TECH PROJECT</p>
 <h2 className="ii-h" style={css(`margin: 0; font-size: ${K.FT}px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; color: #ffffff; transition-delay: 0.12s`)}>Let's build it.</h2>
 <p className="ii-h" style={css(`margin: 14px 0 32px; font-size: ${K.LEAD}px; color: #ffffff; transition-delay: 0.24s`)}>Websites and software, built for your business.</p>
 {(v.tNotSent) ? (<>
